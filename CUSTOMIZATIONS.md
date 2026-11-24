@@ -1699,3 +1699,14 @@ b4e8de91a  ACP: reset native row map per turn
   根因：`AGENTS.md` 旧表把 `D1` 和 R0/R1/R2 放在一张表里，且把 R2 写成
   `_ask_agentic`，导致 Dot/Bot 反复说混。唯一口径见
   `docs/规则/执行线-Dot与Bot-2026-11-24.md`。
+
+## 11. PilotDeck 权限闸门 shadow（2026-11-24）
+
+- 口径：方案 B，项我执行 owner；PilotDeck `PermissionRuntime` 只 shadow。
+- 后端：`scripts/xg_pd_permission.mjs` + `xiangwo-agent/pd_permission.py`；
+  `_exec_tool` 执行前非阻塞记一笔，**不拦工具**。
+- 账本：`台账/pd-permission/shadow.jsonl`；接口 `/v1/dot/pd-permission`。
+- 中控台：`PilotDeckPermissionCard`（`WorkspaceCard` 下方，只读）。
+- M7：`QY-PD-PERMISSION-SHADOW`。
+- 交付：**1.2.135**（`5333d4373`）；包内已核到权限卡关键串。
+- 判据全文：`docs/规则/PilotDeck-权限闸门-shadow-2026-11-24.md`。
