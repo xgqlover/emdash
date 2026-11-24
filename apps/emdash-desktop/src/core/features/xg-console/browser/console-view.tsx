@@ -271,6 +271,11 @@ type WorkspaceStatus = {
   assignments?: { total?: number; bound?: number };
   recent?: { id?: string; path?: string; parent?: string }[];
 };
+type PdDreamStatus = {
+  ok?: boolean; official?: string; workspace?: string; error?: string;
+  last_dream_at?: string; last_dream_status?: string; last_dream_summary?: string;
+  project_memory?: number; feedback_memory?: number; dream_traces?: number;
+};
 type PdPermissionStatus = {
   ok?: boolean; mode?: string; official?: string; ledger?: string;
   total?: number; decisions?: Record<string, number>; last_at?: string;
@@ -436,6 +441,7 @@ export function XgConsoleMainPanel() {
           <CodeOntologyCard />
           <OpsTodayCard />
           <WorkspaceCard />
+          <PdDreamCard />
           <PdPermissionCard />
           <M7QueriesCard />
           <DotAlwaysOnCard />
@@ -1213,6 +1219,38 @@ function WorkspaceCard() {
           <div key={x.id} className="truncate">{base(x.path)}</div>
         ))}
         {!d.ok && <div className="text-foreground-danger">读不到 workspace 账：{String((d as any).error || "接口不通")}</div>}
+      </div>
+    </div>
+  );
+}
+
+/** [XG 2026-11-24] PilotDeck 官方 Dream：只读 status，不触发 dream。 */
+function PdDreamCard() {
+  const [d, setD] = useState<PdDreamStatus | null>(null);
+  useEffect(() => {
+    const load = () =>
+      fetch(`${XG_DOT_BASE}/v1/dot/pd-dream`, { cache: "no-store" })
+        .then((r) => r.json())
+        .then(setD)
+        .catch(() => setD({ ok: false }));
+    void load();
+    const h = window.setInterval(load, 60000);
+    return () => window.clearInterval(h);
+  }, []);
+  if (!d) return null;
+  return (
+    <div className="rounded-lg border border-white/10 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-sm font-medium">PilotDeck Dream</div>
+        <span className="rounded bg-white/10 px-2 py-0.5 text-[11px]">
+          {d.last_dream_status || "—"} · {d.dream_traces ?? 0} traces
+        </span>
+      </div>
+      <div className="mt-2 space-y-1 text-xs opacity-70">
+        <div>最近：{d.last_dream_at ? new Date(d.last_dream_at).toLocaleString() : "—"} · {d.official || "EdgeClawMemoryService"}</div>
+        <div>记忆：project {d.project_memory ?? 0} · feedback {d.feedback_memory ?? 0}</div>
+        <div className="truncate">{d.last_dream_summary || "—"}</div>
+        {!d.ok && <div className="text-foreground-danger">读不到 Dream 状态：{String(d.error || "接口不通")}</div>}
       </div>
     </div>
   );
