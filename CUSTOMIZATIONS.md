@@ -1617,3 +1617,73 @@ python3 scripts/xg-fork-snapshot.py --restore --apply   # 3) 确认后覆盖原�
 
 - 快照：`_meta/emdash-fork-snapshots/<ts>/snapshot.tar.gz`（500 个定制文件，1.2 MB，已 gitignore）
 - 默认**不覆盖**，先落到 `.xg-restore`，避免把上游新代码一脚踩掉
+
+## 10. 原生子代理行：Dot 的 D1 / Pi / worker / R2（2026-11-24）
+
+### 结论：显示是原生的，不是 fork 画的
+
+截图里的 **蓝点 + 品牌战略师 + Running/Completed + 折叠** 全部来自 emdash 原生：
+
+- 组件：`@emdash/chat-ui` 的 `Subagent`
+  （`.../components/rows/tools/subagent/Subagent.tsx`）
+- 文案：原生 `PHASE_LABELS`（`Spawning / Running / Completed / Failed`）
+- 蓝点：原生 `subagentDotCompleted`
+- 运行中：原生 `SPINNER_FRAMES`
+- fold：原生 `item-fold.ts` 的 `isSubagentKind`
+  （`subagent | task | agent` → `spawn-subagent-tool-call`）
+
+**本仓 UI 侧零改动**：没有新增组件、没有改 CSS、没有改 renderer。
+这次接的是 **ACP 事件层**，让 Dot 的专家把“开始/结束”发成原生 `tool_call` / `tool_call_update`。
+
+### 接入层（仓库外）
+
+- `xiangwo_acp.py`
+  - `_xgs_subagent_event()`：同一 `(sid, agentId)` 只建一行；start 用
+    `send_subagent(explicit_id=...)`，结束用**同一 toolCallId** 的 `tool_call_update`。
+  - 每回合清理本 sid 的 `_XGS_EVT_ROWS` / `_XGS_EVT_NAMES`，避免上一回合影响本回合。
+  - `EXPERT_SPAWN` 兜底去重；Dot 的兜底锚在已有 worker/Pi 行时不重复建。
+  - `send_subagent()` 仍走 **`_meta.xiangwo.subagent` + `enrich` 钩子**（fork 扩展），
+    不是纯上游 `kind='subagent'` fold —— 因为服务端 wire schema 对 `kind=subagent`
+    有过 `-32602` 的坑；原生组件本身不变。
+- `xiangwo-agent/agent.py`
+  - `_xg_dot_pi_exec(..., session_id=)`：D1/Pi 起跑写 `in_progress`，退出写 `completed|failed`。
+  - `_xg_worker_run()`：派 worker 前写 `in_progress`，成功/失败写终态；`agentId` 用票号。
+  - `_r2_work_impl()`：w1x 起跑前写 R2 专家 `in_progress`，成功/失败/兜底写终态；
+    最终 `【EXPERT_SPAWN:名】` 由 ACP 按同名行去重。
+
+### 实测
+
+```text
+# R2：start/end 同一 agentId，间隔 7.6s
+in_progress  sxsj-brand-strategist  r2-20261124-160550-...
+completed    sxsj-brand-strategist  r2-20261124-160550-...
+
+# ACP 协议级 e2e
+tool_call        in_progress  title=品牌战略师
+tool_call_update completed    toolCallId=同一个 evt-...
+```
+
+### 生效条件
+
+- `xiangwo_acp.py` 是**每条对话一个子进程**：必须**新开对话**才加载新适配器；
+  旧对话继续跑旧代码，行仍可能“完成才补”。
+- `xiangwo-agent-v2` 已重启。
+- **前端无需重打包**（改的是 ACP 事件，不是 renderer）。
+
+### 提交
+
+```text
+08a293d26  ACP: R2 expert row shows Running before Completed
+b781dece3  OPS: R2 native row starts Running
+7cad3bc63  OPS: record ACP native rows for Dot D1/Pi/worker
+b4e8de91a  ACP: reset native row map per turn
+8b1df7bea  ACP: native subagent rows for Dot D1/Pi/worker
+```
+
+### 附：中控台 SR 卡（同批 emdash 改动）
+
+- `apps/emdash-desktop/src/core/features/xg-console/browser/console-view.tsx`
+  新增 `SemanticRouteCard`（读 M7 `/v1/dot/semantic-routes`），随 **1.2.132** 交付
+  （`ef709b294`）。
+- 后续 **1.2.133**（`3971e9580` / `eb6fdc3ac`）在这张卡旁又加了 SR 第 0 段五列 +
+  context-ir chips；那是另一条线，本节不把它算进“原生子代理行”。
