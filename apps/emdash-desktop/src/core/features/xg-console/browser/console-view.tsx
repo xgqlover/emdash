@@ -274,7 +274,8 @@ type WorkspaceStatus = {
 type PdDreamStatus = {
   ok?: boolean; official?: string; workspace?: string; error?: string;
   last_dream_at?: string; last_dream_status?: string; last_dream_summary?: string;
-  project_memory?: number; feedback_memory?: number; dream_traces?: number;
+  project_memory?: number; feedback_memory?: number; dream_traces?: number; schedule?: string;
+  unified?: { ok?: boolean; partial?: boolean; at?: string; failed?: string[]; phases?: { phase?: string; status?: string; ms?: number; error?: string }[] };
 };
 type PdPermissionStatus = {
   ok?: boolean; mode?: string; official?: string; ledger?: string;
@@ -1248,6 +1249,7 @@ function PdDreamCard() {
       </div>
       <div className="mt-2 space-y-1 text-xs opacity-70">
         <div>最近：{d.last_dream_at ? new Date(d.last_dream_at).toLocaleString() : "—"} · {d.official || "EdgeClawMemoryService"}</div>
+        <div>调度：{d.schedule || "03:35 统一夜班"} · 上次 {d.unified ? (d.unified.partial ? "partial" : d.unified.ok ? "ok" : "FAILED") : "—"}</div>
         <div>记忆：project {d.project_memory ?? 0} · feedback {d.feedback_memory ?? 0}</div>
         <div className="truncate">{d.last_dream_summary || "—"}</div>
         {!d.ok && <div className="text-foreground-danger">读不到 Dream 状态：{String(d.error || "接口不通")}</div>}
