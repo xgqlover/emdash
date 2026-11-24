@@ -1690,3 +1690,5 @@ b4e8de91a  ACP: reset native row map per turn
   （`ef709b294`）。
 - 后续 **1.2.133**（`3971e9580` / `eb6fdc3ac`）在这张卡旁又加了 SR 第 0 段五列 +
   context-ir chips；那是另一条线，本节不把它算进“原生子代理行”。
+- **1.2.134**（`76967c39a`）在 ModelLanesCard / SemanticRouteCard 里写明边界：
+  **R0/R1/R2 是人工通道选择（UI 手选）；SR 只在所选通道内选 4B/27B，不改通道。**
