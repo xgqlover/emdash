@@ -1692,3 +1692,10 @@ b4e8de91a  ACP: reset native row map per turn
   context-ir chips；那是另一条线，本节不把它算进“原生子代理行”。
 - **1.2.134**（`76967c39a`）在 ModelLanesCard / SemanticRouteCard 里写明边界：
   **R0/R1/R2 是人工通道选择（UI 手选）；SR 只在所选通道内选 4B/27B，不改通道。**
+- **2026-11-24 修正（源码已改，待打包）**：同一对卡片把执行线写全：
+  **Dot = Pi / Dot0 / Dot1，不进 R0/R1/R2；R0/R1/R2 = bot 三通道（UI 手选）；
+  SR 只在所选线内选 4B/27B，不改线。**
+  同时把副标题 `27B handback/D1` 改成 `Dot1`。
+  根因：`AGENTS.md` 旧表把 `D1` 和 R0/R1/R2 放在一张表里，且把 R2 写成
+  `_ask_agentic`，导致 Dot/Bot 反复说混。唯一口径见
+  `docs/规则/执行线-Dot与Bot-2026-11-24.md`。

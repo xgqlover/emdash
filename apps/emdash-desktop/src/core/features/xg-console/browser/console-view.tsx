@@ -93,16 +93,16 @@ function ModelLanesCard({ onPick }: { onPick: (lane: ModelLane) => void }) {
           {d?.ok ? '五段都通' : '有段不通'}
         </Badge>
         <span className="text-[11px] text-foreground-muted">
-          SR 选路 → 4B 直答/前置分流 → 8084 选专家 → w1x 执行 → 27B handback/D1
+          SR 选路 → 4B 直答/前置分流 → 8084 选专家 → w1x 执行 → 27B handback/Dot1
         </span>
         <span className="ml-auto text-[11px] text-foreground-muted">
           {d?.at ? d.at.slice(11, 19) : '—'} · 只读 M7 runtime.model-lanes
         </span>
       </div>
       <div className="mt-1 rounded-lg border border-border-subtle bg-surface-hover px-2.5 py-1 text-[11px]">
-        <Badge tone="info" variant="outline">通道</Badge>{' '}
-        <span className="font-medium">R0/R1/R2 = 人工通道选择（UI 手选）</span>
-        <span className="text-foreground-muted">；SR 只在所选通道内选 4B/27B，<b>不改通道</b>。</span>
+        <Badge tone="info" variant="outline">执行线</Badge>{' '}
+        <span className="font-medium">Dot = Pi / Dot0 / Dot1，不进 R0/R1/R2</span>
+        <span className="text-foreground-muted">；R0/R1/R2 = bot 三通道（UI 手选）；SR 只在所选线内选 4B/27B，<b>不改线</b>。</span>
       </div>
       {lanes.length === 0 ? (
         <div className="pt-2 text-xs text-foreground-muted">
@@ -218,8 +218,8 @@ function SemanticRouteCard({ onPick }: { onPick: (r: SemanticRoute) => void }) {
       )}
       <div className="mt-2 rounded-lg border border-border-subtle bg-surface-hover px-2.5 py-1 text-[11px]">
         <Badge tone="info" variant="outline">边界</Badge>{' '}
-        <span className="font-medium">R0/R1/R2 由你手选</span>
-        <span className="text-foreground-muted">；SR 只在通道内选 4B/27B，<b>不改通道</b>。</span>
+        <span className="font-medium">Dot 走 Pi / Dot1，没有 R0/R1/R2</span>
+        <span className="text-foreground-muted">；R0/R1/R2 是 bot 手选通道；SR 只在所选线内选 4B/27B，<b>不改线</b>。</span>
       </div>
       <div className="mt-1 truncate text-[11px] text-foreground-muted">
         {d?.policy?.decision || 'heavy-task → 27B；fast-default → 4B'} · {d?.policy?.signals || 'SR signals'}
