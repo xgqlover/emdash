@@ -1710,3 +1710,11 @@ b4e8de91a  ACP: reset native row map per turn
 - M7：`QY-PD-PERMISSION-SHADOW`。
 - 交付：**1.2.135**（`5333d4373`）；包内已核到权限卡关键串。
 - 判据全文：`docs/规则/PilotDeck-权限闸门-shadow-2026-11-24.md`。
+
+## 12. PilotDeck Dream 卡（1.2.136）
+
+- 后端：`/v1/dot/pd-dream` 只读跑 `scripts/xg_pd_dream.mjs status`（60s 缓存），不触发 dream。
+- 中控台：`PdDreamCard` 显示最近一次 dream、project/feedback 记忆数、trace 数。
+- M7：`QY-PD-DREAM`。
+- 交付：**1.2.136**（`8d21ff847`）；包内已核到 `PilotDeck Dream` / `/v1/dot/pd-dream`。
+- 边界：Dream 引擎仍是 PilotDeck 独立进程；项我只读状态，不写 PD memory。
