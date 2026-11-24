@@ -1680,6 +1680,9 @@ b4e8de91a  ACP: reset native row map per turn
 8b1df7bea  ACP: native subagent rows for Dot D1/Pi/worker
 ```
 
+运行 OPS 同条：`emdash-运行经验-OPS.md` 的「【2026-11-24】Dot 的专家行」节
+（提交 `109b6d0d9`）。
+
 ### 附：中控台 SR 卡（同批 emdash 改动）
 
 - `apps/emdash-desktop/src/core/features/xg-console/browser/console-view.tsx`
