@@ -1718,3 +1718,14 @@ b4e8de91a  ACP: reset native row map per turn
 - M7：`QY-PD-DREAM`。
 - 交付：**1.2.136**（`8d21ff847`）；包内已核到 `PilotDeck Dream` / `/v1/dot/pd-dream`。
 - 边界：Dream 引擎仍是 PilotDeck 独立进程；项我只读状态，不写 PD memory。
+
+## 13. 梦中进化统一调度（1.2.137）
+
+- 一个常驻 owner：`dream-daemon.service`（120s）。
+- 一个夜班入口：`xg-dream-unified.timer` **03:35**，顺序
+  `slow → dot_dream → pd_feed → pd_dream → pd_trace2lessons → auto_dream → gbrain_nightly`。
+- 已停：`dream-slow.timer` + 6 条旧 cron 阶段；tmux `herdr-omx:1` 的
+  `dream_daemon` 循环改为 `bash`（保留窗口，不再每 10s 撞锁）。
+- 中控台：Dream 卡显示 `调度 03:35 统一夜班 · 上次 ok/FAILED/partial`。
+- 守卫：`python3 scripts/_test_dream_single_owner.py`。
+- 交付：**1.2.137**（`505da4d27`）。
