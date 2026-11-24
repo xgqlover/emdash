@@ -271,6 +271,13 @@ type WorkspaceStatus = {
   assignments?: { total?: number; bound?: number };
   recent?: { id?: string; path?: string; parent?: string }[];
 };
+type PdPermissionStatus = {
+  ok?: boolean; mode?: string; official?: string; ledger?: string;
+  total?: number; decisions?: Record<string, number>; last_at?: string;
+  recent?: { ts?: string; tool?: string; pd_tool?: string; decision?: string;
+    reason_type?: string; reason?: string; mode?: string; key?: string; ms?: number }[];
+  error?: string;
+};
 type Status = {
   ok?: boolean; state?: string; working?: Ticket[]; tickets?: Ticket[]; routing?: Route[];
   flows?: (Flow | string)[]; health?: Record<string, boolean>;
@@ -429,6 +436,7 @@ export function XgConsoleMainPanel() {
           <CodeOntologyCard />
           <OpsTodayCard />
           <WorkspaceCard />
+          <PdPermissionCard />
           <M7QueriesCard />
           <DotAlwaysOnCard />
           <AttentionIndexCard />
@@ -1205,6 +1213,51 @@ function WorkspaceCard() {
           <div key={x.id} className="truncate">{base(x.path)}</div>
         ))}
         {!d.ok && <div className="text-foreground-danger">读不到 workspace 账：{String((d as any).error || "接口不通")}</div>}
+      </div>
+    </div>
+  );
+}
+
+/** [XG 2026-11-24] PilotDeck 官方权限闸门 shadow：只记录 allow/ask/deny，不拦工具。 */
+function PdPermissionCard() {
+  const [d, setD] = useState<PdPermissionStatus | null>(null);
+  useEffect(() => {
+    const load = () =>
+      fetch(`${XG_DOT_BASE}/v1/dot/pd-permission?limit=8`, { cache: "no-store" })
+        .then((r) => r.json())
+        .then(setD)
+        .catch(() => setD({ ok: false }));
+    void load();
+    const h = window.setInterval(load, 30000);
+    return () => window.clearInterval(h);
+  }, []);
+  if (!d) return null;
+  const c = d.decisions || {};
+  const total = Number(d.total || 0);
+  return (
+    <div className="rounded-lg border border-white/10 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-sm font-medium">PilotDeck 权限闸门</div>
+        <span className="rounded bg-white/10 px-2 py-0.5 text-[11px]">
+          shadow · 只看不拦 · {total} 条
+        </span>
+      </div>
+      <div className="mt-2 space-y-1 text-xs opacity-70">
+        <div>
+          官方判定：allow {c.allow ?? 0} · ask {c.ask ?? 0} · deny {c.deny ?? 0}
+          {c.error ? ` · error ${c.error}` : ""}
+        </div>
+        <div>最近：{d.last_at || "—"} · 来源 {d.official || "PilotDeck PermissionRuntime"}</div>
+        {(d.recent || []).slice(0, 4).map((x, i) => (
+          <div key={`${x.ts || ""}-${i}`} className="flex items-center justify-between gap-2">
+            <span className="truncate">{x.tool || "—"} → {x.pd_tool || "—"}</span>
+            <span className={x.decision === "deny" ? "text-foreground-danger" : x.decision === "ask" ? "text-foreground-warning" : "text-foreground-success"}>
+              {x.decision || "—"}
+            </span>
+          </div>
+        ))}
+        {!total && <div className="opacity-50">还没有 shadow 记录：跑一次 bash/write/edit 后出现</div>}
+        {!d.ok && <div className="text-foreground-danger">读不到权限账：{String(d.error || "接口不通")}</div>}
       </div>
     </div>
   );
