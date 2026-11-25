@@ -1740,12 +1740,32 @@ b4e8de91a  ACP: reset native row map per turn
   带 `conversationId` 和真实错误。
 - 交付：**1.2.138**（`b9e9e893c`）；包内已核到降级文案。
 
-## 15. DeepSeek 图片能力闸（1.2.139）
+## 15. DeepSeek 图片能力闸（1.2.139）· 已撤销
 
-- 根因：DeepSeek/dsh 是**纯文本 ACP agent**，不接收 `image` block；
+> **更正（1.2.140）**：DeepSeek/dsh 实际在 ACP initialize 广告
+> `promptCapabilities.image=true`；1.2.139 按 provider 名字拦图是错的，已撤销。
+> 见下一节。
+
+- 原判断：DeepSeek/dsh 是**纯文本 ACP agent**，不接收 `image` block；
   硬塞图片 → `agent.prompt` 失败 → 界面只显示 `Turn failed (prompt_failed)`。
 - 修复：`cell.ts` 按 `providerId` 判 `deepseek`；有附件时不解析、不发 image block，
   改成 text `[图片附件未发送：当前代理 deepseek 不支持看图…请切到本地 Xiangwo 27B]`。
 - 日志：`SessionCell: provider does not support image prompts`。
 - 边界：不是让 DeepSeek 会看图；DeepSeek 仍只能文本。看图请切本地 Xiangwo 27B。
 - 交付：**1.2.139**（`4248265b7`）；包内已核到守卫文案。
+
+
+## 16. 图片真正没到 DeepSeek 的根因（1.2.140）
+
+- **更正**：DeepSeek/dsh 不是纯文本。`initialize` 实测返回
+  `promptCapabilities.image=true`；直接用 ACP 发 64×64 PNG，dsh 返回 `end_turn`。
+- **真正失败点**：`session-manager.ts` 在进入 `cell` 前用
+  `Promise.all(resolveAttachment(...))` 预解析附件；任一失败 →
+  `acpErr.promptFailed`，界面只剩 `Turn failed (prompt_failed)`。
+  1.2.138 的逐张降级在 `cell` 里，根本还没执行。
+- **修复**：
+  - `session-manager.ts` 逐张 try/catch；失败留 `undefined`，不整轮失败；
+    日志 `ACP attachment pre-resolve failed` 带 conversationId/attachmentId/error。
+  - `cell.ts` 撤销 1.2.139 的 DeepSeek 名字闸；dsh 的多模态图正常发。
+  - 附件解析失败仍走 1.2.138 的文字降级，不再 `prompt_failed`。
+- 交付：**1.2.140**（`aada141b3`）；包内已核到 pre-resolve 日志、无名字闸。
