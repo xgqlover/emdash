@@ -1157,7 +1157,7 @@ function SystemModelCard() {
       u.port = '8096';
       u.pathname = '/diagrams/likec4/';
       u.search = '';
-      u.hash = '';
+      u.hash = '/view/dot_full'; // LikeC4 hash history：直接打开“Dot 完整态（全图）”
       return u.toString();
     } catch {
       return 'http://127.0.0.1:8096/diagrams/likec4/';
