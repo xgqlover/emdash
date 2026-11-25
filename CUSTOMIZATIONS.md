@@ -1739,3 +1739,13 @@ b4e8de91a  ACP: reset native row map per turn
 - 日志：`SessionCell: attachment resolve failed` / `SessionCell: agent.prompt failed`，
   带 `conversationId` 和真实错误。
 - 交付：**1.2.138**（`b9e9e893c`）；包内已核到降级文案。
+
+## 15. DeepSeek 图片能力闸（1.2.139）
+
+- 根因：DeepSeek/dsh 是**纯文本 ACP agent**，不接收 `image` block；
+  硬塞图片 → `agent.prompt` 失败 → 界面只显示 `Turn failed (prompt_failed)`。
+- 修复：`cell.ts` 按 `providerId` 判 `deepseek`；有附件时不解析、不发 image block，
+  改成 text `[图片附件未发送：当前代理 deepseek 不支持看图…请切到本地 Xiangwo 27B]`。
+- 日志：`SessionCell: provider does not support image prompts`。
+- 边界：不是让 DeepSeek 会看图；DeepSeek 仍只能文本。看图请切本地 Xiangwo 27B。
+- 交付：**1.2.139**（`4248265b7`）；包内已核到守卫文案。
