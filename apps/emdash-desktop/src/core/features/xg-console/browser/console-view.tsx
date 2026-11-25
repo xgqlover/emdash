@@ -197,6 +197,60 @@ function CabinCard() {
   );
 }
 
+/** [XG 2026-11-25] PilotDeck 总线 + 树召回：只读 /v1/dot/pd-bridge。 */
+function PdBridgeCard() {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_DOT_BASE}/v1/dot/pd-bridge`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch((e) => { if (alive) setD({ ok: false, error: String(e), gateway: {}, tree: {} }); });
+    };
+    load();
+    const t = setInterval(load, 15000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const gw = d?.gateway ?? {};
+  const tree = d?.tree ?? {};
+  const counts = tree?.counts ?? {};
+  return (
+    <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>PilotDeck 总线</MicroLabel>
+        <Badge tone={d?.ok ? 'success' : 'warning'} variant="outline">
+          {d?.ok ? '接通' : '待查'}
+        </Badge>
+        <span className="text-[11px] text-foreground-muted">
+          单主循环 · owner={d?.main_loop ?? 'xiangwo'} · PD 只做行动 phase
+        </span>
+        <span className="ml-auto text-[11px] text-foreground-muted">只读 /v1/dot/pd-bridge</span>
+      </div>
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs">
+          <div className="text-foreground-muted">Gateway</div>
+          <div className="font-medium">{gw?.ok ? 'health ok' : '不可用'}</div>
+          <div className="text-[10px] text-foreground-muted">token {gw?.token_available ? '可读' : '不可读'}</div>
+        </div>
+        <div className="rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs">
+          <div className="text-foreground-muted">树召回</div>
+          <div className="font-medium">L0.5 / L2 / L2.5</div>
+          <div className="text-[10px] text-foreground-muted">
+            spark {counts.spark ?? '—'} · fact {counts.fact ?? '—'} · relation {counts.relation ?? '—'}
+          </div>
+        </div>
+        <div className="rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs">
+          <div className="text-foreground-muted">Recall 后端</div>
+          <div className="font-medium">{d?.recall?.endpoint ?? '/v1/dot/tree/recall'}</div>
+          <div className="text-[10px] text-foreground-muted">pd-memory 只做 staging</div>
+        </div>
+      </div>
+      {!d?.ok && d?.error && <div className="pt-1 text-[11px] text-foreground-danger">{String(d.error)}</div>}
+    </div>
+  );
+}
+
 function ModelLanesCard({ onPick }: { onPick: (lane: ModelLane) => void }) {
   const [d, setD] = useState<{
     ok?: boolean; at?: string; error?: string; constraints?: string[];
@@ -573,6 +627,7 @@ export function XgConsoleMainPanel() {
           <ModelLanesCard onPick={(l) => setSel({ kind: 'lane', item: l })} />
           <McpHubCard />
           <CabinCard />
+          <PdBridgeCard />
           <SemanticRouteCard onPick={(r) => setSel({ kind: 'sroute', item: r })} />
           <MasterBoardStrip />
           <AttentionAndSkills />
