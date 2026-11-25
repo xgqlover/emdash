@@ -1149,8 +1149,20 @@ function CodeOntologyCard() {
 
 /** [XG 2026-11-21] 系统模型（LikeC4）：一个 model.c4 出多个 view；中控台直接嵌全图。 */
 function SystemModelCard() {
-  const host = typeof window !== 'undefined' ? window.location.hostname : '127.0.0.1';
-  const url = `http://${host}:8096/diagrams/likec4/`;
+  // 中控台在 Windows 客户端跑：不能拿 window.location.hostname（那是客户端自己）。
+  // 跟 XG_DOT_BASE 同一台服务器，只换 8900 → 8096。
+  const url = (() => {
+    try {
+      const u = new URL(XG_DOT_BASE);
+      u.port = '8096';
+      u.pathname = '/diagrams/likec4/';
+      u.search = '';
+      u.hash = '';
+      return u.toString();
+    } catch {
+      return 'http://127.0.0.1:8096/diagrams/likec4/';
+    }
+  })();
   return (
     <div className="rounded-lg border border-white/10 p-3">
       <div className="flex flex-wrap items-center gap-2">
