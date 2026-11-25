@@ -92,6 +92,7 @@ import { repositoryRouter } from '@core/features/repository/api/node/repository-
 import { createGitLabRepositoryService } from '@core/features/repository/node/gitlab-repository-service';
 import { createSearchService } from '@core/features/search/node/search-service';
 import { TaskService } from '@core/features/tasks/api/node/task-service';
+import { installTaskCabinBridge } from '@core/features/tasks/node/task-cabin-bridge';
 import type { TaskSessionCleanup } from '@core/features/tasks/api/node/task-session-cleanup';
 import { TaskSessionLaunchContextResolver } from '@core/features/tasks/api/node/task-session-launch-context';
 import { TaskSessionManager } from '@core/features/tasks/api/node/task-session-manager';
@@ -532,6 +533,8 @@ export async function bootServices(
       evictFileSearchRoot: fileSearchRuntime.evictRoot,
     },
   });
+  // [XG 2026-11-25] T5：task 创建即绑舱；失败不挡 task。
+  installTaskCabinBridge(taskService);
   const searchService = createSearchService({
     db,
     sqlite,
