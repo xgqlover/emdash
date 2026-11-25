@@ -467,10 +467,23 @@ export class SessionManager {
         acceptance = {
           id: input.promptId,
           onAccepted,
+          // [XG 2026-11-25] **不要 Promise.all 硬失败**：任何一张附件下载失败，
+          //   旧代码在进入 cell 之前就 promptFailed，界面只剩 Turn failed (prompt_failed)。
+          //   这里逐张 try/catch，失败的留 undefined；cell 会再解析一次并降级成文字。
           resolvedAttachments: await Promise.all(
-            (input.prompt.attachments ?? []).map((attachment) =>
-              this.deps.resolveAttachment(input.conversationId, attachment)
-            )
+            (input.prompt.attachments ?? []).map(async (attachment) => {
+              try {
+                return await this.deps.resolveAttachment(input.conversationId, attachment);
+              } catch (error) {
+                this.deps.logger.error('ACP attachment pre-resolve failed', {
+                  conversationId: input.conversationId,
+                  attachmentId: attachment.id,
+                  name: attachment.name,
+                  error: toSerializedError(error),
+                });
+                return undefined;
+              }
+            })
           ),
         };
       } catch (error) {

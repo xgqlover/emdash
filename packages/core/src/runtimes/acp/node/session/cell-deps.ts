@@ -37,5 +37,5 @@ export interface SessionPromptResult {
 export interface PromptAcceptance {
   id: string;
   onAccepted(result: SessionPromptResult): void;
-  resolvedAttachments: readonly ResolvedPromptAttachment[];
+  resolvedAttachments: readonly (ResolvedPromptAttachment | undefined)[];
 }
