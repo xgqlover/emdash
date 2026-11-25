@@ -1729,3 +1729,13 @@ b4e8de91a  ACP: reset native row map per turn
 - 中控台：Dream 卡显示 `调度 03:35 统一夜班 · 上次 ok/FAILED/partial`。
 - 守卫：`python3 scripts/_test_dream_single_owner.py`。
 - 交付：**1.2.137**（`505da4d27`）。
+
+## 14. 图片附件失败降级（1.2.138）
+
+- 问题：图片附件解析失败时 `cell.ts` 的 `Promise.all` 让整轮变成
+  `Turn failed (prompt_failed)`，界面看不到原因。
+- 修复：逐张解析；失败/空数据/超过 8MB base64 的图**不判死整轮**，
+  降级为 text `[图片附件未发送：<原因>]`，文字照常发。
+- 日志：`SessionCell: attachment resolve failed` / `SessionCell: agent.prompt failed`，
+  带 `conversationId` 和真实错误。
+- 交付：**1.2.138**（`b9e9e893c`）；包内已核到降级文案。
