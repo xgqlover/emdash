@@ -252,6 +252,10 @@ function PdBridgeCard() {
           <div className="text-[10px] text-foreground-muted">
             {action?.engine ?? 'PilotDeck AgentLoop'} · {action?.last?.node ? `最近 ${action.last.node}` : '暂无轮次'}
           </div>
+          <div className="text-[10px] text-foreground-muted">
+            手选账 {action?.manual?.total ?? 0} · 最近 {action?.manual?.last?.route || '—'}
+            {action?.manual?.last ? (action.manual.last.ok ? ' ✓' : ' ✗') : ''}
+          </div>
         </div>
       </div>
       {!d?.ok && d?.error && <div className="pt-1 text-[11px] text-foreground-danger">{String(d.error)}</div>}

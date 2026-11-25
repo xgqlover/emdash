@@ -65,6 +65,8 @@ export function XiangwoMainPanel() {
   //   （原来只有一个 "项我思考中..."，看不出谁在干、干了多久；进程挂了它也会一直转）
   const [working, setWorking] = useState<{ owner: string; age_s: number }[]>([]);
   const [route, setRoute] = useState<'R0' | 'R1' | 'R2'>('R0');
+  // [XG 2026-11-25] 行动 phase 是**手选**，不是自动判：勾了才走 PilotDeck AgentLoop。
+  const [actionPhase, setActionPhase] = useState(false);
   useEffect(() => {
     if (!loading) { setWorking([]); return; }
     let stop = false;
@@ -127,7 +129,12 @@ export function XiangwoMainPanel() {
       const res = await fetch('http://localhost:8900/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'system', content: `[XIANGWO_ROUTE=${route}]` }, ...newHistory] }),
+        body: JSON.stringify({
+          messages: [{
+            role: 'system',
+            content: `[XIANGWO_ROUTE=${route}]${actionPhase ? '[XIANGWO_ACTION=1]' : '[XIANGWO_ACTION=0]'}`,
+          }, ...newHistory],
+        }),
       });
       const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
       const reply = data.choices?.[0]?.message?.content ?? '（无回答）';
@@ -229,6 +236,22 @@ export function XiangwoMainPanel() {
           <option value="R1">R1 蜂群</option>
           <option value="R2">R2 专家</option>
         </select>
+        <label
+          title="手选：本轮走 PilotDeck AgentLoop 行动 phase（只执行一轮，不自动回退）"
+          style={{
+            display: 'flex', alignItems: 'center', gap: 4, padding: '8px 10px', borderRadius: 8,
+            background: actionPhase ? '#7c3aed' : '#374151', color: '#fff', cursor: 'pointer',
+            fontSize: 13, whiteSpace: 'nowrap',
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={actionPhase}
+            onChange={(e) => setActionPhase(e.target.checked)}
+            style={{ cursor: 'pointer' }}
+          />
+          行动 phase
+        </label>
         <button
           onClick={() => imgRef.current?.click()}
           title="发图"
