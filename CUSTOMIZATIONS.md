@@ -1769,3 +1769,15 @@ b4e8de91a  ACP: reset native row map per turn
   - `cell.ts` 撤销 1.2.139 的 DeepSeek 名字闸；dsh 的多模态图正常发。
   - 附件解析失败仍走 1.2.138 的文字降级，不再 `prompt_failed`。
 - 交付：**1.2.140**（`aada141b3`）；包内已核到 pre-resolve 日志、无名字闸。
+
+
+## 17. MCP 统一入口中控台卡（1.2.141）
+
+- **背景**：MCP 已收口到 Linux `xg-mcp-hub.service`（UDS `/run/xg/mcp.sock`）；
+  emdash 只做中控台**只读**投影，不再让每个客户端各自连 MCP。
+- **文件**：`apps/emdash-desktop/src/core/features/xg-console/browser/console-view.tsx`
+  - 新增 `McpHubCard`：fetch `/v1/dot/mcp`（5s 刷新），显示 servers/connected/tools/calls/errors
+    + 每 server 连接点 + 最近错误提示；**无调用按钮**。
+  - 挂在 `ModelLanesCard` 之后。
+- **后端**：M7 `QY-MCP-STATUS`（`wcdw/layers/queries.py::mcp_status`）→ `/v1/dot/mcp`。
+- **交付**：**1.2.141**；只读，不改变 emdash 的 MCP 设置页行为。

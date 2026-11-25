@@ -61,6 +61,83 @@ type SharedWiki = {
 };
 /** [XG 2026-11-24] 中控台全局：4B 判意图 → 8084 排序 → w1x/PM 执行 → 27B 生成。
  *  只调 M7 QY-MODEL-LANES（/v1/dot/model-lanes）；不进回答正文，不塞侧边提示。 */
+/** [XG 2026-11-25] M7 QY-MCP-STATUS：唯一 MCP Hub（xg-mcp-hub.service）只读卡。
+ *  只调 /v1/dot/mcp；不在渲染进程连 MCP，也不显示可执行按钮（调用只走 agent 的 mcp_call）。 */
+function McpHubCard() {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_DOT_BASE}/v1/dot/mcp`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch((e) => { if (alive) setD({ ok: false, error: String(e) }); });
+    };
+    load();
+    const t = setInterval(load, 5000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const per = d?.per_server ?? [];
+  const up = per.filter((s: any) => s.connected).length;
+  const bad = per.filter((s: any) => s.last_error);
+  const upMin = d?.uptime_s ? Math.floor(Number(d.uptime_s) / 60) : 0;
+  return (
+    <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>MCP 统一入口</MicroLabel>
+        <Badge tone={d?.ok ? 'success' : 'warning'} variant="outline">
+          {d?.ok ? 'Hub 在跑' : 'Hub 不可用'}
+        </Badge>
+        <span className="text-[11px] text-foreground-muted">
+          全部手只经 /run/xg/mcp.sock；agent/emdash 不各自连 MCP
+        </span>
+        <span className="ml-auto text-[11px] text-foreground-muted">
+          {d?.ok ? `uptime ${upMin}m` : '—'} · 只读 QY-MCP-STATUS
+        </span>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {[
+          ['服务器', d?.servers ?? '—'],
+          ['已连接', d?.ok ? `${up}/${d?.servers ?? '—'}` : '—'],
+          ['工具', d?.tools ?? '—'],
+          ['调用', d?.calls ?? '—'],
+          ['错误', d?.errors ?? '—'],
+        ].map(([k, v]) => (
+          <div key={String(k)} className="rounded-lg border border-border-subtle bg-surface-hover px-2.5 py-1.5">
+            <div className="text-[10px] text-foreground-muted">{k}</div>
+            <div className="text-sm font-medium">{String(v)}</div>
+          </div>
+        ))}
+      </div>
+      {!d?.ok && (
+        <div className="pt-2 text-xs text-foreground-danger">
+          {d?.error ? `MCP Hub 不通：${d.error}` : '读取中…'}
+        </div>
+      )}
+      {d?.ok && per.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {per.map((s: any) => (
+            <span
+              key={s.name}
+              title={s.last_error || (s.connected ? '已连接' : '未连接（懒加载）')}
+              className={`rounded-md border px-2 py-0.5 text-[11px] ${s.connected ? 'border-emerald-500/40 text-foreground' : 'border-border-subtle text-foreground-muted'}`}
+            >
+              <span className={s.connected ? 'text-emerald-500' : 'text-foreground-muted'}>●</span>{' '}
+              {s.name}
+              {s.tools ? ` · ${s.tools}` : ''}
+            </span>
+          ))}
+        </div>
+      )}
+      {bad.length > 0 && (
+        <div className="pt-1 text-[11px] text-foreground-warning">
+          {bad.length} 个 server 有最近错误（详情见日志 logs/xg-mcp-hub.log）
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ModelLanesCard({ onPick }: { onPick: (lane: ModelLane) => void }) {
   const [d, setD] = useState<{
     ok?: boolean; at?: string; error?: string; constraints?: string[];
@@ -435,6 +512,7 @@ export function XgConsoleMainPanel() {
 
           {/* [XG 2026-11-20] 总管看板入口：票 / 任务书 / 闸门 / 巡检，一屏摘要；详情点开独立看板 */}
           <ModelLanesCard onPick={(l) => setSel({ kind: 'lane', item: l })} />
+          <McpHubCard />
           <SemanticRouteCard onPick={(r) => setSel({ kind: 'sroute', item: r })} />
           <MasterBoardStrip />
           <AttentionAndSkills />
