@@ -263,6 +263,58 @@ function PdBridgeCard() {
   );
 }
 
+function AttentionGateCard() {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_DOT_BASE}/v1/dot/attention-gate`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch((e) => { if (alive) setD({ ok: false, error: String(e) }); });
+    };
+    load();
+    const t = setInterval(load, 15000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const refs = d?.selected ?? [];
+  return (
+    <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>注意力 · Router gate</MicroLabel>
+        <Badge tone={d?.enabled ? 'success' : 'neutral'} variant="outline">
+          {d?.enabled ? '已开' : '默认关'}
+        </Badge>
+        <span className="text-[11px] text-foreground-muted">
+          不是第六路 · 在 PRC-WAKE-ASSEMBLE 之前 · 不并 knowledge
+        </span>
+        <span className="ml-auto text-[11px] text-foreground-muted">只读 /v1/dot/attention-gate</span>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-foreground-muted">
+        <span>总 {d?.total ?? '—'} · 选中 {refs.length} · dropped {d?.dropped ?? '—'}</span>
+        <span>· maxRefs {d?.policy?.max_refs ?? '—'} / maxChars {d?.policy?.max_chars ?? '—'}</span>
+        {!d?.enabled && <span>· 开：PILOTDECK_WAKE_ATTENTION=1</span>}
+      </div>
+      {refs.length > 0 ? (
+        <div className="mt-2 space-y-1">
+          {refs.map((x: any, i: number) => (
+            <div key={`${x.ref}-${i}`} className="truncate text-xs">
+              <span className="text-foreground-muted">[{x.ref}]</span> {x.one_line}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-2 text-xs text-foreground-muted">
+          {d?.error ? `接口不通：${d.error}` : (d?.diagnostics?.[0] ?? '无注意力 refs（默认关或 store 为空）')}
+        </div>
+      )}
+      <div className="mt-2 text-[11px] text-foreground-muted">
+        正文不进 prompt：outbox/change/herdr 正文用 --detail 取；五路默认逐字不变。
+      </div>
+    </div>
+  );
+}
+
 function ModelLanesCard({ onPick }: { onPick: (lane: ModelLane) => void }) {
   const [d, setD] = useState<{
     ok?: boolean; at?: string; error?: string; constraints?: string[];
@@ -640,6 +692,7 @@ export function XgConsoleMainPanel() {
           <McpHubCard />
           <CabinCard />
           <PdBridgeCard />
+          <AttentionGateCard />
           <SemanticRouteCard onPick={(r) => setSel({ kind: 'sroute', item: r })} />
           <MasterBoardStrip />
           <AttentionAndSkills />
