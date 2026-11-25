@@ -215,6 +215,7 @@ function PdBridgeCard() {
   const gw = d?.gateway ?? {};
   const tree = d?.tree ?? {};
   const counts = tree?.counts ?? {};
+  const action = d?.action ?? {};
   return (
     <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -227,7 +228,7 @@ function PdBridgeCard() {
         </span>
         <span className="ml-auto text-[11px] text-foreground-muted">只读 /v1/dot/pd-bridge</span>
       </div>
-      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-4">
         <div className="rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs">
           <div className="text-foreground-muted">Gateway</div>
           <div className="font-medium">{gw?.ok ? 'health ok' : '不可用'}</div>
@@ -244,6 +245,13 @@ function PdBridgeCard() {
           <div className="text-foreground-muted">Recall 后端</div>
           <div className="font-medium">{d?.recall?.endpoint ?? '/v1/dot/tree/recall'}</div>
           <div className="text-[10px] text-foreground-muted">pd-memory 只做 staging</div>
+        </div>
+        <div className="rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs">
+          <div className="text-foreground-muted">行动 phase</div>
+          <div className="font-medium">{action?.endpoint ? '已接' : '未接'} · {action?.pending ?? 0} spool</div>
+          <div className="text-[10px] text-foreground-muted">
+            {action?.engine ?? 'PilotDeck AgentLoop'} · {action?.last?.node ? `最近 ${action.last.node}` : '暂无轮次'}
+          </div>
         </div>
       </div>
       {!d?.ok && d?.error && <div className="pt-1 text-[11px] text-foreground-danger">{String(d.error)}</div>}
