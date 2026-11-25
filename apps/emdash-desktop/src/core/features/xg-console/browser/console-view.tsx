@@ -263,6 +263,7 @@ function PdBridgeCard() {
   );
 }
 
+// [XG-CUSTOM 2026-11-25] 注意力 = Router 前置 gate；不是 WakeSpace 第六路。
 function AttentionGateCard() {
   const [d, setD] = useState<any>(null);
   useEffect(() => {
