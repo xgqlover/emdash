@@ -163,7 +163,7 @@ function CabinCard() {
           {d?.ok ? `${d?.n ?? rows.length} 舱` : '不可用'}
         </Badge>
         <span className="text-[11px] text-foreground-muted">
-          bot 内按业务主题；task 挂舱，worker 可重建，记忆按舱接回
+          bot 内按 task 稳定键；一个 task 一个舱，worker 可重建，记忆/上下文按舱接回
         </span>
         <span className="ml-auto text-[11px] text-foreground-muted">只读 QY-CABIN-STATUS</span>
       </div>
@@ -174,7 +174,7 @@ function CabinCard() {
       )}
       {d?.ok && rows.length === 0 && (
         <div className="pt-2 text-xs text-foreground-muted">
-          暂无业务舱；新 task 有主题后自动建舱（主 bot「项我」不建舱）
+          暂无 task 舱；task 创建后按 task_id 建舱，Dot/Pi 只保留注意力，不建业务舱
         </div>
       )}
       {rows.length > 0 && (
@@ -187,7 +187,7 @@ function CabinCard() {
                 <span className="ml-auto text-[10px] text-foreground-muted">{c.turns ?? 0} 轮</span>
               </div>
               <div className="mt-0.5 text-[10px] text-foreground-muted">
-                {c.last ? `最近 ${String(c.last).slice(5, 16)}` : '暂无记忆'} · {(c.task_ids ?? []).length} task
+                {c.last ? `最近 ${String(c.last).slice(5, 16)}` : '暂无记忆'} · task {c.task_id ? String(c.task_id).slice(0, 10) : 'default'}
               </div>
             </div>
           ))}
