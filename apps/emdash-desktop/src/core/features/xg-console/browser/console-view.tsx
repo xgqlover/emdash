@@ -138,6 +138,65 @@ function McpHubCard() {
   );
 }
 
+/** [XG 2026-11-25] T5 分舱：bot 内部按业务主题的 cabin 目录（只读）。
+ *  task = 执行实例；cabin = 主题记忆域；worker 可重建，不在这里提供操作。 */
+function CabinCard() {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_DOT_BASE}/v1/dot/cabins`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch((e) => { if (alive) setD({ ok: false, error: String(e), cabins: [] }); });
+    };
+    load();
+    const t = setInterval(load, 8000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const rows = d?.cabins ?? [];
+  return (
+    <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>T5 分舱</MicroLabel>
+        <Badge tone={d?.ok ? 'success' : 'warning'} variant="outline">
+          {d?.ok ? `${d?.n ?? rows.length} 舱` : '不可用'}
+        </Badge>
+        <span className="text-[11px] text-foreground-muted">
+          bot 内按业务主题；task 挂舱，worker 可重建，记忆按舱接回
+        </span>
+        <span className="ml-auto text-[11px] text-foreground-muted">只读 QY-CABIN-STATUS</span>
+      </div>
+      {!d?.ok && (
+        <div className="pt-2 text-xs text-foreground-danger">
+          {d?.error ? `舱目录不通：${d.error}` : '读取中…'}
+        </div>
+      )}
+      {d?.ok && rows.length === 0 && (
+        <div className="pt-2 text-xs text-foreground-muted">
+          暂无业务舱；新 task 有主题后自动建舱（主 bot「项我」不建舱）
+        </div>
+      )}
+      {rows.length > 0 && (
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {rows.slice(0, 8).map((c: any) => (
+            <div key={c.cabin_id} className="rounded-lg border border-border-subtle px-2.5 py-1.5">
+              <div className="flex items-center gap-2">
+                <span className="truncate text-xs font-medium">{c.topic || c.cabin_id}</span>
+                <Badge tone="neutral" variant="outline">{c.bot || '—'}</Badge>
+                <span className="ml-auto text-[10px] text-foreground-muted">{c.turns ?? 0} 轮</span>
+              </div>
+              <div className="mt-0.5 text-[10px] text-foreground-muted">
+                {c.last ? `最近 ${String(c.last).slice(5, 16)}` : '暂无记忆'} · {(c.task_ids ?? []).length} task
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ModelLanesCard({ onPick }: { onPick: (lane: ModelLane) => void }) {
   const [d, setD] = useState<{
     ok?: boolean; at?: string; error?: string; constraints?: string[];
@@ -513,6 +572,7 @@ export function XgConsoleMainPanel() {
           {/* [XG 2026-11-20] 总管看板入口：票 / 任务书 / 闸门 / 巡检，一屏摘要；详情点开独立看板 */}
           <ModelLanesCard onPick={(l) => setSel({ kind: 'lane', item: l })} />
           <McpHubCard />
+          <CabinCard />
           <SemanticRouteCard onPick={(r) => setSel({ kind: 'sroute', item: r })} />
           <MasterBoardStrip />
           <AttentionAndSkills />

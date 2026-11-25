@@ -1781,3 +1781,15 @@ b4e8de91a  ACP: reset native row map per turn
   - 挂在 `ModelLanesCard` 之后。
 - **后端**：M7 `QY-MCP-STATUS`（`wcdw/layers/queries.py::mcp_status`）→ `/v1/dot/mcp`。
 - **交付**：**1.2.141**；只读，不改变 emdash 的 MCP 设置页行为。
+
+
+## 18. T5 分舱中控台卡（1.2.142）
+
+- **背景**：T5 分舱把 `bot → cabin(业务主题) → task(worktree/session) → worker(可重建)` 落到
+  `xiangwo-agent/cabin.py` 与 task registry；中控台只做只读目录。
+- **文件**：`apps/emdash-desktop/src/core/features/xg-console/browser/console-view.tsx`
+  - 新增 `CabinCard`：fetch `/v1/dot/cabins`（8s 刷新），显示 bot / topic / 轮次 / 最近 / task 数；
+  - 明确“task 挂舱，worker 可重建，记忆按舱接回”；无操作按钮。
+  - 挂在 `McpHubCard` 之后。
+- **后端**：M7 `QY-CABIN-STATUS` → `wcdw/layers/queries.py::cabin_status` → `/v1/dot/cabins`。
+- **交付**：**1.2.142**；只读，不改变 task/worktree 行为。
