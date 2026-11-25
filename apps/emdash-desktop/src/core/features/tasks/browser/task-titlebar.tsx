@@ -52,6 +52,7 @@ import { linkedIssueDisplayIdentifier, type LinkedIssue } from '@core/primitives
 import { useNavigate } from '@core/primitives/navigation/browser/navigation-hooks';
 import { cn } from '@core/primitives/styling/browser/cn';
 import { ActivityBadge } from './components/activity-badge';
+import { KaneoTaskBadge } from './kaneo-task-badge';
 import { AutomationRunPill } from './components/automation-run-pill';
 import { IssueSelector, ProviderLogo } from './components/issue-selector/issue-selector';
 import { PreviewServerPills } from './components/preview-servers/preview-server-pills';
@@ -296,6 +297,7 @@ const ActiveTaskTitlebar = observer(function ActiveTaskTitlebar({
               />
             </Popover.Content>
           </Popover.Root>
+          <KaneoTaskBadge taskId={taskId} />
           {taskPayload.linkedIssue ? <LinkedIssueBadge issue={taskPayload.linkedIssue} /> : null}
           {taskPayload.type === 'task' && (
             <button

@@ -11,6 +11,15 @@ const XG_DOT_BASE = (() => {
 // [XG 2026-11-23] 三层清单（Pi / bot / 代理）走只读服务 :8916，不重启 8900 也能加。
 const XG_LAYERS_BASE = XG_DOT_BASE.replace(/:\d+$/, ':8916');
 
+// [XG-CUSTOM 2026-11-25] Kaneo 卡/看板：默认与 8900 同主机、5180 端口；可用 localStorage['xg.kaneoBase'] 覆盖。
+const XG_KANEO_BASE = (() => {
+  try {
+    const o = localStorage.getItem('xg.kaneoBase');
+    if (o) return o.replace(/\/$/, '');
+  } catch {}
+  return XG_DOT_BASE.replace(/:\d+$/, ':5180');
+})();
+
 // [XG-CUSTOM 2026-11-17] 中控台：照 emdash 原生骨架（PageLayout + CardGrid + CollectionView + Sheet）
 //   - 数据只读 /v1/dot/status（票 / 决策 / 流 / 端口 / AF），不在渲染进程存副本
 //   - 第一层：4 张概览卡 + 2×2 四张卡片；第二层：点一行 → 右侧 Sheet 看全量
@@ -38,6 +47,12 @@ type Chain = {
   interval?: number; scans?: number; last_scan?: string | null;
 };
 type Kaneo = { in_window?: boolean | null; chains?: Record<string, Chain> };
+type KaneoCard = {
+  kaneo_task_id?: string; task_id?: string; title?: string; number?: number;
+  status?: string; status_name?: string; project?: string; workspace?: string;
+  bot?: string; expert?: string; url?: string;
+  t5?: { task_id?: string; cabin_id?: string; phase?: string; turns?: number; last?: string; linked?: boolean } | null;
+};
 type SharedWiki = {
   ok?: boolean; age_s?: number; stale?: boolean;
   services?: Record<string, { up?: boolean }>;
@@ -134,6 +149,188 @@ function McpHubCard() {
           {bad.length} 个 server 有最近错误（详情见日志 logs/xg-mcp-hub.log）
         </div>
       )}
+    </div>
+  );
+}
+
+/** [XG-CUSTOM 2026-11-25] Kaneo 看板：只读 /v1/dot/kaneo/board。
+ *  Kaneo 是人的任务前台；这里只显示列计数/最近卡/T5 指针，不复制完整看板。 */
+function KaneoBoardCard({ onPick }: { onPick: (c: KaneoCard) => void }) {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_DOT_BASE}/v1/dot/kaneo/board?limit=8`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch((e) => { if (alive) setD({ ok: false, error: String(e), cards: [] }); });
+    };
+    load();
+    const t = setInterval(load, 15000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const rows = (d?.cards ?? []) as KaneoCard[];
+  const cols = (d?.columns ?? []) as { name?: string; count?: number }[];
+  return (
+    <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>Kaneo 看板</MicroLabel>
+        <Badge tone={d?.ok ? 'success' : 'warning'} variant="outline">
+          {d?.ok ? `${d?.cards_total ?? 0} 卡` : '不可用'}
+        </Badge>
+        <span className="text-[11px] text-foreground-muted">
+          人的任务前台 · 只读投影 · T5 只放指针，不搬舱正文
+        </span>
+        <a
+          className="ml-auto text-[11px] text-foreground-muted underline-offset-2 hover:underline"
+          href={XG_KANEO_BASE}
+          target="_blank"
+          rel="noreferrer"
+        >
+          打开 Kaneo ↗
+        </a>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {cols.slice(0, 8).map((c: any) => (
+          <span key={String(c.name)} className="rounded-md border border-border-subtle px-2 py-0.5 text-[11px]">
+            {c.name || '—'} <span className="text-foreground-muted">{c.count ?? 0}</span>
+          </span>
+        ))}
+        {d?.ok ? (
+          <span className="rounded-md border border-border-subtle px-2 py-0.5 text-[11px] text-foreground-muted">
+            未绑 T5 {d?.unlinked ?? 0}
+          </span>
+        ) : null}
+      </div>
+      {!d?.ok && (
+        <div className="pt-2 text-xs text-foreground-danger">
+          {d?.error ? `Kaneo 投影不通：${d.error}` : '读取中…'}
+        </div>
+      )}
+      {d?.ok && rows.length === 0 && (
+        <div className="pt-2 text-xs text-foreground-muted">暂无 Kaneo 卡</div>
+      )}
+      {rows.length > 0 && (
+        <div className="mt-2 flex flex-col gap-1.5">
+          {rows.slice(0, 6).map((c) => (
+            <button
+              key={c.kaneo_task_id}
+              type="button"
+              className="w-full rounded-lg border border-border-subtle px-2.5 py-1.5 text-left hover:bg-surface-hover"
+              onClick={() => onPick(c)}
+            >
+              <div className="flex items-center gap-2">
+                <span className="truncate text-xs font-medium">{c.title || '(无标题)'}</span>
+                <Badge tone="neutral" variant="outline">{c.status_name || c.status || '—'}</Badge>
+                {c.t5?.phase ? (
+                  <Badge tone={c.t5.phase === 'done' ? 'success' : c.t5.phase === 'failed' ? 'warning' : 'neutral'} variant="outline">
+                    T5 {c.t5.phase}
+                  </Badge>
+                ) : (
+                  <span className="text-[10px] text-foreground-muted">T5 未绑</span>
+                )}
+                <span className="ml-auto text-[10px] text-foreground-muted">
+                  {c.t5 ? `${c.t5.turns ?? 0} 轮` : c.project || '—'}
+                </span>
+              </div>
+              <div className="mt-0.5 flex items-center gap-2 text-[10px] text-foreground-muted">
+                <span>{c.bot || '—'}/{c.expert || '—'}</span>
+                {c.t5?.last ? <span>· 最近 {String(c.t5.last).slice(5, 16)}</span> : null}
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** [XG-CUSTOM 2026-11-25] Kaneo 动作：只调 /v1/dot/kaneo/action，前端不持 token。 */
+function KaneoCardActions({ card }: { card: KaneoCard }) {
+  const [text, setText] = useState('');
+  const [taskId, setTaskId] = useState(card.task_id || '');
+  const [bot, setBot] = useState(card.bot || '');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const call = async (action: string, payload: Record<string, unknown> = {}) => {
+    if (!card.kaneo_task_id) return;
+    setBusy(true);
+    setMsg('');
+    try {
+      const r = await fetch(`${XG_DOT_BASE}/v1/dot/kaneo/action`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kaneo_task_id: card.kaneo_task_id, action, ...payload }),
+      });
+      const j = await r.json();
+      setMsg(j?.ok ? `已执行：${action}` : `失败：${j?.error || r.status}`);
+    } catch (e) {
+      setMsg(`失败：${String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-2 rounded-lg border border-border-subtle p-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="xs" variant="secondary" disabled={busy} onClick={() => void call('claim')}>
+          领取
+        </Button>
+        <span className="text-[11px] text-foreground-muted">动作走 /v1/dot/kaneo/action（MCP）</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <Input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="给这张卡写一条评论…"
+          className="h-7 text-xs"
+        />
+        <Button
+          size="xs"
+          variant="secondary"
+          disabled={busy || !text.trim()}
+          onClick={() => {
+            void call('comment', { content: text.trim() }).then(() => setText(''));
+          }}
+        >
+          评论
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-2">
+        <Input
+          value={taskId}
+          onChange={(e) => setTaskId(e.target.value)}
+          placeholder="emdash task_id"
+          className="h-7 min-w-40 flex-1 text-xs"
+        />
+        <Input
+          value={bot}
+          onChange={(e) => setBot(e.target.value)}
+          placeholder="bot"
+          className="h-7 w-24 text-xs"
+        />
+        <Button
+          size="xs"
+          variant="secondary"
+          disabled={busy || !taskId.trim() || !bot.trim()}
+          onClick={() => {
+            setBusy(true);
+            setMsg('');
+            fetch(`${XG_DOT_BASE}/v1/dot/kaneo/link`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ kaneo_task_id: card.kaneo_task_id, task_id: taskId.trim(), bot: bot.trim(), topic: card.title || '' }),
+            })
+              .then((r) => r.json())
+              .then((j) => setMsg(j?.ok ? 'T5 已绑定；下一轮同步回写字段' : `绑定失败：${j?.error || 'unknown'}`))
+              .catch((e) => setMsg(`绑定失败：${String(e)}`))
+              .finally(() => setBusy(false));
+          }}
+        >
+          绑定 T5
+        </Button>
+      </div>
+      {msg ? <div className="text-[11px] text-foreground-muted">{msg}</div> : null}
     </div>
   );
 }
@@ -604,7 +801,7 @@ export function XgConsoleMainPanel() {
   const [d, setD] = useState<Status | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [sel, setSel] = useState<{ kind: 'ticket' | 'route' | 'af' | 'port' | 'flow' | 'wiki' | 'layers' | 'lane' | 'sroute'; item?: unknown } | null>(null);
+  const [sel, setSel] = useState<{ kind: 'ticket' | 'route' | 'af' | 'port' | 'flow' | 'wiki' | 'layers' | 'lane' | 'sroute' | 'kaneo'; item?: unknown } | null>(null);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -691,6 +888,7 @@ export function XgConsoleMainPanel() {
           {/* [XG 2026-11-20] 总管看板入口：票 / 任务书 / 闸门 / 巡检，一屏摘要；详情点开独立看板 */}
           <ModelLanesCard onPick={(l) => setSel({ kind: 'lane', item: l })} />
           <McpHubCard />
+          <KaneoBoardCard onPick={(c) => setSel({ kind: 'kaneo', item: c })} />
           <CabinCard />
           <PdBridgeCard />
           <AttentionGateCard />
@@ -919,10 +1117,36 @@ export function XgConsoleMainPanel() {
         <Sheet.Content>
           <Sheet.Header>
             <Sheet.Title>
-              {sel?.kind === 'ticket' ? '派工票' : sel?.kind === 'route' ? '路由决策' : sel?.kind === 'af' ? 'AF 待接' : sel?.kind === 'wiki' ? '共享维基' : sel?.kind === 'layers' ? '注意力 / 上下文 / 技能' : sel?.kind === 'lane' ? '模型泳道' : sel?.kind === 'sroute' ? '语义路由' : sel?.kind === 'port' ? '端口健康' : '中控台流'}
+              {sel?.kind === 'ticket' ? '派工票' : sel?.kind === 'route' ? '路由决策' : sel?.kind === 'af' ? 'AF 待接' : sel?.kind === 'wiki' ? '共享维基' : sel?.kind === 'layers' ? '注意力 / 上下文 / 技能' : sel?.kind === 'lane' ? '模型泳道' : sel?.kind === 'sroute' ? '语义路由' : sel?.kind === 'kaneo' ? 'Kaneo 卡' : sel?.kind === 'port' ? '端口健康' : '中控台流'}
             </Sheet.Title>
           </Sheet.Header>
           <Sheet.Body>
+            {sel?.kind === 'kaneo' && (() => {
+              const c = (sel.item as KaneoCard) || {};
+              const t5 = c.t5;
+              return (
+                <div className="space-y-3 text-sm">
+                  <div><span className="text-foreground-muted">标题：</span>{c.title || '(无)'}</div>
+                  <div><span className="text-foreground-muted">Kaneo：</span>{c.status_name || c.status || '—'} · {c.project || '—'} · #{c.number ?? '—'}</div>
+                  <div><span className="text-foreground-muted">bot / expert：</span>{c.bot || '—'} / {c.expert || '—'}</div>
+                  <div><span className="text-foreground-muted">T5 task：</span>{c.task_id || '未绑定'}</div>
+                  <div><span className="text-foreground-muted">T5 cabin：</span>{t5?.cabin_id || '—'}</div>
+                  <div><span className="text-foreground-muted">T5 状态：</span>{t5 ? `${t5.phase || '—'} · ${t5.turns ?? 0} 轮 · ${t5.last || '暂无记忆'}` : '未绑定'}</div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {c.url ? <a className="text-xs underline" href={c.url} target="_blank" rel="noreferrer">打开 Kaneo ↗</a> : null}
+                    {c.task_id ? (
+                      <a className="text-xs underline" href={`${XG_DOT_BASE}/v1/dot/cabins?task_id=${encodeURIComponent(c.task_id)}`} target="_blank" rel="noreferrer">
+                        查看舱状态 ↗
+                      </a>
+                    ) : null}
+                    <a className="text-xs underline" href={`${XG_DOT_BASE}/v1/dot/kaneo/task?task_id=${encodeURIComponent(c.task_id || '')}&kaneo_task_id=${encodeURIComponent(c.kaneo_task_id || '')}`} target="_blank" rel="noreferrer">
+                      投影 JSON ↗
+                    </a>
+                  </div>
+                  <KaneoCardActions card={c} />
+                </div>
+              );
+            })()}
             {sel?.kind === 'lane' && (() => {
               const l = (sel.item as ModelLane) || {};
               return (
