@@ -114,9 +114,18 @@ export interface ExpertRosterEntry {
   lastActive: number;
 }
 
+// [XG 2026-11-25] 分仓视图（PilotDeck 口径）：大仓 = 每个 bot 一个 workspace；
+// 小仓 = 每个任务一个 worktree。与 groups 并列，旧客户端不读也不报错。
+export interface ExpertRosterRepo {
+  workspaces: { id: string; path: string; live: boolean; live_files?: number; cabins?: number }[];
+  worktrees: { bot: string; expert: string; task: string; path: string }[];
+  counts: { workspaces: number; worktrees: number; liveMissing?: number };
+}
+
 export interface ExpertRosterResult {
   registryError?: string | null;
   groups: { kind: string; items: ExpertRosterEntry[] }[];
+  repos?: ExpertRosterRepo;
   totals: {
     identities: number;
     identitiesWithWork: number;

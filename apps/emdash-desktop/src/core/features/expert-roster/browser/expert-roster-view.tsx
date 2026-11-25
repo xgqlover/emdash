@@ -15,12 +15,88 @@ import { defineViewRuntime } from '@core/primitives/views/react';
 import { expertRosterViewDef } from '../contributions/views';
 
 const KIND_LABEL: Record<string, string> = {
-  main: '主 bot（大包仓）',
-  sub: '子代理（小包仓）',
+  main: '大仓 · bot workspace',
+  sub: '小仓 · 任务 worktree',
   role: '通用角色（项我小仓）',
   expert: '专家池',
   other: '未归类',
 };
+
+// [XG 2026-11-25] 分仓面板（PilotDeck 口径）：先看仓，再看人。
+//   大仓 = 每个 bot 一个 workspace（bots/<bot>/，live_compact 在里面）
+//   小仓 = 每个任务一个 worktree（.bot-worktrees/<slug>/<expert>，用完即弃）
+function RepoPanels({ repos }: { repos?: ExpertRosterResult['repos'] }) {
+  const [open, setOpen] = useState<Record<string, boolean>>({ ws: true, wt: true });
+  if (!repos) return null;
+  const Block = ({
+    k,
+    title,
+    hint,
+    n,
+    rows,
+  }: {
+    k: string;
+    title: string;
+    hint: string;
+    n: number;
+    rows: { key: string; left: string; right: string; mono?: boolean }[];
+  }) => (
+    <div className="space-y-2">
+      <button
+        type="button"
+        className="flex w-full items-center gap-2 text-left text-sm font-medium"
+        onClick={() => setOpen((o) => ({ ...o, [k]: !(o[k] ?? true) }))}
+      >
+        {open[k] === false ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
+        {title}
+        <span className="text-xs text-foreground-muted">{n} 个 · {hint}</span>
+      </button>
+      {open[k] !== false && (
+        <div className="space-y-1">
+          {rows.map((r) => (
+            <div
+              key={r.key}
+              className="flex items-center gap-3 rounded-md border border-border-subtle px-3 py-2"
+            >
+              <span className="min-w-0 flex-1 truncate text-sm">{r.left}</span>
+              <span className={cn('shrink-0 truncate text-xs text-foreground-muted', r.mono !== false && 'font-mono')}>
+                {r.right}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+  return (
+    <div className="space-y-3 rounded-md border border-border-subtle p-3">
+      <Block
+        k="ws"
+        title="分仓 · 大仓"
+        hint={`每个 bot 一个 workspace · live_compact ${repos.workspaces.filter((w) => w.live).length}/${repos.counts.workspaces}`}
+        n={repos.counts.workspaces}
+        rows={repos.workspaces.map((w) => ({
+          key: w.id,
+          left: w.id + ' · ' + (w.live
+            ? `live_compact ${w.live_files ?? 0}${w.cabins ? ` +${w.cabins} 舱` : ''}`
+            : '缺 live_compact'),
+          right: w.path,
+        }))}
+      />
+      <Block
+        k="wt"
+        title="分仓 · 小仓"
+        hint="每个任务一个 worktree，用完即弃"
+        n={repos.counts.worktrees}
+        rows={repos.worktrees.map((w) => ({
+          key: `${w.bot}|${w.expert}|${w.task}`,
+          left: `${w.bot} / ${w.expert} / ${w.task}`,
+          right: w.path,
+        }))}
+      />
+    </div>
+  );
+}
 
 function relTime(ts: number): string {
   if (!ts) return '—';
@@ -104,6 +180,7 @@ function ExpertRosterMainPanel() {
             {loading ? '读取中…' : '暂无数据'}
           </div>
         )}
+        <RepoPanels repos={data?.repos} />
         {(data?.groups ?? []).map((g) => {
           const isCollapsed = collapsed[g.kind] ?? false;
           const withWork = g.items.filter((i) => i.topics > 0).length;
