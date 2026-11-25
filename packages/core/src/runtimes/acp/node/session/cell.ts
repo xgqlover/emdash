@@ -549,7 +549,22 @@ export class SessionCell {
       const attachmentErrors: string[] = [];
       const MAX_INLINE_IMAGE_B64 = 8 * 1024 * 1024;
       const attachments = prompt.attachments ?? [];
-      for (let index = 0; index < attachments.length; index++) {
+      // [XG 2026-11-25] DeepSeek/dsh 是纯文本代理，ACP image block 它根本不收。
+      //   不再把图硬塞给它 → 整轮 prompt_failed；改成明确提示，文字照常发。
+      //   要看图请切本地 Xiangwo 27B（视觉模型）。
+      const textOnlyImageProvider = /deepseek/i.test(this.deps.providerId);
+      if (textOnlyImageProvider && attachments.length) {
+        const names = attachments.map((a) => a.name ?? a.id).join('、');
+        attachmentErrors.push(
+          `当前代理 ${this.deps.providerId} 不支持看图（纯文本），${names} 未发送；请切到本地 Xiangwo 27B 再发图`
+        );
+        this.deps.logger.warn('SessionCell: provider does not support image prompts', {
+          conversationId: this.deps.conversationId,
+          providerId: this.deps.providerId,
+          attachments: attachments.length,
+        });
+      }
+      for (let index = 0; textOnlyImageProvider ? false : index < attachments.length; index++) {
         const attachment = attachments[index]!;
         try {
           const resolved =
