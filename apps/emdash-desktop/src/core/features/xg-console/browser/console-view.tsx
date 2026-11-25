@@ -1147,18 +1147,37 @@ function CodeOntologyCard() {
 }
 
 
-/** [XG 2026-11-21] 系统模型（LikeC4）：一个 model.c4 出多个 view，点开直接看。 */
+/** [XG 2026-11-21] 系统模型（LikeC4）：一个 model.c4 出多个 view；中控台直接嵌全图。 */
 function SystemModelCard() {
+  const host = typeof window !== 'undefined' ? window.location.hostname : '127.0.0.1';
+  const url = `http://${host}:8096/diagrams/likec4/`;
   return (
     <div className="rounded-lg border border-white/10 p-3">
-      <div className="flex items-center justify-between">
-        <div className="text-sm font-medium">系统模型（LikeC4）</div>
-        <a className="text-[11px] underline opacity-70" href="http://127.0.0.1:8096/diagrams/likec4/" target="_blank" rel="noreferrer">
-          打开 8096
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="text-sm font-medium">系统图（唯一 LikeC4 模型）</div>
+        <Badge tone="neutral" variant="outline">
+          全图
+        </Badge>
+        <span className="text-[11px] opacity-60">model.c4 单模型多视图 · 模型变才重建</span>
+        <a
+          className="ml-auto text-[11px] underline opacity-70"
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          新窗口打开
         </a>
       </div>
-      <div className="mt-2 text-xs opacity-70">
-        项我 MetaHarness / 共享中心 / 代码管理 · 模型驱动（model.c4），模型变才重建
+      <div className="mt-2 overflow-hidden rounded-md border border-white/10 bg-white">
+        <iframe
+          src={url}
+          title="项我唯一系统图（LikeC4）"
+          className="h-[72vh] min-h-[520px] w-full"
+          loading="lazy"
+        />
+      </div>
+      <div className="mt-1.5 text-[11px] opacity-60">
+        项我 MetaHarness / 共享中心 / 代码管理 · 可在图内切换视图（全图 / 共享中心 / 代码闭环）
       </div>
     </div>
   );
