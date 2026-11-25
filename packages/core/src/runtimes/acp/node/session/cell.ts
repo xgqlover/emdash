@@ -43,7 +43,7 @@ import {
   type SessionMachineContext,
 } from '#runtimes/acp/node/machine/machine';
 import { createMachineEffectDriver, type MachineEffectDriver } from '../machine/primitive';
-import type { PromptAcceptance, SessionCellDeps, SessionPromptResult } from './cell-deps';
+import type { PromptAcceptance, ResolvedPromptAttachment, SessionCellDeps, SessionPromptResult } from './cell-deps';
 import { PermissionBroker } from './permission-broker';
 import { RawAcpLog, type RawAcpEvent } from './raw-log';
 
@@ -542,13 +542,44 @@ export class SessionCell {
     let outcome: TranscriptTurnOutcome;
     let result: Result<SessionPromptResult, AcpSendPromptError>;
     try {
-      const resolvedAttachments =
-        acceptance?.resolvedAttachments ??
-        (await Promise.all(
-          (prompt.attachments ?? []).map((attachment) =>
-            this.deps.resolveAttachment(this.deps.conversationId, attachment)
-          )
-        ));
+      // [XG 2026-11-25] 附件解析/过大不能再把整轮判成 prompt_failed：
+      //   旧代码 `Promise.all` 任一附件失败 → 整轮失败，界面只显示 Turn failed。
+      //   现在逐张降级成 text，告诉用户哪张没发、为什么；文字照常发。
+      const resolvedAttachments: ResolvedPromptAttachment[] = [];
+      const attachmentErrors: string[] = [];
+      const MAX_INLINE_IMAGE_B64 = 8 * 1024 * 1024;
+      const attachments = prompt.attachments ?? [];
+      for (let index = 0; index < attachments.length; index++) {
+        const attachment = attachments[index]!;
+        try {
+          const resolved =
+            acceptance?.resolvedAttachments?.[index] ??
+            (await this.deps.resolveAttachment(this.deps.conversationId, attachment));
+          if (!resolved?.data) {
+            attachmentErrors.push(`${attachment.name ?? attachment.id}: 附件内容为空`);
+            continue;
+          }
+          if (resolved.data.length > MAX_INLINE_IMAGE_B64) {
+            attachmentErrors.push(
+              `${attachment.name ?? attachment.id}: 图片过大（base64 ${Math.round(resolved.data.length / 1024 / 1024)}MB，上限 8MB）`
+            );
+            continue;
+          }
+          resolvedAttachments.push(resolved);
+        } catch (e) {
+          const detail = e instanceof Error ? e.message : String(e);
+          attachmentErrors.push(`${attachment.name ?? attachment.id}: ${detail}`);
+        }
+      }
+      if (attachmentErrors.length) {
+        this.deps.logger.error('SessionCell: attachment resolve failed', {
+          conversationId: this.deps.conversationId,
+          errors: attachmentErrors,
+        });
+      }
+      const fallbackText = attachmentErrors.length
+        ? `\n\n[图片附件未发送：${attachmentErrors.join('；')}]`
+        : '';
       const promptRequest = {
         sessionId: this.acpSessionId,
         prompt: [
@@ -567,7 +598,7 @@ export class SessionCell {
               };
             })
           )),
-          ...(prompt.text ? [{ type: 'text' as const, text: prompt.text }] : []),
+          ...(prompt.text || fallbackText ? [{ type: 'text' as const, text: `${prompt.text ?? ''}${fallbackText}` }] : []),
           ...(prompt.hiddenContext
             ? [{ type: 'text' as const, text: wrapHiddenContext(prompt.hiddenContext) }]
             : []),
@@ -593,8 +624,13 @@ export class SessionCell {
         sessionId: this.acpSessionId,
         stopReason: null,
       });
+      const serialized = toSerializedError(e);
+      this.deps.logger.error('SessionCell: agent.prompt failed', {
+        conversationId: this.deps.conversationId,
+        error: serialized,
+      });
       outcome = { kind: 'error', reason: 'prompt_failed' };
-      result = acpErr.promptFailed(toSerializedError(e));
+      result = acpErr.promptFailed(serialized);
     }
     // Teardown is bounded, so the provider can answer after this activation was disposed.
     if (this.disposed) {
