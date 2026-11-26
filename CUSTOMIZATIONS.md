@@ -1929,3 +1929,14 @@ b4e8de91a  ACP: reset native row map per turn
 - **边界**：lease 是“人占着”的提示，不强制只读；没有心跳，5 分钟过期。改动只读，restore 还没接。
 - **判据**：`xg_task_admin.py lease-*` 往返；`checkpoints` 对无 manifest 的 task 返回空；UI 不因 gateway 挂而白屏。
 - **交付**：**1.2.156-xiangwo**。
+
+
+## 23. task 占用：心跳 + 只读闸（1.2.157）
+
+- **心跳**：任务 Tab 打开时，自己占着的 task 每 60s `lease-acquire` 续一次（TTL 300s）；
+  每 30s `lease-list` 刷新别人的占用显示；离开任务 Tab / 关闭面板时 `lease-release`。
+- **只读闸**：点一行时若 `lease.holder !== 自己`，**不打开**，提示“正被 X 占用，先点接管”；
+  接管成功后该行才可打开。
+- **边界**：租约存 `_meta/.state/task-leases.json`（flock 串行），是应用层闸，不是内核锁；
+  进程崩溃最多 5 分钟后自动过期。
+- **交付**：**1.2.157-xiangwo**。

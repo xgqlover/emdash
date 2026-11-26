@@ -17,7 +17,7 @@ import { AbsoluteTime, Alert, Badge, Button, MicroLabel, Sheet, Tabs, ToggleGrou
 import { CardGrid, CardGridItem, CardGridSection } from '@emdash/ui/react/components';
 import { Bot, CheckCircle2, Clock, FileText, MonitorSmartphone, Plus, Trash2, UserRound, X } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { listAllAcpChats } from '@core/features/conversations/browser/acp/acp-chat-resource-manager';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
 import { getProjectStore } from '@core/features/projects/api/browser/stores/project-selectors';
@@ -626,6 +626,7 @@ export function HandoffMainPanel() {
   >({});
   const [expandedTask, setExpandedTask] = useState('');
   const [holder] = useState(leaseHolder);
+  const heldTasks = useRef<Set<string>>(new Set());
   const [taskError, setTaskError] = useState('');
   const [selected, setSelected] = useState<ExpertHandoffTopic | null>(null);
   const [detailTab, setDetailTab] = useState<'overview' | 'merge'>('overview');
@@ -664,11 +665,32 @@ export function HandoffMainPanel() {
     }
   }, []);
 
+  // [XG 2026-11-26] 租约心跳：自己占着的 task 每 60s 续一次；每 30s 刷一次别人的占用。
+  useEffect(() => {
+    if (tab !== 'tasks') return;
+    const renew = () => {
+      for (const taskId of heldTasks.current) {
+        void taskAdmin({ action: 'lease-acquire', taskId, holder }).catch(() => {});
+      }
+    };
+    const list = setInterval(() => void reloadLeases(), 30_000);
+    const beat = setInterval(renew, 60_000);
+    return () => {
+      clearInterval(list);
+      clearInterval(beat);
+      for (const taskId of heldTasks.current) {
+        void taskAdmin({ action: 'lease-release', taskId, holder }).catch(() => {});
+      }
+      heldTasks.current.clear();
+    };
+  }, [tab, holder, reloadLeases]);
+
   const takeOver = useCallback(
     async (taskId: string) => {
       try {
         const res = await taskAdmin({ action: 'lease-acquire', taskId, holder, force: true });
         if (!res.ok) setTaskError(res.error ?? '接管失败');
+        else heldTasks.current.add(taskId);
         await reloadLeases();
       } catch (error) {
         setTaskError(error instanceof Error ? error.message : String(error));
@@ -702,11 +724,17 @@ export function HandoffMainPanel() {
 
   const openTask = useCallback(
     (task: TaskOverviewRow) => {
-      // 打开即尝试占用（被占/失败不挡打开，只做提示）。
+      const lease = taskLeases[task.id];
+      // 有别人占着：不打开，先提示接管（避免两个人同时改同一个 worktree）。
+      if (lease && lease.holder !== holder) {
+        setTaskError(`「${task.name}」正被 ${lease.holder.slice(0, 8)} 占用；点该行「接管」后再打开。`);
+        return;
+      }
+      heldTasks.current.add(task.id);
       void taskAdmin({ action: 'lease-acquire', taskId: task.id, holder }).catch(() => {});
       navigate(taskViewDef({ projectId: task.projectId, taskId: task.id }));
     },
-    [holder, navigate]
+    [holder, navigate, taskLeases]
   );
 
   const handleAdd = useCallback(async () => {
