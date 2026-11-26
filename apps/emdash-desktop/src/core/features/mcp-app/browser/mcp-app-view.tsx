@@ -26,6 +26,27 @@ function hostTheme(): 'light' | 'dark' {
   }
 }
 
+// 宿主计算样式 → 规范里的 CSS 变量（App 在 srcdoc 里直接 var(--color-text-primary)）
+function hostStyleVariables(): Record<string, string> {
+  try {
+    const cs = getComputedStyle(document.body);
+    const root = getComputedStyle(document.documentElement);
+    const v: Record<string, string> = {
+      '--color-background-primary': cs.backgroundColor,
+      '--color-text-primary': cs.color,
+      '--color-border-primary': cs.borderTopColor,
+      '--font-sans': cs.fontFamily,
+      '--font-mono': root.getPropertyValue('--font-mono').trim() || 'ui-monospace, monospace',
+      '--border-radius-md': '6px',
+      '--border-radius-lg': '10px',
+    };
+    for (const k of Object.keys(v)) if (!v[k] || v[k] === 'rgba(0, 0, 0, 0)') delete v[k];
+    return v;
+  } catch {
+    return {};
+  }
+}
+
 function McpAppPanel() {
   const [appId, setAppId] = useState('artifact-card-v8');
   const [base, setBase] = useState(() => localStorage.getItem(LS_KEY) || DEFAULT_BASE);
@@ -47,8 +68,13 @@ function McpAppPanel() {
     }
   })();
 
+  const teardown = () => {
+    frameRef.current?.contentWindow?.postMessage({ type: 'ui/resource-teardown' }, origin || '*');
+  };
+
   const load = () => {
     localStorage.setItem(LS_KEY, base);
+    if (src) teardown();
     sinceRef.current = 0;
     setSrc(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/sandbox?app=${encodeURIComponent(appId)}`);
   };
@@ -63,6 +89,7 @@ function McpAppPanel() {
         containerDimensions: next === 'inline' ? { maxHeight: 900 } : { height: 900 },
         locale: navigator.language,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        styles: { variables: hostStyleVariables() },
       };
       frameRef.current?.contentWindow?.postMessage(
         {
@@ -94,27 +121,7 @@ function McpAppPanel() {
       if (!d || typeof d !== 'object') return;
       const t = String(d.type || '');
       try {
-        if (t === 'ui/notifications/sandbox-proxy-ready') {
-          // 规范：proxy 就绪后才把原始 HTML 交进去（宿主不直连 App）
-          const r = await fetch(
-            `${base.replace(/\/$/, '')}/v1/dot/mcp-app/html?app=${encodeURIComponent(appId)}`,
-          );
-          const d2 = await r.json();
-          if (!d2.ok) {
-            setLast(`html → ${d2.error || r.status}`);
-          } else {
-            frameRef.current?.contentWindow?.postMessage(
-              {
-                type: 'ui/notifications/sandbox-resource-ready',
-                html: d2.html,
-                csp: d2.csp,
-                hostOrigin: window.location.origin,
-              },
-              origin || '*',
-            );
-            setLast('sandbox proxy 就绪，已注入 App');
-          }
-        } else if (t === 'ui/message') {
+        if (t === 'ui/message') {
           const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/message`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -136,6 +143,24 @@ function McpAppPanel() {
             { type: 'ui/request-display-mode-result', mode: next },
             origin || '*',
           );
+        } else if (t === 'ui/notifications/sandbox-proxy-ready') {
+          const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/html?app=${encodeURIComponent(appId)}`);
+          const d2 = await r.json();
+          if (!d2.ok || !d2.html) {
+            setLast(`App 资源为空：${d2.error || r.status}`);
+            return;
+          }
+          frameRef.current?.contentWindow?.postMessage(
+            {
+              type: 'ui/notifications/sandbox-resource-ready',
+              html: d2.html,
+              csp: d2.csp || '',
+              hostOrigin: window.location.origin,
+              styles: { variables: hostStyleVariables() },
+            },
+            origin || '*',
+          );
+          setLast('sandbox→App 已装载');
         } else if (t === 'ui/notifications/size-changed') {
           const h = Number(d.height);
           if (Number.isFinite(h) && h > 0) setHeight(Math.min(900, Math.max(240, Math.round(h))));
@@ -171,6 +196,12 @@ function McpAppPanel() {
       window.clearInterval(timer);
     };
   }, [src, origin, base, appId, switchMode]);
+
+  useEffect(() => {
+    return () => {
+      frameRef.current?.contentWindow?.postMessage({ type: 'ui/resource-teardown' }, origin || '*');
+    };
+  }, [origin]);
 
   // 首次加载/切换 App：补一次上下文握手
   useEffect(() => {
