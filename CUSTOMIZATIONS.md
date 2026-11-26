@@ -1817,3 +1817,23 @@ b4e8de91a  ACP: reset native row map per turn
 - **验收**：`electron-vite build --filter renderer` 通过；`tsgo -p tsconfig.browser.json`
   对本改动无新增报错；包内 `app.asar` 已命中「没有运行中的子代理」；
   打开某 task 的右栏中控台，派一个专家即可看到「前台 N」与专家名。
+
+
+## 20. 桌面 task API：任意机器/agent 建 task（1.2.150）
+
+- **背景**：task 创建是桌面主进程的本地事务（tasks + conversations + workspaces + worktree），
+  桌面 wire 只服务自己的 renderer，workspace-server 的 16 域里没有 tasks。
+  用户的目标是"Linux 一份真源，Win/手机都只是窗口" ⇒ 在**跑桌面的那台机器**上开一个带 token 的 HTTP 口。
+- **文件**：
+  - `apps/emdash-desktop/src/main/host/task-api-server.ts`（新增）
+    - `GET /health`、`GET /v1/tasks?projectId=`、`POST /v1/tasks`
+    - `POST` 入参：`{projectId, name, provider?, prompt?, baseBranch?, branchName?, status?}`
+    - 默认 `127.0.0.1:7824`；`XG_TASK_API_HOST=0.0.0.0` 才开局域网；`XG_TASK_API_PORT` 改端口
+    - token：`XG_TASK_API_TOKEN` 或 `~/.emdash/task-api.token`（缺失时生成 0600）
+    - 建 task 复用 `TaskService.createTask`：`taskConfig` v1 + `workspaceConfig` v2
+      （`git.kind=create-branch`，`fromBranch` 取 `origin/HEAD` → 当前分支 → main/master）
+  - `apps/emdash-desktop/src/main/bootstrap/boot/phases/services.ts`（接线，`server.unref()`）
+  - `scripts/xg_task.py`（CLI：`list` / `create`）
+- **边界**：API 跟着**桌面主进程**走。桌面在 Linux（AppImage）→ 真源在 Linux；桌面在 Windows（exe）
+  → task 就在 Windows。要"所有 task 都在 Linux"，必须让桌面本体跑在 Linux，Win 只做远程窗口。
+- **交付**：**1.2.150-xiangwo**；`POST` 会真建 worktree（git 配额/磁盘），token 泄露=能建任意 task。

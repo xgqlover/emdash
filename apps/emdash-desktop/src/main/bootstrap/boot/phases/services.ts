@@ -178,6 +178,8 @@ import { telemetryService } from '@main/lib/telemetry';
 import { appScope } from '../../core/app-scope';
 import { step } from '../../core/phase';
 import { setCoreServiceInstances } from '../../core/service-instances';
+// [XG 2026-11-26] 对外 task API（任意机器/agent 建 task）
+import { startTaskApiServer } from '../../../host/task-api-server';
 import { wireAccountTelemetry } from '../wiring';
 import type { DatabaseBundle } from './database';
 import type { InfrastructureBundle } from './infrastructure';
@@ -535,6 +537,8 @@ export async function bootServices(
   });
   // [XG 2026-11-25] T5：task 创建即绑舱；失败不挡 task。
   installTaskCabinBridge(taskService);
+  // [XG 2026-11-26] 对外 task API：默认 127.0.0.1:7824，token 见 ~/.emdash/task-api.token。
+  startTaskApiServer({ db, taskService, projects: projectManager });
   const searchService = createSearchService({
     db,
     sqlite,
