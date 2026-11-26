@@ -1,24 +1,42 @@
-// [XG-CUSTOM 2026-11-26] MCP App 预览 + 协议桥（sandbox iframe ↔ 宿主）
-//   渲染：GET <base>/v1/dot/mcp-app?app=<id>  （sandbox=allow-scripts，无 same-origin）
-//   上行：iframe postMessage 两条标准消息
-//     { type: 'ui/message',              text }   → POST /v1/dot/mcp-app/message
-//     { type: 'ui/update-model-context', patch }  → POST /v1/dot/mcp-app/ctx
+// [XG-CUSTOM 2026-11-26] MCP App 宿主：sandbox iframe + 官方三种显示模式
+//   渲染：GET <base>/v1/dot/mcp-app?app=<id>（sandbox=allow-scripts，无 same-origin）
+//   上行：{ type:'ui/message' | 'ui/update-model-context' } → agent
+//         { type:'ui/request-display-mode', mode }        → 宿主切模式
+//   下行：ui/notifications/host-context-changed（displayMode/theme/尺寸/语言）
+//         ui/notifications/tool-result（轮询 agent 事件）
+//         ui/request-display-mode-result（回复请求）
 import { PageLayout } from '@emdash/ui/react/patterns';
 import { Button, Input } from '@emdash/ui/react/primitives';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { defineViewRuntime } from '@core/primitives/views/react';
 import { mcpAppViewDef } from '../contributions/views';
 
 const DEFAULT_BASE = 'http://127.0.0.1:8900';
 const LS_KEY = 'xg.agentBase';
+const MODES = ['inline', 'fullscreen', 'pip'] as const;
+type Mode = (typeof MODES)[number];
+
+const MODE_LABEL: Record<Mode, string> = { inline: '内嵌', fullscreen: '全屏', pip: '浮窗' };
+
+function hostTheme(): 'light' | 'dark' {
+  try {
+    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
 
 function McpAppPanel() {
   const [appId, setAppId] = useState('artifact-card-v8');
   const [base, setBase] = useState(() => localStorage.getItem(LS_KEY) || DEFAULT_BASE);
   const [src, setSrc] = useState('');
   const [last, setLast] = useState('');
+  const [mode, setMode] = useState<Mode>('inline');
+  const [height, setHeight] = useState(520);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const sinceRef = useRef(0);
+  const modeRef = useRef<Mode>('inline');
+  modeRef.current = mode;
 
   // 跨机：Windows 连 Linux 时把 base 改成 http://<linux-ip>:8900
   const origin = (() => {
@@ -31,8 +49,42 @@ function McpAppPanel() {
 
   const load = () => {
     localStorage.setItem(LS_KEY, base);
+    sinceRef.current = 0;
     setSrc(`${base.replace(/\/$/, '')}/v1/dot/mcp-app?app=${encodeURIComponent(appId)}`);
   };
+
+  const pushCtx = useCallback(
+    (next: Mode) => {
+      const context = {
+        appId,
+        theme: hostTheme(),
+        displayMode: next,
+        availableDisplayModes: [...MODES],
+        containerDimensions: next === 'inline' ? { maxHeight: 900 } : { height: 900 },
+        locale: navigator.language,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      };
+      frameRef.current?.contentWindow?.postMessage(
+        {
+          type: 'ui/notifications/host-context-changed',
+          method: 'ui/notifications/host-context-changed',
+          params: { context },
+          context,
+        },
+        origin || '*',
+      );
+    },
+    [appId, origin],
+  );
+
+  const switchMode = useCallback(
+    (next: Mode) => {
+      setMode(next);
+      pushCtx(next);
+      setLast(`显示模式 → ${MODE_LABEL[next]}`);
+    },
+    [pushCtx],
+  );
 
   useEffect(() => {
     if (!src) return;
@@ -56,13 +108,27 @@ function McpAppPanel() {
             body: JSON.stringify({ app: appId, patch: d.patch || {} }),
           });
           setLast(`ui/update-model-context → ${r.status}`);
+        } else if (t === 'ui/request-display-mode') {
+          const want = String(d.mode || '');
+          const next = (MODES as readonly string[]).includes(want) ? (want as Mode) : modeRef.current;
+          switchMode(next);
+          frameRef.current?.contentWindow?.postMessage(
+            { type: 'ui/request-display-mode-result', mode: next },
+            origin || '*',
+          );
+        } else if (t === 'ui/notifications/size-changed') {
+          const h = Number(d.height);
+          if (Number.isFinite(h) && h > 0) setHeight(Math.min(900, Math.max(240, Math.round(h))));
+        } else if (t === 'ui/open-link') {
+          const url = String(d.url || '');
+          if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener');
         }
       } catch (err) {
         setLast(`${t} → 失败：${String(err)}`);
       }
     };
     window.addEventListener('message', onMsg);
-    // [XG 2026-11-26] 下行：宿主把工具结果推回 App（官方 ui/notifications/tool-result）
+    // 下行：宿主把工具结果推回 App（官方 ui/notifications/tool-result）
     const timer = window.setInterval(async () => {
       try {
         const r = await fetch(
@@ -84,42 +150,97 @@ function McpAppPanel() {
       window.removeEventListener('message', onMsg);
       window.clearInterval(timer);
     };
-  }, [src, origin, base, appId]);
+  }, [src, origin, base, appId, switchMode]);
+
+  // 首次加载/切换 App：补一次上下文握手
+  useEffect(() => {
+    if (!src) return;
+    const t = window.setTimeout(() => pushCtx(modeRef.current), 400);
+    return () => window.clearTimeout(t);
+  }, [src, pushCtx]);
+
+  const frame = src ? (
+    <iframe
+      ref={frameRef}
+      title="mcp-app"
+      src={src}
+      sandbox="allow-scripts"
+      style={mode === 'inline' ? { height } : { height: '100%' }}
+      className={
+        mode === 'inline'
+          ? 'w-full rounded-md border border-border-subtle bg-white'
+          : 'h-full w-full border-0 bg-white'
+      }
+    />
+  ) : (
+    <div className="rounded-md border border-border-subtle p-6 text-sm text-fg-muted">
+      输入 App id 后点「加载」——资源来自 MCP server 的 ui://，由项我转成 HTML。
+      App 可发 `ui/message` / `ui/update-model-context` / `ui/request-display-mode`。
+    </div>
+  );
+
+  const toolbar = (
+    <div className="flex flex-wrap items-center gap-2">
+      <Input
+        value={appId}
+        onChange={(e) => setAppId(e.target.value)}
+        placeholder="app id（如 artifact-card-v8）"
+        className="max-w-[200px]"
+      />
+      <Input
+        value={base}
+        onChange={(e) => setBase(e.target.value)}
+        placeholder="agent 地址"
+        className="max-w-[240px]"
+      />
+      <Button onClick={load}>加载</Button>
+      <div className="flex items-center gap-1">
+        {MODES.map((m) => (
+          <Button
+            key={m}
+            variant={mode === m ? 'primary' : 'ghost'}
+            onClick={() => switchMode(m)}
+            disabled={!src}
+          >
+            {MODE_LABEL[m]}
+          </Button>
+        ))}
+      </div>
+      <span className="text-xs text-fg-muted">sandbox=allow-scripts · {last || '等待 App 消息'}</span>
+    </div>
+  );
+
+  if (mode === 'fullscreen' && src) {
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col bg-bg">
+        <div className="border-b border-border-subtle p-2">{toolbar}</div>
+        <div className="min-h-0 flex-1 p-2">{frame}</div>
+      </div>
+    );
+  }
+
+  if (mode === 'pip' && src) {
+    return (
+      <PageLayout.Content className="space-y-3 overflow-auto p-4">
+        {toolbar}
+        <div className="text-sm text-fg-muted">App 在右下角浮窗里。</div>
+        <div className="fixed right-4 bottom-4 z-40 flex h-[520px] w-[380px] flex-col overflow-hidden rounded-lg border border-border-subtle bg-bg shadow-lg">
+          <div className="flex items-center justify-between border-b border-border-subtle px-2 py-1">
+            <span className="truncate text-xs text-fg-muted">{appId}</span>
+            <Button variant="ghost" onClick={() => switchMode('inline')}>
+              收回
+            </Button>
+          </div>
+          <div className="min-h-0 flex-1">{frame}</div>
+        </div>
+      </PageLayout.Content>
+    );
+  }
 
   return (
     <PageLayout.Content className="space-y-3 overflow-auto p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          value={appId}
-          onChange={(e) => setAppId(e.target.value)}
-          placeholder="app id（如 artifact-card-v8）"
-          className="max-w-[220px]"
-        />
-        <Input
-          value={base}
-          onChange={(e) => setBase(e.target.value)}
-          placeholder="agent 地址"
-          className="max-w-[260px]"
-        />
-        <Button onClick={load}>加载</Button>
-        <span className="text-xs text-fg-muted">
-          sandbox=allow-scripts · 无 same-origin · {last || '等待 App 消息'}
-        </span>
-      </div>
-      {src ? (
-        <iframe
-          ref={frameRef}
-          title="mcp-app"
-          src={src}
-          sandbox="allow-scripts"
-          className="h-[70vh] w-full rounded-md border border-border-subtle bg-white"
-        />
-      ) : (
-        <div className="rounded-md border border-border-subtle p-6 text-sm text-fg-muted">
-          输入 App id 后点「加载」——资源来自 MCP server 的 ui://，由项我转成 HTML。
-          App 里的 `ui/message` / `ui/update-model-context` 会经宿主转发到 agent。
-        </div>
-      )}
+      {toolbar}
+      {frame}
     </PageLayout.Content>
   );
 }
