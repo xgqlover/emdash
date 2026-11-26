@@ -94,6 +94,16 @@ export async function pdActiveList() {
   return (await getHostClient()).pdActiveList({});
 }
 
+// [XG 2026-11-26] task 占用/改动
+export async function taskAdmin(input: {
+  action: 'lease-list' | 'lease-acquire' | 'lease-release' | 'checkpoints';
+  taskId?: string;
+  holder?: string;
+  force?: boolean;
+}) {
+  return (await getHostClient()).taskAdmin(input);
+}
+
 // [XG-CUSTOM 2026-10-08] Kaneo 看板（「自动化」视图的 Kaneo 面板）
 export async function kaneoBoard(brief = false) {
   return (await getHostClient()).kaneoBoard({ brief });

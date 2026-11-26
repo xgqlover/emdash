@@ -422,6 +422,39 @@ export function pdActiveCall<T = unknown>(): Promise<T> {
   }) as Promise<T>;
 }
 
+// [XG 2026-11-26] task 占用 + PD 改动（一个脚本，四个动作）。
+const TASK_ADMIN_PY =
+  '/persistent/home/xgqlover/天天项上/五层四维记忆系统/scripts/xg_task_admin.py';
+
+export type TaskAdminInput = {
+  action: 'lease-list' | 'lease-acquire' | 'lease-release' | 'checkpoints';
+  taskId?: string;
+  holder?: string;
+  force?: boolean;
+};
+
+export function taskAdminCall<T = unknown>(input: TaskAdminInput): Promise<T> {
+  const args: string[] = [input.action];
+  if (input.action === 'lease-acquire') {
+    args.push(input.taskId ?? '', input.holder ?? '', input.force ? '1' : '0');
+  } else if (input.action === 'lease-release') {
+    args.push(input.taskId ?? '', input.holder ?? '');
+  } else if (input.action === 'checkpoints') {
+    args.push(input.taskId ?? '');
+  }
+  return runXiangwoScript({
+    label: 'task 占用/改动',
+    interpreter: {
+      local: '/usr/bin/python3',
+      remote: 'python3',
+      remoteSearchPaths: ['/usr/bin/python3', '/usr/local/bin/python3'],
+    },
+    scriptPath: TASK_ADMIN_PY,
+    envVar: 'XIANGWO_TASK_ADMIN_PY',
+    args,
+  }) as Promise<T>;
+}
+
 // [XG-CUSTOM 2026-10-08] Kaneo 看板桥接：调 xiangwo-agent/kaneo_board.py board（输出 JSON）。
 // 用途 =「自动化」视图的 **Kaneo 面板**：在那个界面里看着卡排自动化。
 // 与 expertRoster 同款主机感知（本机 spawn / 远程 ssh）。

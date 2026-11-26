@@ -1911,3 +1911,21 @@ b4e8de91a  ACP: reset native row map per turn
 - **边界**：蓝灯是“PD 有 active turn”，不是“某个人占着”；人工占用/接管仍要 lease（下一步）。
 - **判据**：gateway 有人跑时 `xg_pd_active.py` 返回 `active:true`；gateway 没起时任务列表照常（退化为只有绿点）。
 - **交付**：**1.2.155-xiangwo**。
+
+
+## 23. 交接台任务行：占用（lease）+ PD 改动（1.2.156）
+
+- **背景**：蓝灯只说明“PD/会话在跑”，不说明“谁占着这个 task”；改动也看不到。
+- **脚本**：`scripts/xg_task_admin.py`（flock 串行）
+  - `lease-list` / `lease-acquire <task> <holder> [force]` / `lease-release`：
+    `_meta/.state/task-leases.json`，TTL 300s；被占时返回 `held` + 当前 holder。
+  - `checkpoints <task>`：只读 `~/.pilotdeck/checkpoints/*/manifests/*.json`，
+    按 `xiangwo:task:<id>:` / `pd-runs.jsonl` 映射聚合 turn + 文件 +/-。
+- **宿主**：新增 `taskAdmin` procedure（一个口子按 action 分派），`runXiangwoScript` 本机/远程同款。
+- **UI**：任务行
+  - 有租约 → `👤 holder` 徽标；不是自己 → 「接管」按钮（force acquire）；
+  - 「改动」按钮 → 拉 `checkpoints`，行下展开 turn + 文件 +/-（最多 5 turn / 8 文件）；
+  - 点任务行 → 尝试 acquire（被占失败不挡打开）并跳转。
+- **边界**：lease 是“人占着”的提示，不强制只读；没有心跳，5 分钟过期。改动只读，restore 还没接。
+- **判据**：`xg_task_admin.py lease-*` 往返；`checkpoints` 对无 manifest 的 task 返回空；UI 不因 gateway 挂而白屏。
+- **交付**：**1.2.156-xiangwo**。

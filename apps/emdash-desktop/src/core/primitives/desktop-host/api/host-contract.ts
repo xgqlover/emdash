@@ -441,6 +441,31 @@ export const desktopHostContract = defineContract({
     input: z.object({}),
     output: z.custom<{ ok: boolean; tasks: Record<string, unknown>; at?: number; error?: string }>(),
   }),
+  // [XG 2026-11-26] task 占用（lease）+ PD 改动（checkpoints）：一个口子，按 action 分派。
+  taskAdmin: procedure({
+    input: z.object({
+      action: z.enum(['lease-list', 'lease-acquire', 'lease-release', 'checkpoints']),
+      taskId: z.string().optional(),
+      holder: z.string().optional(),
+      force: z.boolean().optional(),
+    }),
+    output: z.custom<{
+      ok: boolean;
+      leases?: Record<string, { holder: string; since: number; expires: number }>;
+      lease?: { holder: string; since: number; expires: number };
+      turns?: Array<{
+        sessionId?: string;
+        turnId?: string;
+        at?: string;
+        phase?: string;
+        changes: Array<{ path?: string; added?: number; removed?: number }>;
+      }>;
+      total?: number;
+      error?: string;
+      holder?: string;
+      expires?: number;
+    }>(),
+  }),
   // [XG 2026-11-26] 交接台「任务」分区：本机所有 task（只读）
   tasksListAll: procedure({
     input: z.object({}),

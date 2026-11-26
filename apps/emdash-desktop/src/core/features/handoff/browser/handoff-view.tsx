@@ -34,6 +34,7 @@ import {
   expertHandoffDispatch,
   expertHandoffList,
   pdActiveList,
+  taskAdmin,
   taskSpaceComplete,
   taskSpaceHandoff,
   taskSpaceList,
@@ -431,17 +432,51 @@ const HandoffEmpty = observer(function HandoffEmpty() {
   return <EmptyState bare label="暂无待接主题" description="点右上角「新建」手动写一个交接" />;
 });
 
+type TaskLease = { holder: string; since: number; expires: number };
+type TaskChangeTurn = {
+  sessionId?: string;
+  turnId?: string;
+  at?: string;
+  changes: Array<{ path?: string; added?: number; removed?: number }>;
+};
+
+function leaseHolder(): string {
+  try {
+    const key = 'xg.leaseHolder';
+    let value = localStorage.getItem(key);
+    if (!value) {
+      value = `client-${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem(key, value);
+    }
+    return value;
+  } catch {
+    return 'client-unknown';
+  }
+}
+
 function TasksPanel({
   rows,
   error,
   pdActive,
+  leases,
+  changes,
+  expandedTask,
+  holder,
   onOpen,
+  onTakeover,
+  onChanges,
   onRefresh,
 }: {
   rows: TaskOverviewRow[];
   error: string;
   pdActive: Record<string, { active: boolean; count: number }>;
+  leases: Record<string, TaskLease>;
+  changes: Record<string, { turns: TaskChangeTurn[]; total: number }>;
+  expandedTask: string;
+  holder: string;
   onOpen: (task: TaskOverviewRow) => void;
+  onTakeover: (taskId: string) => void;
+  onChanges: (taskId: string) => void;
   onRefresh: () => void;
 }) {
   const groups = new Map<string, TaskOverviewRow[]>();
@@ -481,37 +516,97 @@ function TasksPanel({
             const pd = pdActive[task.id];
             const pdRunning = pd?.active === true;
             const localRunning = (task.working ?? 0) > 0;
+            const lease = leases[task.id];
+            const change = changes[task.id];
+            const isExpanded = expandedTask === task.id;
             return (
-            <button
-              key={task.id}
-              type="button"
-              onClick={() => onOpen(task)}
-              className="flex w-full items-center gap-3 rounded-md border border-border-subtle px-3 py-2 text-left hover:bg-surface-hover"
-            >
-              <span
-                className={
-                  pdRunning
-                    ? 'size-1.5 shrink-0 rounded-full bg-[#3b82f6]'
-                    : localRunning
-                      ? 'size-1.5 shrink-0 rounded-full bg-primary'
-                      : 'size-1.5 shrink-0 rounded-full bg-foreground-muted/30'
-                }
-                title={
-                  pdRunning
-                    ? `PD 在跑（${pd.count} 个 session）`
-                    : localRunning
-                      ? `本机会话在跑（${task.working} 个）`
-                      : '空闲'
-                }
-              />
-              <span className="min-w-0 flex-1 truncate text-sm text-foreground">{task.name}</span>
-              <span className="shrink-0 rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground-muted">
-                {task.status}
-              </span>
-              <span className="shrink-0 text-xs text-foreground-muted">
-                {task.updatedAt.slice(0, 10)}
-              </span>
-            </button>
+              <div key={task.id} className="rounded-md border border-border-subtle">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onOpen(task)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') onOpen(task);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left hover:bg-surface-hover"
+                >
+                  <span
+                    className={
+                      pdRunning
+                        ? 'size-1.5 shrink-0 rounded-full bg-[#3b82f6]'
+                        : localRunning
+                          ? 'size-1.5 shrink-0 rounded-full bg-primary'
+                          : 'size-1.5 shrink-0 rounded-full bg-foreground-muted/30'
+                    }
+                    title={
+                      pdRunning
+                        ? `PD 在跑（${pd.count} 个 session）`
+                        : localRunning
+                          ? `本机会话在跑（${task.working} 个）`
+                          : '空闲'
+                    }
+                  />
+                  <span className="min-w-0 flex-1 truncate text-sm text-foreground">{task.name}</span>
+                  {lease && (
+                    <span
+                      className="shrink-0 rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground-muted"
+                      title={`占用至 ${new Date(lease.expires * 1000).toLocaleTimeString()}`}
+                    >
+                      👤 {lease.holder.slice(0, 8)}
+                    </span>
+                  )}
+                  {lease && lease.holder !== holder && (
+                    <button
+                      type="button"
+                      className="shrink-0 rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground hover:bg-surface-hover"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onTakeover(task.id);
+                      }}
+                    >
+                      接管
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="shrink-0 rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground hover:bg-surface-hover"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onChanges(task.id);
+                    }}
+                  >
+                    {change ? `改动 ${change.total}` : '改动'}
+                  </button>
+                  <span className="shrink-0 rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground-muted">
+                    {task.status}
+                  </span>
+                  <span className="shrink-0 text-xs text-foreground-muted">
+                    {task.updatedAt.slice(0, 10)}
+                  </span>
+                </div>
+                {isExpanded && (
+                  <div className="space-y-1 border-t border-border-subtle px-3 py-2 text-xs text-foreground-muted">
+                    {!change || change.turns.length === 0 ? (
+                      <div>没有 PD 改动记录</div>
+                    ) : (
+                      change.turns.slice(0, 5).map((turn, index) => (
+                        <div key={`${turn.turnId ?? index}`} className="space-y-1">
+                          <div className="text-foreground">
+                            {turn.turnId ?? 'turn'} · {String(turn.at ?? '').slice(0, 19)}
+                          </div>
+                          {turn.changes.slice(0, 8).map((item, itemIndex) => (
+                            <div key={`${item.path ?? itemIndex}`} className="flex items-center gap-2 pl-2">
+                              <span className="min-w-0 flex-1 truncate">{item.path ?? '-'}</span>
+                              <span className="shrink-0 text-success">+{item.added ?? 0}</span>
+                              <span className="shrink-0 text-danger">-{item.removed ?? 0}</span>
+                            </div>
+                          ))}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -525,6 +620,12 @@ export function HandoffMainPanel() {
   const { navigate } = useNavigate();
   const [taskRows, setTaskRows] = useState<TaskOverviewRow[]>([]);
   const [taskPdActive, setTaskPdActive] = useState<Record<string, { active: boolean; count: number }>>({});
+  const [taskLeases, setTaskLeases] = useState<Record<string, TaskLease>>({});
+  const [taskChanges, setTaskChanges] = useState<
+    Record<string, { turns: TaskChangeTurn[]; total: number }>
+  >({});
+  const [expandedTask, setExpandedTask] = useState('');
+  const [holder] = useState(leaseHolder);
   const [taskError, setTaskError] = useState('');
   const [selected, setSelected] = useState<ExpertHandoffTopic | null>(null);
   const [detailTab, setDetailTab] = useState<'overview' | 'merge'>('overview');
@@ -536,13 +637,15 @@ export function HandoffMainPanel() {
   const reload = useCallback(() => void handoffListView.reload(), []);
   const loadTasks = useCallback(async () => {
     try {
-      const [rows, active] = await Promise.all([
+      const [rows, active, leaseRes] = await Promise.all([
         tasksListAll(),
         // PD 活跃失败不挡任务列表（例如 gateway 没起）——退化为只有本机绿点。
         pdActiveList().catch(() => ({ ok: false, tasks: {} })),
+        taskAdmin({ action: 'lease-list' }).catch(() => ({ ok: false })),
       ]);
       setTaskRows(rows);
       setTaskPdActive((active?.tasks ?? {}) as Record<string, { active: boolean; count: number }>);
+      setTaskLeases(((leaseRes as { leases?: Record<string, TaskLease> }).leases ?? {}) as Record<string, TaskLease>);
       setTaskError('');
     } catch (error) {
       setTaskError(error instanceof Error ? error.message : String(error));
@@ -551,6 +654,60 @@ export function HandoffMainPanel() {
   useEffect(() => {
     if (tab === 'tasks') void loadTasks();
   }, [tab, loadTasks]);
+
+  const reloadLeases = useCallback(async () => {
+    try {
+      const res = await taskAdmin({ action: 'lease-list' });
+      setTaskLeases((res.leases ?? {}) as Record<string, TaskLease>);
+    } catch {
+      // 租约只是提示，读失败不挡任务列表。
+    }
+  }, []);
+
+  const takeOver = useCallback(
+    async (taskId: string) => {
+      try {
+        const res = await taskAdmin({ action: 'lease-acquire', taskId, holder, force: true });
+        if (!res.ok) setTaskError(res.error ?? '接管失败');
+        await reloadLeases();
+      } catch (error) {
+        setTaskError(error instanceof Error ? error.message : String(error));
+      }
+    },
+    [holder, reloadLeases]
+  );
+
+  const showChanges = useCallback(
+    async (taskId: string) => {
+      if (expandedTask === taskId) {
+        setExpandedTask('');
+        return;
+      }
+      try {
+        const res = await taskAdmin({ action: 'checkpoints', taskId });
+        setTaskChanges((prev) => ({
+          ...prev,
+          [taskId]: {
+            turns: (res.turns ?? []) as TaskChangeTurn[],
+            total: res.total ?? (res.turns?.length ?? 0),
+          },
+        }));
+        setExpandedTask(taskId);
+      } catch (error) {
+        setTaskError(error instanceof Error ? error.message : String(error));
+      }
+    },
+    [expandedTask]
+  );
+
+  const openTask = useCallback(
+    (task: TaskOverviewRow) => {
+      // 打开即尝试占用（被占/失败不挡打开，只做提示）。
+      void taskAdmin({ action: 'lease-acquire', taskId: task.id, holder }).catch(() => {});
+      navigate(taskViewDef({ projectId: task.projectId, taskId: task.id }));
+    },
+    [holder, navigate]
+  );
 
   const handleAdd = useCallback(async () => {
     try {
@@ -848,9 +1005,15 @@ export function HandoffMainPanel() {
             <TasksPanel
               rows={taskRows}
               pdActive={taskPdActive}
+              leases={taskLeases}
+              changes={taskChanges}
+              expandedTask={expandedTask}
+              holder={holder}
               error={taskError}
               onRefresh={() => void loadTasks()}
-              onOpen={(task) => navigate(taskViewDef({ projectId: task.projectId, taskId: task.id }))}
+              onTakeover={(taskId) => void takeOver(taskId)}
+              onChanges={(taskId) => void showChanges(taskId)}
+              onOpen={openTask}
             />
           ) : tab === 'expert' ? (
             <handoffListView.Root>

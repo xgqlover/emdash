@@ -57,6 +57,7 @@ import {
   kaneoActCall,
   kaneoBoardCall,
   pdActiveCall,
+  taskAdminCall,
   taskSpaceCall,
 } from '@main/host/window'; // [XG-CUSTOM]
 import { waitlistOperations } from '@main/host/waitlist/controller-operations';
@@ -391,6 +392,7 @@ export function createDesktopWireOptions(
       // [XG-CUSTOM] Pi 树专家名册（专家总览视图）
       expertRoster: () => expertRosterCall(),
       pdActiveList: () => pdActiveCall(),
+      taskAdmin: (input) => taskAdminCall(input),
       // [XG 2026-11-26] 交接台「任务」分区：本机所有 task（只读，按更新时间倒序）
       // [XG 2026-11-26] 交接台「任务」：多带一个 working（该 task 下 agent_status=working 的会话数），
       // 给每行做“正在跑”的灯；不引入后台轮询，读时聚合一次。
