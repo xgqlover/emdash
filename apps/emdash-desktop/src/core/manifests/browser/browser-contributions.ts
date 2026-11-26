@@ -6,6 +6,7 @@ import { devPerfBrowserContributions } from '@core/features/dev-perf/contributio
 import { editorBrowserContributions } from '@core/features/editor/contributions/browser';
 // [XG-CUSTOM] 专家总览视图注册（见 emdash/CUSTOMIZATIONS.md）
 import { expertRosterBrowserContributions } from '@core/features/expert-roster/contributions/browser';
+import { mcpAppBrowserContributions } from '@core/features/mcp-app/contributions/browser';
 import { handoffBrowserContributions } from '@core/features/handoff/contributions/browser';
 import { integrationsBrowserContributions } from '@core/features/integrations/contributions/browser';
 import { libraryBrowserContributions } from '@core/features/library/contributions/browser';
@@ -28,6 +29,7 @@ export const featureViewRuntimes = [
   ...xiangwoBrowserContributions.views,
   ...handoffBrowserContributions.views,
   ...expertRosterBrowserContributions.views,
+  ...mcpAppBrowserContributions.views,
   ...xgConsoleBrowserContributions.views,
   ...automationsBrowserContributions.views,
   ...projectsBrowserContributions.views,

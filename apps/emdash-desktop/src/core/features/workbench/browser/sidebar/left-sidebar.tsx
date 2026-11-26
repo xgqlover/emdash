@@ -1,13 +1,14 @@
 import { getTaskManagerStore } from '@core/features/tasks/api/browser/task-state/task-selectors';
 import { taskViewDef } from '@core/features/tasks/contributions/views';
 import { t } from '@renderer/lib/i18n'; // [XG-CUSTOM]
-import { Activity, Clock, Crown, FolderInput, Inbox, MessageSquareShare, Settings, Users } from 'lucide-react';
+import { Activity, Boxes, Clock, Crown, FolderInput, Inbox, MessageSquareShare, Settings, Users } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import React from 'react';
 import { automationsViewDef } from '@core/features/automations/contributions/views';
 // [XG-CUSTOM 2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json
 import { handoffViewDef } from '@core/features/handoff/contributions/views';
 import { expertRosterViewDef } from '@core/features/expert-roster/contributions/views';
+import { mcpAppViewDef } from '@core/features/mcp-app/contributions/views';
 // [XG-CUSTOM 2026-11-17] 中控台（运行状态：在跑谁/多久/端口/流）
 import { xgConsoleViewDef, xgMasterViewDef } from '@core/features/xg-console/contributions/views';
 import { settingsViewDef } from '@core/features/settings/contributions/views';
@@ -176,6 +177,18 @@ export const LeftSidebar: React.FC = observer(function LeftSidebar() {
               <span className="flex min-w-0 items-center gap-2">
                 <Users className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" />
                 <span className="truncate">专家总览</span>
+              </span>
+            </SidebarMenuButton>
+            <SidebarMenuButton
+              isActive={isCurrentView(currentView, 'mcpApp')}
+              onClick={() => navigate(mcpAppViewDef())}
+              aria-label="MCP App"
+              title="MCP App 预览：sandbox iframe 加载 ui:// 资源（只读）"
+              className="w-full justify-between"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Boxes className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="truncate">MCP App</span>
               </span>
             </SidebarMenuButton>
             <SidebarMenuButton
