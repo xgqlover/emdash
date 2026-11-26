@@ -23,7 +23,11 @@ import { conversationRegistry } from '@core/features/conversations/api/browser/s
 import { getProjectStore } from '@core/features/projects/api/browser/stores/project-selectors';
 import { getTaskStore } from '@core/features/tasks/api/browser/task-state/task-selectors';
 import { getTasksWireClient } from '@core/features/tasks/api/browser/client';
-import type { ExpertHandoffTopic, TaskSpace } from '@core/primitives/desktop-host/api/host-contract';
+import type {
+  ExpertHandoffTopic,
+  TaskOverviewRow,
+  TaskSpace,
+} from '@core/primitives/desktop-host/api/host-contract';
 import {
   expertHandoffAdd,
   expertHandoffDelete,
@@ -33,10 +37,13 @@ import {
   taskSpaceHandoff,
   taskSpaceList,
   taskSpaceTakeover,
+  tasksListAll,
 } from '@core/primitives/desktop-host/browser/host-client';
 import { cn } from '@core/primitives/styling/browser/cn';
 import { useSearchFocusHotkeys } from '@core/primitives/keybindings/browser';
 import { defineViewRuntime } from '@core/primitives/views/react';
+import { taskViewDef } from '@core/features/tasks/contributions/views';
+import { useNavigate } from '@core/primitives/navigation/browser/navigation-hooks';
 import { handoffViewDef } from '../contributions/views';
 
 // 状态徽章（对齐 automations RunStatusBadge：图标 + 颜色）
@@ -423,8 +430,75 @@ const HandoffEmpty = observer(function HandoffEmpty() {
   return <EmptyState bare label="暂无待接主题" description="点右上角「新建」手动写一个交接" />;
 });
 
+function TasksPanel({
+  rows,
+  error,
+  onOpen,
+  onRefresh,
+}: {
+  rows: TaskOverviewRow[];
+  error: string;
+  onOpen: (task: TaskOverviewRow) => void;
+  onRefresh: () => void;
+}) {
+  const groups = new Map<string, TaskOverviewRow[]>();
+  for (const row of rows) {
+    const key = row.projectName || row.projectId;
+    const list = groups.get(key) ?? [];
+    list.push(row);
+    groups.set(key, list);
+  }
+  return (
+    <div className="space-y-4 pb-8">
+      <div className="flex items-center justify-between">
+        <div className="text-sm text-foreground-muted">共 {rows.length} 个 task</div>
+        <Button variant="secondary" size="sm" onClick={onRefresh}>
+          刷新
+        </Button>
+      </div>
+      {error && <EmptyState bare label="读取任务失败" description={error} />}
+      {!rows.length && !error && (
+        <EmptyState
+          bare
+          label="暂无任务"
+          description="左侧任务列表里的 task 会出现在这里；点一条即打开对应项目继续做"
+        />
+      )}
+      {[...groups.entries()].map(([project, list]) => (
+        <div key={project} className="space-y-2">
+          <div className="flex items-center gap-2">
+            <MicroLabel>{project}</MicroLabel>
+            <span className="rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground-muted">
+              {list.length}
+            </span>
+          </div>
+          {list.map((task) => (
+            <button
+              key={task.id}
+              type="button"
+              onClick={() => onOpen(task)}
+              className="flex w-full items-center gap-3 rounded-md border border-border-subtle px-3 py-2 text-left hover:bg-surface-hover"
+            >
+              <span className="min-w-0 flex-1 truncate text-sm text-foreground">{task.name}</span>
+              <span className="shrink-0 rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground-muted">
+                {task.status}
+              </span>
+              <span className="shrink-0 text-xs text-foreground-muted">
+                {task.updatedAt.slice(0, 10)}
+              </span>
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function HandoffMainPanel() {
-  const [tab, setTab] = useState<'expert' | 'spaces'>('expert');
+  const [tab, setTab] = useState<'expert' | 'spaces' | 'tasks'>('expert');
+  const { navigate } = useNavigate();
+  const [taskRows, setTaskRows] = useState<TaskOverviewRow[]>([]);
+  const [taskError, setTaskError] = useState('');
   const [selected, setSelected] = useState<ExpertHandoffTopic | null>(null);
   const [detailTab, setDetailTab] = useState<'overview' | 'merge'>('overview');
   const [mergeText, setMergeText] = useState('');
@@ -433,6 +507,17 @@ export function HandoffMainPanel() {
   const [newForm, setNewForm] = useState({ bot: '', expert: '', title: '', summary: '', context: '' });
 
   const reload = useCallback(() => void handoffListView.reload(), []);
+  const loadTasks = useCallback(async () => {
+    try {
+      setTaskRows(await tasksListAll());
+      setTaskError('');
+    } catch (error) {
+      setTaskError(error instanceof Error ? error.message : String(error));
+    }
+  }, []);
+  useEffect(() => {
+    if (tab === 'tasks') void loadTasks();
+  }, [tab, loadTasks]);
 
   const handleAdd = useCallback(async () => {
     try {
@@ -682,7 +767,7 @@ export function HandoffMainPanel() {
           </CardGridSection>
         </div>
 
-        <Tabs.Root value={tab} onValueChange={(value) => setTab(value as 'expert' | 'spaces')}>
+        <Tabs.Root value={tab} onValueChange={(value) => setTab(value as 'expert' | 'spaces' | 'tasks')}>
           <Tabs.List>
             <Tabs.Tab
               value="expert"
@@ -695,6 +780,9 @@ export function HandoffMainPanel() {
               title="接管 agent 正在操作的浏览器页面；接手后 agent 停手，完成后归还"
             >
               浏览器工作台
+            </Tabs.Tab>
+            <Tabs.Tab value="tasks" title="本机所有 task；点一条打开对应项目继续做">
+              任务
             </Tabs.Tab>
           </Tabs.List>
         </Tabs.Root>
@@ -723,7 +811,14 @@ export function HandoffMainPanel() {
         </Alert.Root>
 
         <div className="relative min-h-0 w-full min-w-0 flex-1 overflow-y-auto">
-          {tab === 'expert' ? (
+          {tab === 'tasks' ? (
+            <TasksPanel
+              rows={taskRows}
+              error={taskError}
+              onRefresh={() => void loadTasks()}
+              onOpen={(task) => navigate(taskViewDef({ projectId: task.projectId, taskId: task.id }))}
+            />
+          ) : tab === 'expert' ? (
             <handoffListView.Root>
               <CollectionView
                 view={handoffListView}

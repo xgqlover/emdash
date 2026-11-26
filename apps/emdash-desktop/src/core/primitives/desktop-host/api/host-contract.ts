@@ -93,6 +93,17 @@ export interface ExpertHandoffTopic {
 // ownership 三态沿用 ego-lite 原码：agent=agent 拥有 / agentDelegatedToUser=控制权临时交给用户
 // / user=用户拥有（agent 要 claim 才能动）。与「专家交接台」是两个不同的交接口径：
 // 这里交的是**页面控制权**，那里交的是**任务**。
+/** [XG 2026-11-26] 交接台「任务」分区的只读行（本机桌面 DB）。 */
+export type TaskOverviewRow = {
+  id: string;
+  projectId: string;
+  projectName: string;
+  name: string;
+  status: string;
+  workspaceId: string | null;
+  updatedAt: string;
+};
+
 export interface TaskSpace {
   id: number;
   name: string;
@@ -422,6 +433,11 @@ export const desktopHostContract = defineContract({
   expertRoster: procedure({
     input: z.object({}),
     output: z.custom<ExpertRosterResult>(),
+  }),
+  // [XG 2026-11-26] 交接台「任务」分区：本机所有 task（只读）
+  tasksListAll: procedure({
+    input: z.object({}),
+    output: z.custom<TaskOverviewRow[]>(),
   }),
   // [XG-CUSTOM 2026-10-08] Kaneo 看板（「自动化」视图的 Kaneo 面板）
   kaneoBoard: procedure({

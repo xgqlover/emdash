@@ -64,6 +64,8 @@ import { resolveXiangwoChatTarget } from '@main/host/xiangwo-chat-target';
 import { getOrbWindow } from '@main/host/xiangwo-orb';
 import { log } from '@main/lib/logger';
 import { telemetryService } from '@main/lib/telemetry';
+import { desc, eq, isNull } from 'drizzle-orm';
+import { projects, tasks } from '@core/services/app-db/node/schema';
 import type { DatabaseBundle } from './phases/database';
 import type { ServicesBundle } from './phases/services';
 
@@ -387,6 +389,24 @@ export function createDesktopWireOptions(
         expertHandoffCall('add', bot, expert, title, summary, session, context),
       // [XG-CUSTOM] Pi 树专家名册（专家总览视图）
       expertRoster: () => expertRosterCall(),
+      // [XG 2026-11-26] 交接台「任务」分区：本机所有 task（只读，按更新时间倒序）
+      tasksListAll: () =>
+        database.db
+          .select({
+            id: tasks.id,
+            projectId: tasks.projectId,
+            projectName: projects.name,
+            name: tasks.name,
+            status: tasks.status,
+            workspaceId: tasks.workspaceId,
+            updatedAt: tasks.updatedAt,
+          })
+          .from(tasks)
+          .innerJoin(projects, eq(projects.id, tasks.projectId))
+          .where(isNull(tasks.deletedAt))
+          .orderBy(desc(tasks.updatedAt))
+          .limit(500)
+          .all(),
       // [XG-CUSTOM 2026-10-08] Kaneo 看板（「自动化」视图的 Kaneo 面板）
       kaneoBoard: ({ brief }) => kaneoBoardCall(brief === true),
       // [XG-CUSTOM 2026-10-09] Kaneo 看板的**动作面**（建卡 / 一键开工）

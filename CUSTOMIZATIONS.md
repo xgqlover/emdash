@@ -1876,3 +1876,14 @@ b4e8de91a  ACP: reset native row map per turn
   `conversation-backfill.xg.test.ts` 2/2。
 - **边界**：只覆盖**新会话**；历史 103 条要等下一次 backfill 版本或手工 patchConfig。
 - **交付**：**1.2.152-xiangwo**。
+
+
+## 22. 交接台「任务」分区（1.2.153）
+
+- **背景**：交接台原来只显示交接条目（877），不是 task 总览；用户要“所有 task 都能在交接台看到”。
+- **做法**：
+  - 新增 host procedure `tasksListAll`（本机 DB join projects，按 updatedAt 倒序，limit 500，只读）；
+  - 交接台加第三个 Tab「任务」：按项目分组，section 头 `项目名 (N)`，行显示 task 名 / 状态 / 更新日；
+  - 点一条 → `navigate(taskViewDef({projectId, taskId}))` 打开对应项目继续做。
+- **不改**：「专家交接」「浏览器工作台」两 Tab 原样；「接取」仍只属于交接条目。
+- **交付**：**1.2.153-xiangwo**。

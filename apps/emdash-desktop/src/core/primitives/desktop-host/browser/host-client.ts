@@ -79,6 +79,11 @@ export async function expertHandoffDispatch(id: string) {
   return (await getHostClient()).expertHandoffDispatch({ id });
 }
 
+// [XG 2026-11-26] 交接台「任务」分区：本机所有 task
+export async function tasksListAll() {
+  return (await getHostClient()).tasksListAll({});
+}
+
 // [XG-CUSTOM] Pi 树专家名册（专家总览视图）
 export async function expertRoster() {
   return (await getHostClient()).expertRoster({});
