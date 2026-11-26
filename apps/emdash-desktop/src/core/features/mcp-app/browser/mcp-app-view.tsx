@@ -10,6 +10,7 @@ import { Button, Input } from '@emdash/ui/react/primitives';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { defineViewRuntime } from '@core/primitives/views/react';
 import { mcpAppViewDef } from '../contributions/views';
+import { handleRpc, isRpc, type RpcCtx } from './mcp-app-rpc';
 
 const DEFAULT_BASE = 'http://127.0.0.1:8900';
 const LS_KEY = 'xg.agentBase';
@@ -79,18 +80,23 @@ function McpAppPanel() {
     setSrc(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/sandbox?app=${encodeURIComponent(appId)}`);
   };
 
+  const buildContext = useCallback(
+    (next: Mode) => ({
+      appId,
+      theme: hostTheme(),
+      displayMode: next,
+      availableDisplayModes: [...MODES],
+      containerDimensions: next === 'inline' ? { maxHeight: 900 } : { height: 900 },
+      locale: navigator.language,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      styles: { variables: hostStyleVariables() },
+    }),
+    [appId],
+  );
+
   const pushCtx = useCallback(
     (next: Mode) => {
-      const context = {
-        appId,
-        theme: hostTheme(),
-        displayMode: next,
-        availableDisplayModes: [...MODES],
-        containerDimensions: next === 'inline' ? { maxHeight: 900 } : { height: 900 },
-        locale: navigator.language,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        styles: { variables: hostStyleVariables() },
-      };
+      const context = buildContext(next);
       frameRef.current?.contentWindow?.postMessage(
         {
           type: 'ui/notifications/host-context-changed',
@@ -101,7 +107,7 @@ function McpAppPanel() {
         origin || '*',
       );
     },
-    [appId, origin],
+    [buildContext, origin],
   );
 
   const switchMode = useCallback(
@@ -109,6 +115,7 @@ function McpAppPanel() {
       setMode(next);
       pushCtx(next);
       setLast(`显示模式 → ${MODE_LABEL[next]}`);
+      return next;
     },
     [pushCtx],
   );
@@ -119,6 +126,47 @@ function McpAppPanel() {
       if (origin && e.origin !== origin) return; // 只认自己那台 agent
       const d = e.data;
       if (!d || typeof d !== 'object') return;
+      // 官方 SDK：JSON-RPC 2.0（先走这条，兼容老 type 消息）
+      if (isRpc(d)) {
+        const rpcCtx: RpcCtx = {
+          appId,
+          callTool: async (tool, args) => {
+            const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/invoke`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ app: appId, tool, args }),
+            });
+            return (await r.json()) as { ok: boolean; result?: unknown; error?: string };
+          },
+          sendMessage: async (text) => {
+            const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/message`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ app: appId, text }),
+            });
+            return (await r.json()) as { ok: boolean; error?: string };
+          },
+          patchCtx: async (patch) => {
+            const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/ctx`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ app: appId, patch }),
+            });
+            return (await r.json()) as { ok: boolean; error?: string };
+          },
+          openLink: (url) => {
+            if (!/^https?:\/\//i.test(url)) return false;
+            window.open(url, '_blank', 'noopener');
+            return true;
+          },
+          requestMode: (m) => switchMode(((MODES as readonly string[]).includes(m) ? m : 'inline') as Mode),
+          hostContext: () => buildContext(modeRef.current),
+        };
+        const resp = await handleRpc(d, rpcCtx);
+        setLast(`rpc ${d.method}${resp ? '' : '（通知）'}`);
+        if (resp) frameRef.current?.contentWindow?.postMessage(resp, origin || '*');
+        return;
+      }
       const t = String(d.type || '');
       try {
         if (t === 'ui/message') {
@@ -195,7 +243,7 @@ function McpAppPanel() {
       window.removeEventListener('message', onMsg);
       window.clearInterval(timer);
     };
-  }, [src, origin, base, appId, switchMode]);
+  }, [src, origin, base, appId, switchMode, buildContext]);
 
   useEffect(() => {
     return () => {
