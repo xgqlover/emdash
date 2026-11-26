@@ -414,4 +414,41 @@ describe('applyConversationSnapshot', () => {
       projectId: null,
     });
   });
+
+  // [XG 2026-11-26] projectId 是每台桌面各自生成的 UUID；按仓库根路径前缀匹配本地 project。
+  it('resolves the local project by workspace path when the _xg project id differs', async () => {
+    fixture.sqlite
+      .prepare(`INSERT INTO workspaces (id, type, path) VALUES ('ws-a', 'local', '/repo')`)
+      .run();
+    fixture.sqlite
+      .prepare(
+        `INSERT INTO projects (id, name, repository_workspace_id) VALUES ('p-a', 'repo A', 'ws-a')`
+      )
+      .run();
+
+    await applyConversationSnapshot({
+      db: fixture.db,
+      host: LOCAL_HOST,
+      records: {
+        'conv-z': hostRecord({
+          conversationId: 'conv-z',
+          cwd: '/repo/worktrees/wt-1',
+          workspacePath: '/repo/worktrees/wt-1',
+          config: {
+            version: '1',
+            type: 'acp',
+            _xg: { taskId: 'task-z', taskName: '按路径挂', projectId: 'p-from-other-desktop' },
+          },
+        }),
+      },
+    });
+
+    expect(
+      fixture.sqlite.prepare(`SELECT project_id FROM tasks WHERE id = 'task-z'`).get()
+    ).toMatchObject({ project_id: 'p-a' });
+    expect(createConversationRegistry(fixture.db).getLive('conv-z')).toMatchObject({
+      taskId: 'task-z',
+      projectId: 'p-a',
+    });
+  });
 });

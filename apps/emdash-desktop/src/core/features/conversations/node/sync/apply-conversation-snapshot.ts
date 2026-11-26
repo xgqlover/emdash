@@ -13,7 +13,7 @@ import {
 import type { ConversationConfig } from '@core/primitives/conversations/api';
 import type { AppDb, DrizzleTx } from '@core/services/app-db/node/db';
 import { appDbPokes } from '@core/services/app-db/node/pokes';
-import { projects, tasks } from '@core/services/app-db/node/schema';
+import { projects, tasks, workspaces } from '@core/services/app-db/node/schema';
 import type { ConversationRow } from '@core/services/app-db/node/schema';
 
 export type ConversationHostIdentity = Readonly<{
@@ -147,22 +147,21 @@ function ensureTaskRow(
   now: string
 ): XgTaskScope | undefined {
   const scope = readXgTaskScope(record);
-  if (!scope?.taskId || !scope.projectId) return scope;
-  const project = tx
-    .select({ id: projects.id })
-    .from(projects)
-    .where(eq(projects.id, scope.projectId))
-    .get();
-  if (project === undefined) return { taskId: null, projectId: null };
+  if (!scope?.taskId) return scope;
+  // projectId 是每台桌面各自生成的 UUID；B 机不一定有 A 的那个 id。
+  // 先认 id，再按仓库根路径前缀匹配本地 project（workspace path 是 Linux 绝对路径，两端一致）。
+  const resolvedProjectId = resolveProjectId(tx, scope.projectId ?? null, record.workspacePath || record.cwd);
+  if (!resolvedProjectId) return { taskId: null, projectId: null };
+  const effectiveScope = { taskId: scope.taskId, projectId: resolvedProjectId };
   const existing = tx.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, scope.taskId)).get();
-  if (existing !== undefined) return scope;
+  if (existing !== undefined) return effectiveScope;
   const xg = (record.config as Record<string, unknown>)._xg as Record<string, unknown>;
   const taskName =
     (typeof xg.taskName === 'string' && xg.taskName.trim()) || record.title || 'imported task';
   tx.insert(tasks)
     .values({
       id: scope.taskId,
-      projectId: scope.projectId,
+      projectId: resolvedProjectId,
       name: taskName,
       status: 'in_progress',
       createdAt: now,
@@ -175,7 +174,33 @@ function ensureTaskRow(
     .onConflictDoNothing({ target: tasks.id })
     .run();
   appDbPokes.tasks.poke({});
-  return scope;
+  return effectiveScope;
+}
+
+function resolveProjectId(
+  tx: DrizzleTx,
+  preferred: string | null,
+  targetPath: string
+): string | null {
+  if (preferred) {
+    const direct = tx.select({ id: projects.id }).from(projects).where(eq(projects.id, preferred)).get();
+    if (direct) return direct.id;
+  }
+  if (!targetPath) return null;
+  const rows = tx
+    .select({ id: projects.id, path: workspaces.path })
+    .from(projects)
+    .innerJoin(workspaces, eq(projects.repositoryWorkspaceId, workspaces.id))
+    .all();
+  const normalized = targetPath.replace(/\\/g, '/').replace(/\/+$/, '');
+  const match = rows
+    .filter((row) => {
+      if (!row.path) return false;
+      const base = row.path.replace(/\\/g, '/').replace(/\/+$/, '');
+      return normalized === base || normalized.startsWith(base + '/');
+    })
+    .sort((a, b) => (b.path?.length ?? 0) - (a.path?.length ?? 0))[0];
+  return match?.id ?? null;
 }
 
 function loadLiveHostRows(tx: DrizzleTx, host: ConversationHostIdentity): ConversationRow[] {
