@@ -13,6 +13,7 @@ import {
 import type { ConversationConfig } from '@core/primitives/conversations/api';
 import type { AppDb, DrizzleTx } from '@core/services/app-db/node/db';
 import { appDbPokes } from '@core/services/app-db/node/pokes';
+import { projects, tasks } from '@core/services/app-db/node/schema';
 import type { ConversationRow } from '@core/services/app-db/node/schema';
 
 export type ConversationHostIdentity = Readonly<{
@@ -79,6 +80,8 @@ function applyConversationSnapshotTx(
     // Matching is a primary-key lookup on the emdash conversation id — no path matching.
     // A row cached from another host converges here too: source host is a refreshable
     // field, and the last-observed host wins on duplicated ids (spec §5).
+    // [XG 2026-11-26] host 记录里若带 task 映射（config._xg），先补最小 task 行，再 adopt 时挂上。
+    const scope = ensureTaskRow(tx, record, now);
     const existing = registry.getLive(record.conversationId, tx);
     if (existing === undefined) {
       registry.adopt(
@@ -87,7 +90,8 @@ function applyConversationSnapshotTx(
           ...observationFor(record, input.host, observedAt),
           createdAt: isoFromMs(record.createdAt),
         },
-        tx
+        tx,
+        scope
       );
       counts.adopted += 1;
       continue;
@@ -119,6 +123,59 @@ function applyConversationSnapshotTx(
   }
 
   return counts;
+}
+
+type XgTaskScope = { taskId?: string | null; projectId?: string | null };
+
+function readXgTaskScope(record: ConversationRecord): XgTaskScope | undefined {
+  const xg = (record.config as Record<string, unknown> | null | undefined)?._xg;
+  if (!xg || typeof xg !== 'object') return undefined;
+  const value = xg as Record<string, unknown>;
+  const taskId = typeof value.taskId === 'string' && value.taskId ? value.taskId : null;
+  const projectId = typeof value.projectId === 'string' && value.projectId ? value.projectId : null;
+  return { taskId, projectId };
+}
+
+/**
+ * [XG 2026-11-26] 第二台桌面第一次看到 host 记录时，本地还没有 task 行。
+ * 这里按 host 的 taskId/projectId 补一条最小 task（name 用 host 的 taskName / title），
+ * 让 conversation 能挂上去；project 不在本地就保持纯镜像，不硬塞 FK。
+ */
+function ensureTaskRow(
+  tx: DrizzleTx,
+  record: ConversationRecord,
+  now: string
+): XgTaskScope | undefined {
+  const scope = readXgTaskScope(record);
+  if (!scope?.taskId || !scope.projectId) return scope;
+  const project = tx
+    .select({ id: projects.id })
+    .from(projects)
+    .where(eq(projects.id, scope.projectId))
+    .get();
+  if (project === undefined) return { taskId: null, projectId: null };
+  const existing = tx.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, scope.taskId)).get();
+  if (existing !== undefined) return scope;
+  const xg = (record.config as Record<string, unknown>)._xg as Record<string, unknown>;
+  const taskName =
+    (typeof xg.taskName === 'string' && xg.taskName.trim()) || record.title || 'imported task';
+  tx.insert(tasks)
+    .values({
+      id: scope.taskId,
+      projectId: scope.projectId,
+      name: taskName,
+      status: 'in_progress',
+      createdAt: now,
+      updatedAt: now,
+      statusChangedAt: now,
+      isPinned: 0,
+      type: 'task',
+      workspaceId: null,
+    })
+    .onConflictDoNothing({ target: tasks.id })
+    .run();
+  appDbPokes.tasks.poke({});
+  return scope;
 }
 
 function loadLiveHostRows(tx: DrizzleTx, host: ConversationHostIdentity): ConversationRow[] {

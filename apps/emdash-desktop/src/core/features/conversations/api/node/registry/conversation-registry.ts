@@ -126,7 +126,9 @@ export class ConversationRegistry {
    */
   adopt(
     values: Omit<ConversationInsert, 'taskId' | 'projectId' | 'origin'>,
-    tx?: DrizzleTx
+    tx?: DrizzleTx,
+    // [XG 2026-11-26] host 记录里带的 task 映射（config._xg）；没有就维持纯镜像。
+    scope?: { taskId?: string | null; projectId?: string | null }
   ): ConversationRow {
     const now = this.now();
     const source = this.source(tx);
@@ -134,8 +136,8 @@ export class ConversationRegistry {
       .insert(conversations)
       .values({
         ...values,
-        taskId: null,
-        projectId: null,
+        taskId: scope?.taskId ?? null,
+        projectId: scope?.projectId ?? null,
         origin: 'adopted',
         createdAt: values.createdAt ?? now,
         updatedAt: values.updatedAt ?? now,

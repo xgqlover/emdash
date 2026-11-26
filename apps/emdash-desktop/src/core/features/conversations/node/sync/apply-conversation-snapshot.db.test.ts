@@ -353,4 +353,65 @@ describe('applyConversationSnapshot', () => {
       sshConnectionId: null,
     });
   });
+
+  // [XG 2026-11-26] host 记录里的 config._xg 是 task 映射：第二台桌面按它重建最小 task 行。
+  it('rebuilds a minimal task row from config._xg', async () => {
+    fixture.sqlite
+      .prepare(`INSERT INTO projects (id, name) VALUES ('p-x', 'bot project')`)
+      .run();
+
+    await applyConversationSnapshot({
+      db: fixture.db,
+      host: LOCAL_HOST,
+      records: {
+        'conv-x': hostRecord({
+          conversationId: 'conv-x',
+          config: {
+            version: '1',
+            type: 'acp',
+            _xg: { taskId: 'task-x', taskName: 'T5 名字', projectId: 'p-x', botId: 'sxsj' },
+          },
+        }),
+      },
+    });
+
+    const task = fixture.sqlite
+      .prepare(`SELECT id, project_id, name, status, type FROM tasks WHERE id = 'task-x'`)
+      .get() as Record<string, unknown> | undefined;
+    expect(task).toMatchObject({
+      id: 'task-x',
+      project_id: 'p-x',
+      name: 'T5 名字',
+      type: 'task',
+    });
+    expect(createConversationRegistry(fixture.db).getLive('conv-x')).toMatchObject({
+      taskId: 'task-x',
+      projectId: 'p-x',
+    });
+  });
+
+  it('leaves the conversation unlinked when the _xg project is absent', async () => {
+    await applyConversationSnapshot({
+      db: fixture.db,
+      host: LOCAL_HOST,
+      records: {
+        'conv-y': hostRecord({
+          conversationId: 'conv-y',
+          config: {
+            version: '1',
+            type: 'acp',
+            _xg: { taskId: 'task-y', taskName: 'orphan', projectId: 'p-missing' },
+          },
+        }),
+      },
+    });
+
+    expect(
+      fixture.sqlite.prepare(`SELECT id FROM tasks WHERE id = 'task-y'`).get()
+    ).toBeUndefined();
+    expect(createConversationRegistry(fixture.db).getLive('conv-y')).toMatchObject({
+      taskId: null,
+      projectId: null,
+    });
+  });
 });

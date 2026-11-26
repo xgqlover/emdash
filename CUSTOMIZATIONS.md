@@ -1837,3 +1837,42 @@ b4e8de91a  ACP: reset native row map per turn
 - **边界**：API 跟着**桌面主进程**走。桌面在 Linux（AppImage）→ 真源在 Linux；桌面在 Windows（exe）
   → task 就在 Windows。要"所有 task 都在 Linux"，必须让桌面本体跑在 Linux，Win 只做远程窗口。
 - **交付**：**1.2.150-xiangwo**；`POST` 会真建 worktree（git 配额/磁盘），token 泄露=能建任意 task。
+
+
+## 21. 交接台：按 bot 分组 + 接取建 task（1.2.151）
+
+- **背景**：交接台的 task 列表按 `bot · 专家` 分组，看不到"每个 bot 有多少 task"；
+  且没有"接取"动作，主题只能看不能拉到本机项目里做。
+- **文件**：`apps/emdash-desktop/src/core/features/handoff/browser/handoff-view.tsx`
+  - `handoffListView.sections.by` 改成**只按 bot** 分组：section 头直接显示 `bot (N)`，
+    专家名仍在行内 pill，不丢信息。
+  - `HandoffRow` 新增「接取」按钮：`getTasksWireClient().createTask(...)`
+    - `projectId = topic.bot`（项目 id 就是 bot id）
+    - `workspaceConfig = {version:'2', git:{kind:'none'}, workspace:{kind:'repository-instance', workspaceId}}`
+      ⇒ 复用 bot 的仓库 workspace，不新开 worktree
+    - `initialConversation.provider = xiangwo-<bot>`（`xiangwo` 自己不加前缀）
+    - 建完调 `expertHandoffDispatch(id)` 标已接
+  - [XG 2026-11-26] 补上第二个 Tab 漏定义的 `spaceListView` / `SpaceToolbar`
+    —— 1.2.150 里 `<spaceListView.Root>` 运行即 ReferenceError，交接台会白屏。
+- **边界**：接取建的是**本机桌面**的 task（Win exe 就建在 Win）；不跨机器同步。
+  仓库 workspace 模式不隔离 worktree，多个接取共享 bot 仓库目录。
+- **交付**：**1.2.151-xiangwo**（取代 1.2.150）。
+
+
+## 21. task 身份进 host 索引（1.2.152）
+
+- **背景**：T5 的稳定键是 `tasks.id`（cabin_id 由它派生），但 task 行在各桌面本地；
+  另一台桌面只看到会话、看不到 task。会话索引已经在 Linux（`conversations.db`，103 条），
+  只差把 task 身份带过去。
+- **做法（不改列、不迁移）**：task 映射走会话 `config._xg`（host 的 config 是松 record）：
+  `{taskId, taskName, projectId, botId}`。
+  - `createTask.ts`：新会话的 host config 带 `_xg`；
+  - `conversation-backfill.ts`：补历史时把本地 `taskId/projectId/taskName` 写进 `_xg`；
+  - `apply-conversation-snapshot.ts`：收到带 `_xg` 的 host 记录，本地没有该 task →
+    按 `projectId` 补一条最小 task 行（name 用 taskName/title），再把 conversation 挂上去；
+    project 不在本地则保持纯镜像，不硬塞 FK。
+  - `conversation-registry.adopt()`：接受可选的 `{taskId, projectId}`。
+- **判据**：`apply-conversation-snapshot.db.test.ts` 10/10（含“重建最小 task 行”“project 缺失不挂”）；
+  `conversation-backfill.xg.test.ts` 2/2。
+- **边界**：只覆盖**新会话**；历史 103 条要等下一次 backfill 版本或手工 patchConfig。
+- **交付**：**1.2.152-xiangwo**。

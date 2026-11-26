@@ -17,6 +17,7 @@ import {
 import type { ConversationsRuntimeBroker } from '@core/features/conversations/api/runtime-adapter';
 import type { AppDb } from '@core/services/app-db/node/db';
 import { AppDbKeyValueStore } from '@core/services/app-db/node/key-value-store';
+import { tasks } from '@core/services/app-db/node/schema';
 import type { ConversationRow } from '@core/services/app-db/node/schema';
 
 export interface ConversationBackfillServiceOptions {
@@ -63,8 +64,15 @@ export class ConversationBackfillService {
 
     // Every live row of this host is replayed: `create` is a no-op success when the
     // immutable field set matches, so post-upgrade host-first rows pass through cleanly.
+    const taskNames = new Map(
+      this.options.db
+        .select({ id: tasks.id, name: tasks.name })
+        .from(tasks)
+        .all()
+        .map((task) => [task.id, task.name] as const)
+    );
     for (const row of this.loadHostRows(host)) {
-      const seed = compileBackfillCreateInput(row);
+      const seed = compileBackfillCreateInput(row, row.taskId ? taskNames.get(row.taskId) : undefined);
       if (seed === undefined) continue; // Incomplete legacy seed; stays a stale observation.
       const created = await index.create(seed);
       if (!created.success) {
@@ -124,12 +132,26 @@ export function compileBackfillCreateInput(
     | 'createdAt'
     | 'title'
     | 'config'
-  >
+    | 'taskId'
+    | 'projectId'
+  >,
+  taskName?: string
 ): CreateConversationInput | undefined {
   const type = row.type === 'acp' || row.type === 'pty' ? (row.type as ConversationType) : null;
   const cwd = row.cwd ?? row.workspacePath;
   const createdAt = Date.parse(row.createdAt);
   if (!row.provider || type === null || !cwd || Number.isNaN(createdAt)) return undefined;
+  // [XG 2026-11-26] task 映射走 config._xg（host 的 config 是松 record，不加列、不迁移）。
+  const xg = row.taskId
+    ? {
+        _xg: {
+          taskId: row.taskId,
+          taskName: taskName || row.title,
+          projectId: row.projectId ?? null,
+          botId: row.provider.startsWith('xiangwo-') ? row.provider.slice('xiangwo-'.length) : '',
+        },
+      }
+    : {};
   return {
     conversationId: row.id,
     provider: row.provider,
@@ -139,6 +161,6 @@ export function compileBackfillCreateInput(
     idRegime: row.idRegime ?? conversationIdRegimeFor(type),
     createdAt,
     title: row.title,
-    config: row.config ?? {},
+    config: { ...(row.config ?? {}), ...xg } as unknown as CreateConversationInput['config'],
   };
 }

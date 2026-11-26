@@ -20,7 +20,9 @@ import { observer } from 'mobx-react-lite';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { listAllAcpChats } from '@core/features/conversations/browser/acp/acp-chat-resource-manager';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
+import { getProjectStore } from '@core/features/projects/api/browser/stores/project-selectors';
 import { getTaskStore } from '@core/features/tasks/api/browser/task-state/task-selectors';
+import { getTasksWireClient } from '@core/features/tasks/api/browser/client';
 import type { ExpertHandoffTopic, TaskSpace } from '@core/primitives/desktop-host/api/host-contract';
 import {
   expertHandoffAdd,
@@ -117,8 +119,10 @@ const handoffListView = createListView({
       topic.bot,
     ]),
   },
+  // [XG 2026-11-26] 按 bot 分组：section 头直接显示「每个 bot 下多少条 task」。
+  // 专家名仍在行内 pill，不丢信息。
   sections: {
-    by: (topic: ExpertHandoffTopic) => `${topic.bot || '未知业务线'} · ${expertLabel(topic.expert)}`,
+    by: (topic: ExpertHandoffTopic) => `${topic.bot || '未知业务线'}`,
   },
   // [XG-CUSTOM 2026-11-10] 默认只看任务；「全部」保留历史噪声可查，不删数据。
   // 判据由 host 侧 expert_handoff.py::task_signal 统一提供，UI 不另写一套语义。
@@ -151,6 +155,52 @@ function OwnershipBadge({ ownership }: { ownership: string }) {
     </Badge>
   );
 }
+
+// [XG 2026-11-26] 第二个 Tab 的列表模型（原 refactor 只写了 JSX，漏了这两个定义 ⇒ 视图运行即 ReferenceError）
+const spaceListView = createListView({
+  getItemId: (space: TaskSpace) => String(space.id),
+  source: {
+    kind: 'async',
+    load: async () => {
+      const list = await taskSpaceList();
+      return Array.isArray(list) ? (list as TaskSpace[]) : [];
+    },
+  },
+  search: {
+    kind: 'sync',
+    predicate: createTextMatcher((space: TaskSpace) => [
+      space.name,
+      space.ownership,
+      space.createdBy,
+      ...(space.tabs ?? []).map((tab) => tab.title || tab.url || ''),
+    ]),
+  },
+  sections: {
+    by: (space: TaskSpace) => OWNERSHIP_LABEL[space.ownership] ?? space.ownership ?? '未知',
+  },
+});
+
+const SpaceToolbar = observer(function SpaceToolbar({ onRefresh }: { onRefresh: () => void }) {
+  const search = spaceListView.useSearch();
+  const searchRef = useSearchFocusHotkeys();
+  return (
+    <CollectionToolbar.Root>
+      <CollectionToolbar.Spacer />
+      <CollectionToolbar.Search
+        ref={searchRef}
+        value={search.query}
+        onValueChange={search.setQuery}
+        placeholder="搜索页面 / owner"
+      />
+      <CollectionToolbar.Spacer />
+      <CollectionToolbar.Group>
+        <Button variant="secondary" size="sm" onClick={onRefresh}>
+          刷新
+        </Button>
+      </CollectionToolbar.Group>
+    </CollectionToolbar.Root>
+  );
+});
 
 function SpaceRow({
   space,
@@ -278,10 +328,12 @@ function HandoffRow({
   topic,
   onDelete,
   onOpen,
+  onAccept,
 }: {
   topic: ExpertHandoffTopic;
   onDelete: (id: number) => void;
   onOpen: (topic: ExpertHandoffTopic) => void;
+  onAccept: (topic: ExpertHandoffTopic) => void;
 }) {
   return (
     <div className="group flex w-full items-start gap-4 text-left">
@@ -331,6 +383,15 @@ function HandoffRow({
             onClick={(event) => event.stopPropagation()}
             onPointerDown={(event) => event.stopPropagation()}
           >
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={topic.status === 'accepted'}
+              onClick={() => onAccept(topic)}
+            >
+              <CheckCircle2 className="size-3" />
+              {topic.status === 'accepted' ? '已接' : '接取'}
+            </Button>
             <Button variant="ghost" size="sm" onClick={() => onOpen(topic)}>
               <FileText className="size-3" />
               详情
@@ -392,6 +453,66 @@ export function HandoffMainPanel() {
         /* 忽略 */
       }
       reload();
+    },
+    [reload]
+  );
+
+  // [XG 2026-11-26] 接取：在本机 Win 桌面里给这个 bot 的项目建一条 task，
+  // 复用仓库 workspace（git:none + repository-instance），不新开 worktree。
+  const handleAccept = useCallback(
+    async (topic: ExpertHandoffTopic) => {
+      const bot = String(topic.bot || '').trim();
+      if (!bot) {
+        toast.error('接取失败', { description: '这条没有 bot' });
+        return;
+      }
+      const project = getProjectStore(bot)?.data;
+      const workspaceId = project?.repositoryWorkspaceId;
+      if (!project || !workspaceId) {
+        toast.error('接取失败', { description: `没有 ${bot} 的项目或仓库 workspace` });
+        return;
+      }
+      const provider = bot === 'xiangwo' ? 'xiangwo' : `xiangwo-${bot}`;
+      try {
+        const client = await getTasksWireClient();
+        const result = await client.createTask({
+          id: crypto.randomUUID(),
+          projectId: bot,
+          taskConfig: {
+            version: '1',
+            name: topic.title,
+            initialStatus: 'in_progress',
+            initialConversation: {
+              id: crypto.randomUUID(),
+              provider,
+              type: 'acp',
+              title: topic.title,
+              autoApprove: true,
+              initialQueue: [
+                {
+                  text: `[交接 #${topic.id}] ${topic.summary || ''}`.trim(),
+                },
+              ],
+            },
+          },
+          workspaceConfig: {
+            version: '2',
+            git: { kind: 'none' },
+            workspace: { kind: 'repository-instance', workspaceId },
+          },
+        });
+        if (!result.success) {
+          toast.error('接取失败', {
+            description: JSON.stringify(result.error).slice(0, 200),
+          });
+          return;
+        }
+        await expertHandoffDispatch(String(topic.id)).catch(() => {});
+        toast('已接取', { description: `任务已建到 ${bot} 项目` });
+        reload();
+      } catch (e) {
+        toast.error('接取失败', { description: (e as Error).message });
+      }
     },
     [reload]
   );
@@ -609,7 +730,12 @@ export function HandoffMainPanel() {
                 layout="grouped"
                 estimateSize={104}
                 renderRow={(topic) => (
-                  <HandoffRow topic={topic} onDelete={handleDelete} onOpen={openDetail} />
+                  <HandoffRow
+                    topic={topic}
+                    onDelete={handleDelete}
+                    onOpen={openDetail}
+                    onAccept={handleAccept}
+                  />
                 )}
                 toolbar={<HandoffToolbar onNew={() => setShowNew(true)} onRefresh={reload} />}
                 onItemClick={(topic) => openDetail(topic)}

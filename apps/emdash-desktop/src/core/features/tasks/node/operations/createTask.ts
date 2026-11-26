@@ -274,6 +274,17 @@ export async function prepareCreateTask(
             ...(ic.initialPrompt?.trim() && { initialPrompt: ic.initialPrompt.trim() }),
             ...(ic.model && { model: ic.model }),
           };
+    // [XG 2026-11-26] 把 task 映射写进 conversation config._xg（host 的 config 是松 record）：
+    // 另一台桌面同步到这条会话时，能按 taskId/projectId 重建同名 task 行。
+    const configWithTask = {
+      ...configObj,
+      _xg: {
+        taskId: params.id,
+        taskName: params.taskConfig.name,
+        projectId: params.projectId,
+        botId: ic.provider.startsWith('xiangwo-') ? ic.provider.slice('xiangwo-'.length) : '',
+      },
+    } as unknown as ConversationConfig;
     if (conversationWorkspacePath === null) {
       return err({
         type: 'provision-failed',
@@ -305,7 +316,7 @@ export async function prepareCreateTask(
       type: conversationType,
       title: ic.title ?? '',
       workspacePath: conversationWorkspacePath,
-      config: configObj,
+      config: configWithTask as unknown as ConversationConfig,
       createdAt: Date.now(),
     });
   }
