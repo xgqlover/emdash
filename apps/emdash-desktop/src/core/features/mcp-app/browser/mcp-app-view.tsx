@@ -5,7 +5,7 @@
 //     { type: 'ui/update-model-context', patch }  → POST /v1/dot/mcp-app/ctx
 import { PageLayout } from '@emdash/ui/react/patterns';
 import { Button, Input } from '@emdash/ui/react/primitives';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { defineViewRuntime } from '@core/primitives/views/react';
 import { mcpAppViewDef } from '../contributions/views';
 
@@ -17,6 +17,8 @@ function McpAppPanel() {
   const [base, setBase] = useState(() => localStorage.getItem(LS_KEY) || DEFAULT_BASE);
   const [src, setSrc] = useState('');
   const [last, setLast] = useState('');
+  const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const sinceRef = useRef(0);
 
   // 跨机：Windows 连 Linux 时把 base 改成 http://<linux-ip>:8900
   const origin = (() => {
@@ -60,7 +62,28 @@ function McpAppPanel() {
       }
     };
     window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
+    // [XG 2026-11-26] 下行：宿主把工具结果推回 App（官方 ui/notifications/tool-result）
+    const timer = window.setInterval(async () => {
+      try {
+        const r = await fetch(
+          `${base.replace(/\/$/, '')}/v1/dot/mcp-app/events?app=${encodeURIComponent(appId)}&since=${sinceRef.current}`,
+        );
+        const d = await r.json();
+        for (const ev of d.events || []) {
+          sinceRef.current = Math.max(sinceRef.current, parseInt(String(ev.id).split('-')[0], 10) || 0);
+          frameRef.current?.contentWindow?.postMessage(
+            { type: 'ui/notifications/tool-result', tool: ev.tool, ok: ev.ok, result: ev.result },
+            origin || '*',
+          );
+        }
+      } catch {
+        /* 轮询失败不打扰用户 */
+      }
+    }, 1500);
+    return () => {
+      window.removeEventListener('message', onMsg);
+      window.clearInterval(timer);
+    };
   }, [src, origin, base, appId]);
 
   return (
@@ -85,6 +108,7 @@ function McpAppPanel() {
       </div>
       {src ? (
         <iframe
+          ref={frameRef}
           title="mcp-app"
           src={src}
           sandbox="allow-scripts"
