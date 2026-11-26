@@ -5,25 +5,31 @@
 //   下行：ui/notifications/host-context-changed（displayMode/theme/尺寸/语言）
 //         ui/notifications/tool-result（轮询 agent 事件）
 //         ui/request-display-mode-result（回复请求）
-import { PageLayout } from '@emdash/ui/react/patterns';
-import { Button, Input } from '@emdash/ui/react/primitives';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { defineViewRuntime } from '@core/primitives/views/react';
-import { mcpAppViewDef } from '../contributions/views';
-import { handleRpc, isRpc, type RpcCtx } from './mcp-app-rpc';
+import { PageLayout } from "@emdash/ui/react/patterns";
+import { Button, Input } from "@emdash/ui/react/primitives";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { defineViewRuntime } from "@core/primitives/views/react";
+import { mcpAppViewDef } from "../contributions/views";
+import { handleRpc, isRpc, type RpcCtx } from "./mcp-app-rpc";
 
-const DEFAULT_BASE = 'http://127.0.0.1:8900';
-const LS_KEY = 'xg.agentBase';
-const MODES = ['inline', 'fullscreen', 'pip'] as const;
+const DEFAULT_BASE = "http://127.0.0.1:8900";
+const LS_KEY = "xg.agentBase";
+const MODES = ["inline", "fullscreen", "pip"] as const;
 type Mode = (typeof MODES)[number];
 
-const MODE_LABEL: Record<Mode, string> = { inline: '内嵌', fullscreen: '全屏', pip: '浮窗' };
+const MODE_LABEL: Record<Mode, string> = {
+  inline: "内嵌",
+  fullscreen: "全屏",
+  pip: "浮窗",
+};
 
-function hostTheme(): 'light' | 'dark' {
+function hostTheme(): "light" | "dark" {
   try {
-    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    return document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light";
   } catch {
-    return 'light';
+    return "light";
   }
 }
 
@@ -33,15 +39,18 @@ function hostStyleVariables(): Record<string, string> {
     const cs = getComputedStyle(document.body);
     const root = getComputedStyle(document.documentElement);
     const v: Record<string, string> = {
-      '--color-background-primary': cs.backgroundColor,
-      '--color-text-primary': cs.color,
-      '--color-border-primary': cs.borderTopColor,
-      '--font-sans': cs.fontFamily,
-      '--font-mono': root.getPropertyValue('--font-mono').trim() || 'ui-monospace, monospace',
-      '--border-radius-md': '6px',
-      '--border-radius-lg': '10px',
+      "--color-background-primary": cs.backgroundColor,
+      "--color-text-primary": cs.color,
+      "--color-border-primary": cs.borderTopColor,
+      "--font-sans": cs.fontFamily,
+      "--font-mono":
+        root.getPropertyValue("--font-mono").trim() ||
+        "ui-monospace, monospace",
+      "--border-radius-md": "6px",
+      "--border-radius-lg": "10px",
     };
-    for (const k of Object.keys(v)) if (!v[k] || v[k] === 'rgba(0, 0, 0, 0)') delete v[k];
+    for (const k of Object.keys(v))
+      if (!v[k] || v[k] === "rgba(0, 0, 0, 0)") delete v[k];
     return v;
   } catch {
     return {};
@@ -49,15 +58,17 @@ function hostStyleVariables(): Record<string, string> {
 }
 
 function McpAppPanel() {
-  const [appId, setAppId] = useState('artifact-card-v8');
-  const [base, setBase] = useState(() => localStorage.getItem(LS_KEY) || DEFAULT_BASE);
-  const [src, setSrc] = useState('');
-  const [last, setLast] = useState('');
-  const [mode, setMode] = useState<Mode>('inline');
+  const [appId, setAppId] = useState("artifact-card-v8");
+  const [base, setBase] = useState(
+    () => localStorage.getItem(LS_KEY) || DEFAULT_BASE,
+  );
+  const [src, setSrc] = useState("");
+  const [last, setLast] = useState("");
+  const [mode, setMode] = useState<Mode>("inline");
   const [height, setHeight] = useState(520);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const sinceRef = useRef(0);
-  const modeRef = useRef<Mode>('inline');
+  const modeRef = useRef<Mode>("inline");
   modeRef.current = mode;
 
   // 跨机：Windows 连 Linux 时把 base 改成 http://<linux-ip>:8900
@@ -65,19 +76,24 @@ function McpAppPanel() {
     try {
       return new URL(base).origin;
     } catch {
-      return '';
+      return "";
     }
   })();
 
   const teardown = () => {
-    frameRef.current?.contentWindow?.postMessage({ type: 'ui/resource-teardown' }, origin || '*');
+    frameRef.current?.contentWindow?.postMessage(
+      { type: "ui/resource-teardown" },
+      origin || "*",
+    );
   };
 
   const load = () => {
     localStorage.setItem(LS_KEY, base);
     if (src) teardown();
     sinceRef.current = 0;
-    setSrc(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/sandbox?app=${encodeURIComponent(appId)}`);
+    setSrc(
+      `${base.replace(/\/$/, "")}/v1/dot/mcp-app/sandbox?app=${encodeURIComponent(appId)}`,
+    );
   };
 
   const buildContext = useCallback(
@@ -86,7 +102,8 @@ function McpAppPanel() {
       theme: hostTheme(),
       displayMode: next,
       availableDisplayModes: [...MODES],
-      containerDimensions: next === 'inline' ? { maxHeight: 900 } : { height: 900 },
+      containerDimensions:
+        next === "inline" ? { maxHeight: 900 } : { height: 900 },
       locale: navigator.language,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       styles: { variables: hostStyleVariables() },
@@ -99,12 +116,12 @@ function McpAppPanel() {
       const context = buildContext(next);
       frameRef.current?.contentWindow?.postMessage(
         {
-          type: 'ui/notifications/host-context-changed',
-          method: 'ui/notifications/host-context-changed',
+          type: "ui/notifications/host-context-changed",
+          method: "ui/notifications/host-context-changed",
           params: { context },
           context,
         },
-        origin || '*',
+        origin || "*",
       );
     },
     [buildContext, origin],
@@ -125,74 +142,101 @@ function McpAppPanel() {
     const onMsg = async (e: MessageEvent) => {
       if (origin && e.origin !== origin) return; // 只认自己那台 agent
       const d = e.data;
-      if (!d || typeof d !== 'object') return;
+      if (!d || typeof d !== "object") return;
       // 官方 SDK：JSON-RPC 2.0（先走这条，兼容老 type 消息）
       if (isRpc(d)) {
         const rpcCtx: RpcCtx = {
           appId,
           callTool: async (tool, args) => {
-            const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/invoke`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ app: appId, tool, args }),
-            });
-            return (await r.json()) as { ok: boolean; result?: unknown; error?: string };
+            const r = await fetch(
+              `${base.replace(/\/$/, "")}/v1/dot/mcp-app/invoke`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ app: appId, tool, args }),
+              },
+            );
+            return (await r.json()) as {
+              ok: boolean;
+              result?: unknown;
+              error?: string;
+            };
           },
           sendMessage: async (text) => {
-            const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/message`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ app: appId, text }),
-            });
+            const r = await fetch(
+              `${base.replace(/\/$/, "")}/v1/dot/mcp-app/message`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ app: appId, text }),
+              },
+            );
             return (await r.json()) as { ok: boolean; error?: string };
           },
           patchCtx: async (patch) => {
-            const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/ctx`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ app: appId, patch }),
-            });
+            const r = await fetch(
+              `${base.replace(/\/$/, "")}/v1/dot/mcp-app/ctx`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ app: appId, patch }),
+              },
+            );
             return (await r.json()) as { ok: boolean; error?: string };
           },
           openLink: (url) => {
             if (!/^https?:\/\//i.test(url)) return false;
-            window.open(url, '_blank', 'noopener');
+            window.open(url, "_blank", "noopener");
             return true;
           },
-          requestMode: (m) => switchMode(((MODES as readonly string[]).includes(m) ? m : 'inline') as Mode),
+          requestMode: (m) =>
+            switchMode(
+              ((MODES as readonly string[]).includes(m) ? m : "inline") as Mode,
+            ),
           hostContext: () => buildContext(modeRef.current),
         };
         const resp = await handleRpc(d, rpcCtx);
-        setLast(`rpc ${d.method}${resp ? '' : '（通知）'}`);
-        if (resp) frameRef.current?.contentWindow?.postMessage(resp, origin || '*');
+        setLast(`rpc ${d.method}${resp ? "" : "（通知）"}`);
+        if (resp)
+          frameRef.current?.contentWindow?.postMessage(resp, origin || "*");
         return;
       }
-      const t = String(d.type || '');
+      const t = String(d.type || "");
       try {
-        if (t === 'ui/message') {
-          const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/message`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ app: appId, text: String(d.text || '') }),
-          });
+        if (t === "ui/message") {
+          const r = await fetch(
+            `${base.replace(/\/$/, "")}/v1/dot/mcp-app/message`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ app: appId, text: String(d.text || "") }),
+            },
+          );
           setLast(`ui/message → ${r.status}`);
-        } else if (t === 'ui/update-model-context') {
-          const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/ctx`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ app: appId, patch: d.patch || {} }),
-          });
+        } else if (t === "ui/update-model-context") {
+          const r = await fetch(
+            `${base.replace(/\/$/, "")}/v1/dot/mcp-app/ctx`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ app: appId, patch: d.patch || {} }),
+            },
+          );
           setLast(`ui/update-model-context → ${r.status}`);
-        } else if (t === 'ui/request-display-mode') {
-          const want = String(d.mode || '');
-          const next = (MODES as readonly string[]).includes(want) ? (want as Mode) : modeRef.current;
+        } else if (t === "ui/request-display-mode") {
+          const want = String(d.mode || "");
+          const next = (MODES as readonly string[]).includes(want)
+            ? (want as Mode)
+            : modeRef.current;
           switchMode(next);
           frameRef.current?.contentWindow?.postMessage(
-            { type: 'ui/request-display-mode-result', mode: next },
-            origin || '*',
+            { type: "ui/request-display-mode-result", mode: next },
+            origin || "*",
           );
-        } else if (t === 'ui/notifications/sandbox-proxy-ready') {
-          const r = await fetch(`${base.replace(/\/$/, '')}/v1/dot/mcp-app/html?app=${encodeURIComponent(appId)}`);
+        } else if (t === "ui/notifications/sandbox-proxy-ready") {
+          const r = await fetch(
+            `${base.replace(/\/$/, "")}/v1/dot/mcp-app/html?app=${encodeURIComponent(appId)}`,
+          );
           const d2 = await r.json();
           if (!d2.ok || !d2.html) {
             setLast(`App 资源为空：${d2.error || r.status}`);
@@ -200,39 +244,49 @@ function McpAppPanel() {
           }
           frameRef.current?.contentWindow?.postMessage(
             {
-              type: 'ui/notifications/sandbox-resource-ready',
+              type: "ui/notifications/sandbox-resource-ready",
               html: d2.html,
-              csp: d2.csp || '',
+              csp: d2.csp || "",
               hostOrigin: window.location.origin,
               styles: { variables: hostStyleVariables() },
+              permissions: Array.isArray(d2.permissions) ? d2.permissions : [],
             },
-            origin || '*',
+            origin || "*",
           );
-          setLast('sandbox→App 已装载');
-        } else if (t === 'ui/notifications/size-changed') {
+          setLast("sandbox→App 已装载");
+        } else if (t === "ui/notifications/size-changed") {
           const h = Number(d.height);
-          if (Number.isFinite(h) && h > 0) setHeight(Math.min(900, Math.max(240, Math.round(h))));
-        } else if (t === 'ui/open-link') {
-          const url = String(d.url || '');
-          if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener');
+          if (Number.isFinite(h) && h > 0)
+            setHeight(Math.min(900, Math.max(240, Math.round(h))));
+        } else if (t === "ui/open-link") {
+          const url = String(d.url || "");
+          if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener");
         }
       } catch (err) {
         setLast(`${t} → 失败：${String(err)}`);
       }
     };
-    window.addEventListener('message', onMsg);
+    window.addEventListener("message", onMsg);
     // 下行：宿主把工具结果推回 App（官方 ui/notifications/tool-result）
     const timer = window.setInterval(async () => {
       try {
         const r = await fetch(
-          `${base.replace(/\/$/, '')}/v1/dot/mcp-app/events?app=${encodeURIComponent(appId)}&since=${sinceRef.current}`,
+          `${base.replace(/\/$/, "")}/v1/dot/mcp-app/events?app=${encodeURIComponent(appId)}&since=${sinceRef.current}`,
         );
         const d = await r.json();
         for (const ev of d.events || []) {
-          sinceRef.current = Math.max(sinceRef.current, parseInt(String(ev.id).split('-')[0], 10) || 0);
+          sinceRef.current = Math.max(
+            sinceRef.current,
+            parseInt(String(ev.id).split("-")[0], 10) || 0,
+          );
           frameRef.current?.contentWindow?.postMessage(
-            { type: 'ui/notifications/tool-result', tool: ev.tool, ok: ev.ok, result: ev.result },
-            origin || '*',
+            {
+              type: "ui/notifications/tool-result",
+              tool: ev.tool,
+              ok: ev.ok,
+              result: ev.result,
+            },
+            origin || "*",
           );
         }
       } catch {
@@ -240,16 +294,46 @@ function McpAppPanel() {
       }
     }, 1500);
     return () => {
-      window.removeEventListener('message', onMsg);
+      window.removeEventListener("message", onMsg);
       window.clearInterval(timer);
     };
   }, [src, origin, base, appId, switchMode, buildContext]);
 
   useEffect(() => {
     return () => {
-      frameRef.current?.contentWindow?.postMessage({ type: 'ui/resource-teardown' }, origin || '*');
+      frameRef.current?.contentWindow?.postMessage(
+        { type: "ui/resource-teardown" },
+        origin || "*",
+      );
     };
   }, [origin]);
+
+  // 主题实时跟随：系统偏好 + 宿主 html 的 class/data-theme
+  useEffect(() => {
+    if (!src) return;
+    let timer = 0;
+    const bump = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => pushCtx(modeRef.current), 120);
+    };
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", bump);
+    let mo: MutationObserver | null = null;
+    try {
+      mo = new MutationObserver(bump);
+      mo.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme"],
+      });
+    } catch {
+      /* 没有 MutationObserver 就只跟系统偏好 */
+    }
+    return () => {
+      window.clearTimeout(timer);
+      mq.removeEventListener("change", bump);
+      mo?.disconnect();
+    };
+  }, [src, pushCtx]);
 
   // 首次加载/切换 App：补一次上下文握手
   useEffect(() => {
@@ -264,17 +348,18 @@ function McpAppPanel() {
       title="mcp-app"
       src={src}
       sandbox="allow-scripts"
-      style={mode === 'inline' ? { height } : { height: '100%' }}
+      style={mode === "inline" ? { height } : { height: "100%" }}
       className={
-        mode === 'inline'
-          ? 'w-full rounded-md border border-border-subtle bg-white'
-          : 'h-full w-full border-0 bg-white'
+        mode === "inline"
+          ? "w-full rounded-md border border-border-subtle bg-white"
+          : "h-full w-full border-0 bg-white"
       }
     />
   ) : (
     <div className="rounded-md border border-border-subtle p-6 text-sm text-fg-muted">
       输入 App id 后点「加载」——资源来自 MCP server 的 ui://，由项我转成 HTML。
-      App 可发 `ui/message` / `ui/update-model-context` / `ui/request-display-mode`。
+      App 可发 `ui/message` / `ui/update-model-context` /
+      `ui/request-display-mode`。
     </div>
   );
 
@@ -297,7 +382,7 @@ function McpAppPanel() {
         {MODES.map((m) => (
           <Button
             key={m}
-            variant={mode === m ? 'primary' : 'ghost'}
+            variant={mode === m ? "primary" : "ghost"}
             onClick={() => switchMode(m)}
             disabled={!src}
           >
@@ -305,11 +390,13 @@ function McpAppPanel() {
           </Button>
         ))}
       </div>
-      <span className="text-xs text-fg-muted">sandbox=allow-scripts · {last || '等待 App 消息'}</span>
+      <span className="text-xs text-fg-muted">
+        sandbox=allow-scripts · {last || "等待 App 消息"}
+      </span>
     </div>
   );
 
-  if (mode === 'fullscreen' && src) {
+  if (mode === "fullscreen" && src) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-bg">
         <div className="border-b border-border-subtle p-2">{toolbar}</div>
@@ -318,7 +405,7 @@ function McpAppPanel() {
     );
   }
 
-  if (mode === 'pip' && src) {
+  if (mode === "pip" && src) {
     return (
       <PageLayout.Content className="space-y-3 overflow-auto p-4">
         {toolbar}
@@ -326,7 +413,7 @@ function McpAppPanel() {
         <div className="fixed right-4 bottom-4 z-40 flex h-[520px] w-[380px] flex-col overflow-hidden rounded-lg border border-border-subtle bg-bg shadow-lg">
           <div className="flex items-center justify-between border-b border-border-subtle px-2 py-1">
             <span className="truncate text-xs text-fg-muted">{appId}</span>
-            <Button variant="ghost" onClick={() => switchMode('inline')}>
+            <Button variant="ghost" onClick={() => switchMode("inline")}>
               收回
             </Button>
           </div>
@@ -345,5 +432,8 @@ function McpAppPanel() {
 }
 
 export const mcpAppViewRuntime = defineViewRuntime(mcpAppViewDef, {
-  slots: { wrap: ({ children }: { children: React.ReactNode }) => <>{children}</>, main: McpAppPanel },
+  slots: {
+    wrap: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    main: McpAppPanel,
+  },
 });
