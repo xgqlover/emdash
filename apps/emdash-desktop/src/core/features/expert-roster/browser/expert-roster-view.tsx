@@ -106,26 +106,83 @@ function relTime(ts: number): string {
   return `${Math.floor(diff / 86400)} 天前`;
 }
 
-// 单行：身份 + 主题数；没主题的置灰
-function RosterRow({ item }: { item: ExpertRosterEntry }) {
+// [XG 2026-11-26] 小方块卡片：一个专家一格（名字 + slug + 负载 + 时间）
+function ExpertCard({ item }: { item: ExpertRosterEntry }) {
   const idle = item.topics === 0;
   return (
     <div
       className={cn(
-        'flex items-center gap-3 rounded-md border border-border-subtle px-3 py-2',
-        idle && 'opacity-50'
+        'flex min-h-[86px] flex-col justify-between rounded-md border border-border-subtle p-3 transition-colors hover:bg-background-subtle',
+        idle && 'opacity-55'
       )}
     >
-      <span className="min-w-0 flex-1 truncate text-sm">{item.name}</span>
-      <span className="shrink-0 font-mono text-xs text-foreground-muted">{item.id}</span>
-      <span className="flex shrink-0 items-center gap-1">
-        {item.pending > 0 && <Badge variant="soft" tone="info">待接 {item.pending}</Badge>}
-        {item.accepted > 0 && <Badge variant="soft" tone="success">已接 {item.accepted}</Badge>}
-        {item.topics === 0 && <span className="text-xs text-foreground-muted">无主题</span>}
-      </span>
-      <span className="w-20 shrink-0 text-right text-xs text-foreground-muted">
-        {relTime(item.lastActive)}
-      </span>
+      <div className="min-w-0">
+        <div className="truncate text-sm font-medium" title={item.name}>
+          {item.name}
+        </div>
+        <div className="mt-0.5 truncate font-mono text-[11px] text-foreground-muted" title={item.id}>
+          {item.id}
+        </div>
+      </div>
+      <div className="mt-2 flex items-center gap-1">
+        {item.pending > 0 && (
+          <Badge variant="soft" tone="info">
+            待接 {item.pending}
+          </Badge>
+        )}
+        {item.accepted > 0 && (
+          <Badge variant="soft" tone="success">
+            已接 {item.accepted}
+          </Badge>
+        )}
+        {item.topics === 0 && <span className="text-[11px] text-foreground-muted">无主题</span>}
+        <span className="ml-auto shrink-0 text-[11px] text-foreground-muted">
+          {relTime(item.lastActive)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// [XG 2026-11-26] 一个 bot 一节：标题行（bot 名 + 专家数）+ 专家小方块网格
+function BotSection({ bot, experts }: { bot: ExpertRosterEntry; experts: ExpertRosterEntry[] }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        className="flex w-full items-center gap-2 text-left"
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+        <span className="text-sm font-medium">{bot.name}</span>
+        <span className="font-mono text-xs text-foreground-muted">{bot.id}</span>
+        <span className="text-xs text-foreground-muted">{experts.length} 个专家</span>
+        <span className="ml-auto flex items-center gap-1">
+          {bot.pending > 0 && (
+            <Badge variant="soft" tone="info">
+              待接 {bot.pending}
+            </Badge>
+          )}
+          {bot.accepted > 0 && (
+            <Badge variant="soft" tone="success">
+              已接 {bot.accepted}
+            </Badge>
+          )}
+        </span>
+      </button>
+      {open && (
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">
+          {experts.map((e) => (
+            <ExpertCard key={e.id} item={e} />
+          ))}
+          {experts.length === 0 && (
+            <div className="col-span-full rounded-md border border-dashed border-border-subtle px-3 py-2 text-xs text-foreground-muted">
+              这个 bot 还没有登记专家
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -180,10 +237,24 @@ function ExpertRosterMainPanel() {
             {loading ? '读取中…' : '暂无数据'}
           </div>
         )}
+        {(() => {
+          const all = (data?.groups ?? []).flatMap((g) =>
+            g.kind === 'main' || g.kind === 'sub' ? g.items : []
+          );
+          const mains = all.filter((i) => i.kind === 'main');
+          const subs = all.filter((i) => i.kind === 'sub');
+          return (
+            <div className="space-y-5">
+              {mains.map((b) => (
+                <BotSection key={b.id} bot={b} experts={subs.filter((s) => s.parent === b.id)} />
+              ))}
+            </div>
+          );
+        })()}
         <RepoPanels repos={data?.repos} />
         {(data?.groups ?? []).map((g) => {
+          if (g.kind === 'main' || g.kind === 'sub') return null;
           const isCollapsed = collapsed[g.kind] ?? false;
-          const withWork = g.items.filter((i) => i.topics > 0).length;
           return (
             <div key={g.kind} className="space-y-2">
               <button
@@ -191,20 +262,14 @@ function ExpertRosterMainPanel() {
                 className="flex w-full items-center gap-2 text-left text-sm font-medium"
                 onClick={() => setCollapsed((c) => ({ ...c, [g.kind]: !isCollapsed }))}
               >
-                {isCollapsed ? (
-                  <ChevronRight className="size-4" />
-                ) : (
-                  <ChevronDown className="size-4" />
-                )}
+                {isCollapsed ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
                 {KIND_LABEL[g.kind] ?? g.kind}
-                <span className="text-xs text-foreground-muted">
-                  {g.items.length} 个 · {withWork} 个有主题
-                </span>
+                <span className="text-xs text-foreground-muted">{g.items.length} 个</span>
               </button>
               {!isCollapsed && (
-                <div className="space-y-1">
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">
                   {g.items.map((it) => (
-                    <RosterRow key={it.id} item={it} />
+                    <ExpertCard key={it.id} item={it} />
                   ))}
                 </div>
               )}
