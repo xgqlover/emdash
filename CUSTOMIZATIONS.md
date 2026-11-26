@@ -1887,3 +1887,14 @@ b4e8de91a  ACP: reset native row map per turn
   - 点一条 → `navigate(taskViewDef({projectId, taskId}))` 打开对应项目继续做。
 - **不改**：「专家交接」「浏览器工作台」两 Tab 原样；「接取」仍只属于交接条目。
 - **交付**：**1.2.153-xiangwo**。
+
+
+## 23. 交接台「任务」行加“正在跑”灯（1.2.154）
+
+- **背景**：任务 Tab 只有名字/状态，看不出这台桌面有没有 agent 正在跑某个 task。
+- **做法**：`tasksListAll` 返回行加 `working`（该 task 下 `conversations.agent_status='working'` 的会话数），
+  一次 group by 聚合，不引入轮询；行首一个点：`working>0` 蓝点（`bg-primary`，title 显示几个会话），
+  否则灰点。
+- **边界**：这是**本机 ACP 会话**的“正在跑”，不是 PD `active_turn`、也不是“别人在做”；
+  PD 蓝灯/占用人要接 `active_turn_snapshot` + lease（下一步 B1'）。
+- **交付**：**1.2.154-xiangwo**。

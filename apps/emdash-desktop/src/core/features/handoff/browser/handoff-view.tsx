@@ -479,6 +479,14 @@ function TasksPanel({
               onClick={() => onOpen(task)}
               className="flex w-full items-center gap-3 rounded-md border border-border-subtle px-3 py-2 text-left hover:bg-surface-hover"
             >
+              <span
+                className={
+                  task.working
+                    ? 'size-1.5 shrink-0 rounded-full bg-primary'
+                    : 'size-1.5 shrink-0 rounded-full bg-foreground-muted/30'
+                }
+                title={task.working ? `正在跑（${task.working} 个会话）` : '空闲'}
+              />
               <span className="min-w-0 flex-1 truncate text-sm text-foreground">{task.name}</span>
               <span className="shrink-0 rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground-muted">
                 {task.status}

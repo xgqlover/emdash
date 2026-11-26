@@ -102,6 +102,8 @@ export type TaskOverviewRow = {
   status: string;
   workspaceId: string | null;
   updatedAt: string;
+  /** 该 task 下 agent_status=working 的会话数；>0 表示本机有 agent 正在跑。 */
+  working?: number;
 };
 
 export interface TaskSpace {

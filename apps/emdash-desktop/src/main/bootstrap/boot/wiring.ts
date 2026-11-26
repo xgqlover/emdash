@@ -64,8 +64,8 @@ import { resolveXiangwoChatTarget } from '@main/host/xiangwo-chat-target';
 import { getOrbWindow } from '@main/host/xiangwo-orb';
 import { log } from '@main/lib/logger';
 import { telemetryService } from '@main/lib/telemetry';
-import { desc, eq, isNull } from 'drizzle-orm';
-import { projects, tasks } from '@core/services/app-db/node/schema';
+import { and, count, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { conversations, projects, tasks } from '@core/services/app-db/node/schema';
 import type { DatabaseBundle } from './phases/database';
 import type { ServicesBundle } from './phases/services';
 
@@ -390,8 +390,10 @@ export function createDesktopWireOptions(
       // [XG-CUSTOM] Pi 树专家名册（专家总览视图）
       expertRoster: () => expertRosterCall(),
       // [XG 2026-11-26] 交接台「任务」分区：本机所有 task（只读，按更新时间倒序）
-      tasksListAll: () =>
-        database.db
+      // [XG 2026-11-26] 交接台「任务」：多带一个 working（该 task 下 agent_status=working 的会话数），
+      // 给每行做“正在跑”的灯；不引入后台轮询，读时聚合一次。
+      tasksListAll: () => {
+        const rows = database.db
           .select({
             id: tasks.id,
             projectId: tasks.projectId,
@@ -406,7 +408,16 @@ export function createDesktopWireOptions(
           .where(isNull(tasks.deletedAt))
           .orderBy(desc(tasks.updatedAt))
           .limit(500)
-          .all(),
+          .all();
+        const working = database.db
+          .select({ taskId: conversations.taskId, n: count() })
+          .from(conversations)
+          .where(and(eq(conversations.agentStatus, 'working'), isNotNull(conversations.taskId)))
+          .groupBy(conversations.taskId)
+          .all();
+        const byTask = new Map(working.map((row) => [row.taskId, Number(row.n)]));
+        return rows.map((row) => ({ ...row, working: byTask.get(row.id) ?? 0 }));
+      },
       // [XG-CUSTOM 2026-10-08] Kaneo 看板（「自动化」视图的 Kaneo 面板）
       kaneoBoard: ({ brief }) => kaneoBoardCall(brief === true),
       // [XG-CUSTOM 2026-10-09] Kaneo 看板的**动作面**（建卡 / 一键开工）
