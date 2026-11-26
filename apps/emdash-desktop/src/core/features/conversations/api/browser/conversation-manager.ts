@@ -1,8 +1,12 @@
 import type { SerializedHostRef } from '@emdash/core/primitives/host/api';
-import type { SessionSummary } from '@emdash/core/runtimes/acp/api/client';
+import {
+  agentStateSchema,
+  type AgentState,
+  type SessionSummary,
+} from '@emdash/core/runtimes/acp/api/client';
 import type { TuiSessionList } from '@emdash/core/runtimes/tui-agents/api';
 import { createScope, type Disposable } from '@emdash/shared/concurrency';
-import { ReplicaLog } from '@emdash/wire/live';
+import { ReplicaLog, ReplicaState } from '@emdash/wire/live';
 import { observe, remote } from '@emdash/wire/state';
 import type { Terminal } from '@xterm/xterm';
 import { action, computed, makeObservable, observable, reaction, runInAction } from 'mobx';
@@ -62,6 +66,10 @@ export class ConversationManagerStore implements Disposable {
   sessions = observable.map<string, PtySession>();
   activeTuiSessionIds = observable.set<string>();
   activeAcpSessionIds = observable.set<string>();
+  // [XG 2026-11-26] 每条活着的 ACP 会话的 `session.agents` 快照（含前台子代理的 name/status）。
+  // 中控台「子代理」卡只读这里；订阅只跟着 activeAcpSessionIds 增减，不 materialize 会话。
+  acpAgents = observable.map<string, AgentState[]>();
+  private readonly agentReplicas = new Map<string, ReplicaState<AgentState[] | undefined>>();
 
   constructor(
     private readonly projectId: string,
@@ -77,6 +85,7 @@ export class ConversationManagerStore implements Disposable {
         sessions: observable,
         activeTuiSessionIds: observable,
         activeAcpSessionIds: observable,
+        acpAgents: observable,
         _hasObservedTuiSessions: observable,
         _hasObservedAcpSessions: observable,
         activeSessionIds: computed,
@@ -258,6 +267,8 @@ export class ConversationManagerStore implements Disposable {
     const disposeReaction = reaction(
       () => ({ host: this.sessionHost(), accessKind: this.hostAccess?.state.kind }),
       ({ host, accessKind }) => {
+        // 换 host / 掉线：旧副本一律作废，避免把上一台机器的子代理留在卡上。
+        this.clearAgentReplicas();
         void currentScope?.dispose();
         currentScope = undefined;
         if (accessKind !== undefined && accessKind !== 'ready') return;
@@ -273,7 +284,7 @@ export class ConversationManagerStore implements Disposable {
           const member = sessions({ host, projectId: this.projectId });
           observe(
             member.states.list,
-            (snapshot) => this.handleAcpSessionListChanged(snapshot.value ?? {}),
+            (snapshot) => this.handleAcpSessionListChanged(snapshot.value ?? {}, client.acp),
             { scope }
           );
         })();
@@ -286,7 +297,10 @@ export class ConversationManagerStore implements Disposable {
     };
   }
 
-  private handleAcpSessionListChanged(list: Record<string, SessionSummary>): void {
+  private handleAcpSessionListChanged(
+    list: Record<string, SessionSummary>,
+    client: Awaited<ReturnType<typeof getConversationsClient>>['acp']
+  ): void {
     runInAction(() => {
       this._hasObservedAcpSessions = true;
       this.activeAcpSessionIds.clear();
@@ -296,6 +310,56 @@ export class ConversationManagerStore implements Disposable {
         }
       }
     });
+    this.reconcileAgentReplicas(client);
+  }
+
+  private clearAgentReplicas(): void {
+    for (const replica of this.agentReplicas.values()) {
+      void replica.dispose();
+    }
+    this.agentReplicas.clear();
+    runInAction(() => this.acpAgents.clear());
+  }
+
+  /**
+   * [XG 2026-11-26] 只给「活着的会话」挂 `session.agents` 副本：
+   * 会话列表增减 → 增删副本；旧副本立刻 dispose，避免泄漏。
+   */
+  private reconcileAgentReplicas(
+    client: Awaited<ReturnType<typeof getConversationsClient>>['acp']
+  ): void {
+    if (this._disposed) return;
+    for (const [conversationId, replica] of this.agentReplicas) {
+      if (this.activeAcpSessionIds.has(conversationId)) continue;
+      this.agentReplicas.delete(conversationId);
+      runInAction(() => this.acpAgents.delete(conversationId));
+      void replica.dispose();
+    }
+    for (const conversationId of this.activeAcpSessionIds) {
+      if (this.agentReplicas.has(conversationId)) continue;
+      const replica = new ReplicaState<AgentState[] | undefined>(
+        client.session.state({ conversationId }, 'agents'),
+        {
+          schema: agentStateSchema.array().optional(),
+          onChange: (agents) => {
+            if (!agents) return;
+            runInAction(() => this.acpAgents.set(conversationId, agents));
+          },
+        }
+      );
+      this.agentReplicas.set(conversationId, replica);
+      // seed 不会触发 onChange：首帧（已经在跑的子代理）要自己取一次。
+      void replica.ready
+        .then(() => {
+          if (this.agentReplicas.get(conversationId) !== replica) return;
+          const agents = replica.current();
+          if (!agents) return;
+          runInAction(() => this.acpAgents.set(conversationId, agents));
+        })
+        .catch(() => {
+          // 会话可能已关闭；列表下一轮会清掉这个副本。
+        });
+    }
   }
 
   private listenToConversationCreated(): () => void {
@@ -547,6 +611,7 @@ export class ConversationManagerStore implements Disposable {
     this.offConversationChanges = null;
     this.offConversationDeleted?.();
     this.offConversationDeleted = null;
+    this.clearAgentReplicas();
     for (const session of this.sessions.values()) {
       session.destroy();
     }

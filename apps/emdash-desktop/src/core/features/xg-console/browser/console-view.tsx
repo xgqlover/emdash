@@ -27,7 +27,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { PageLayout, CollectionView } from '@emdash/ui/react/patterns';
 import { Badge, Button, Input, MicroLabel, Sheet } from '@emdash/ui/react/primitives';
 import { CardGrid, CardGridItem, EmptyState } from '@emdash/ui/react/components';
-import { XgConsoleIcon } from './icon';
+// [XG 2026-11-26] 移除未使用的 `./icon` 引用：icon.tsx 不在树里，import 会让 renderer 构建直接失败。
 import { defineViewRuntime } from '@core/primitives/views/react';
 import { xgConsoleViewDef } from '../contributions/views';
 

@@ -1793,3 +1793,27 @@ b4e8de91a  ACP: reset native row map per turn
   - 挂在 `McpHubCard` 之后。
 - **后端**：M7 `QY-CABIN-STATUS` → `wcdw/layers/queries.py::cabin_status` → `/v1/dot/cabins`。
 - **交付**：**1.2.142**；只读，不改变 task/worktree 行为。
+
+
+## 19. 中控台「子代理」卡（1.2.149）
+
+- **背景**：原生子代理只有 ACP transcript 投影；中控台看不到“谁在跑、前台还是后台”。
+  老服务端**已经**在 `session.agents` live model 里发 `name/status/background`，
+  所以只改客户端，不动 workspace-server、不升 wire 协议。
+- **文件**：
+  - `apps/emdash-desktop/src/core/features/conversations/api/browser/conversation-manager.ts`
+    - 新增 `acpAgents`（`conversationId → AgentState[]`）+ `reconcileAgentReplicas()`：
+      只对 `activeAcpSessionIds` 挂 `client.session.state({conversationId}, 'agents')` 的
+      `ReplicaState`，列表增减即增删副本；`dispose()` 一并释放。
+    - `ReplicaState.seed` 不触发 `onChange` ⇒ 首帧另取一次 `current()`，否则卡片漏掉“已经在跑”的行。
+  - `apps/emdash-desktop/src/core/features/xg-console/browser/console-section.tsx`
+    - 右栏「中控台」折叠块内新增「子代理」卡：总数 / 后台数 + 每条会话的会话名
+      + 运行中子代理名（前台/后台），最多各 4 条，超出折叠计数。
+    - 数据来自活会话 live model，**不经 8900、不写库、不存副本**。
+  - `apps/emdash-desktop/src/core/features/xg-console/browser/console-view.tsx`
+    - 顺手移除未使用的 `./icon` import：`icon.tsx` 不在树里，renderer 构建会因此失败。
+- **不做的**：不新增 `SessionSummary.runningAgentCount`（会破 wire 兼容，且要求桌面端/服务端同步升级）。
+- **交付**：**1.2.149-xiangwo**（`/home/xgqlover/Desktop/emdash-1.2.149-xiangwo-x64.exe`，md5 `5f6e4a662aa66231accdfafb450bb7d8`；脏树构建，manifest 标 `+dirty`）。
+- **验收**：`electron-vite build --filter renderer` 通过；`tsgo -p tsconfig.browser.json`
+  对本改动无新增报错；包内 `app.asar` 已命中「没有运行中的子代理」；
+  打开某 task 的右栏中控台，派一个专家即可看到「前台 N」与专家名。

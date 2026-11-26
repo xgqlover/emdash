@@ -12,6 +12,9 @@ const XG_DOT_BASE = (() => {
 // 数据只读 /v1/dot/status（单源，不存副本）；折叠时不轮询。
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { observer } from 'mobx-react-lite';
+import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
+import { useTaskViewContext } from '@core/features/tasks/contributions/browser/task-view-context';
 import { cn } from '@core/primitives/styling/browser/cn';
 
 type Ticket = { owner?: string; stage?: string; age_s?: number; title?: string };
@@ -23,10 +26,29 @@ type Status = {
 
 const DOT = `${XG_DOT_BASE}/v1/dot/status`;
 
-export function XgConsoleSection() {
+export const XgConsoleSection = observer(function XgConsoleSection() {
   const [open, setOpen] = useState(true);
   const [data, setData] = useState<Status | null>(null);
   const [err, setErr] = useState('');
+
+  // [XG 2026-11-26] 子代理卡：只读本 task 的 `acp.session.agents` 副本（含前台子代理）。
+  // 数据来自活会话的 live model，不经 8900，也不写库。
+  const { taskId } = useTaskViewContext();
+  const manager = conversationRegistry.get(taskId) ?? null;
+  const agentRows = manager
+    ? [...manager.acpAgents.entries()].flatMap(([conversationId, agents]) => {
+        const running = agents.filter((agent) => agent.status === 'running');
+        if (running.length === 0) return [];
+        const title =
+          manager.conversations.get(conversationId)?.data.title ?? conversationId.slice(0, 8);
+        return [{ conversationId, title, running }];
+      })
+    : [];
+  const runningAgents = agentRows.reduce((n, row) => n + row.running.length, 0);
+  const runningBackground = agentRows.reduce(
+    (n, row) => n + row.running.filter((agent) => agent.background === true).length,
+    0
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -66,6 +88,11 @@ export function XgConsoleSection() {
         >
           {working.length ? `在跑 ${working.length}` : '空闲'}
         </span>
+        {runningAgents > 0 && (
+          <span className="rounded bg-success-subtle px-1.5 py-0.5 text-xs text-success">
+            子代理 {runningAgents}
+          </span>
+        )}
       </button>
 
       {open && (
@@ -74,6 +101,47 @@ export function XgConsoleSection() {
           {af && (
             <div className="text-xs text-fg-muted">
               AF 待接 {af.unanswered_effective ?? '?'}（超 7 天 {af.over_count ?? '?'}）
+            </div>
+          )}
+          {manager && (
+            <div className="rounded border border-border-subtle bg-surface-subtle/40 p-2">
+              <div className="flex items-center gap-2">
+                <span className="text-fg">子代理</span>
+                <span
+                  className={cn(
+                    'rounded px-1.5 py-0.5 text-[11px]',
+                    runningAgents
+                      ? 'bg-success-subtle text-success'
+                      : 'bg-surface-subtle text-fg-muted',
+                  )}
+                >
+                  {runningAgents ? `${runningAgents} 在跑` : '无'}
+                </span>
+                {runningBackground > 0 && <span className="text-[11px]">后台 {runningBackground}</span>}
+              </div>
+              {agentRows.length === 0 && (
+                <div className="mt-1 text-[11px] opacity-60">没有运行中的子代理</div>
+              )}
+              {agentRows.slice(0, 4).map(({ conversationId, title, running }) => (
+                <div key={conversationId} className="mt-1">
+                  <div className="truncate text-fg">{title}</div>
+                  {running.slice(0, 4).map((agent) => (
+                    <div key={agent.agentId} className="flex items-center gap-2 pl-2">
+                      <span className="size-1.5 shrink-0 rounded-full bg-success" />
+                      <span className="truncate">{agent.name}</span>
+                      <span className="ml-auto shrink-0 text-[11px]">
+                        {agent.background === true ? '后台' : '前台'}
+                      </span>
+                    </div>
+                  ))}
+                  {running.length > 4 && (
+                    <div className="pl-2 text-[11px] opacity-60">还有 {running.length - 4} 个</div>
+                  )}
+                </div>
+              ))}
+              {agentRows.length > 4 && (
+                <div className="mt-1 text-[11px] opacity-60">还有 {agentRows.length - 4} 条会话</div>
+              )}
             </div>
           )}
           {working.length === 0 && !err && <div>没有在跑的票</div>}
@@ -98,4 +166,4 @@ export function XgConsoleSection() {
       )}
     </div>
   );
-}
+});
