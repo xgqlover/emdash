@@ -33,6 +33,7 @@ import {
   expertHandoffDelete,
   expertHandoffDispatch,
   expertHandoffList,
+  pdActiveList,
   taskSpaceComplete,
   taskSpaceHandoff,
   taskSpaceList,
@@ -433,11 +434,13 @@ const HandoffEmpty = observer(function HandoffEmpty() {
 function TasksPanel({
   rows,
   error,
+  pdActive,
   onOpen,
   onRefresh,
 }: {
   rows: TaskOverviewRow[];
   error: string;
+  pdActive: Record<string, { active: boolean; count: number }>;
   onOpen: (task: TaskOverviewRow) => void;
   onRefresh: () => void;
 }) {
@@ -451,7 +454,9 @@ function TasksPanel({
   return (
     <div className="space-y-4 pb-8">
       <div className="flex items-center justify-between">
-        <div className="text-sm text-foreground-muted">共 {rows.length} 个 task</div>
+        <div className="text-sm text-foreground-muted">
+          共 {rows.length} 个 task · 蓝=PD 在跑 · 绿=本机会话在跑
+        </div>
         <Button variant="secondary" size="sm" onClick={onRefresh}>
           刷新
         </Button>
@@ -472,7 +477,11 @@ function TasksPanel({
               {list.length}
             </span>
           </div>
-          {list.map((task) => (
+          {list.map((task) => {
+            const pd = pdActive[task.id];
+            const pdRunning = pd?.active === true;
+            const localRunning = (task.working ?? 0) > 0;
+            return (
             <button
               key={task.id}
               type="button"
@@ -481,11 +490,19 @@ function TasksPanel({
             >
               <span
                 className={
-                  task.working
-                    ? 'size-1.5 shrink-0 rounded-full bg-primary'
-                    : 'size-1.5 shrink-0 rounded-full bg-foreground-muted/30'
+                  pdRunning
+                    ? 'size-1.5 shrink-0 rounded-full bg-[#3b82f6]'
+                    : localRunning
+                      ? 'size-1.5 shrink-0 rounded-full bg-primary'
+                      : 'size-1.5 shrink-0 rounded-full bg-foreground-muted/30'
                 }
-                title={task.working ? `正在跑（${task.working} 个会话）` : '空闲'}
+                title={
+                  pdRunning
+                    ? `PD 在跑（${pd.count} 个 session）`
+                    : localRunning
+                      ? `本机会话在跑（${task.working} 个）`
+                      : '空闲'
+                }
               />
               <span className="min-w-0 flex-1 truncate text-sm text-foreground">{task.name}</span>
               <span className="shrink-0 rounded bg-background-1 px-1.5 py-0.5 text-xs text-foreground-muted">
@@ -495,7 +512,8 @@ function TasksPanel({
                 {task.updatedAt.slice(0, 10)}
               </span>
             </button>
-          ))}
+            );
+          })}
         </div>
       ))}
     </div>
@@ -506,6 +524,7 @@ export function HandoffMainPanel() {
   const [tab, setTab] = useState<'expert' | 'spaces' | 'tasks'>('expert');
   const { navigate } = useNavigate();
   const [taskRows, setTaskRows] = useState<TaskOverviewRow[]>([]);
+  const [taskPdActive, setTaskPdActive] = useState<Record<string, { active: boolean; count: number }>>({});
   const [taskError, setTaskError] = useState('');
   const [selected, setSelected] = useState<ExpertHandoffTopic | null>(null);
   const [detailTab, setDetailTab] = useState<'overview' | 'merge'>('overview');
@@ -517,7 +536,13 @@ export function HandoffMainPanel() {
   const reload = useCallback(() => void handoffListView.reload(), []);
   const loadTasks = useCallback(async () => {
     try {
-      setTaskRows(await tasksListAll());
+      const [rows, active] = await Promise.all([
+        tasksListAll(),
+        // PD 活跃失败不挡任务列表（例如 gateway 没起）——退化为只有本机绿点。
+        pdActiveList().catch(() => ({ ok: false, tasks: {} })),
+      ]);
+      setTaskRows(rows);
+      setTaskPdActive((active?.tasks ?? {}) as Record<string, { active: boolean; count: number }>);
       setTaskError('');
     } catch (error) {
       setTaskError(error instanceof Error ? error.message : String(error));
@@ -822,6 +847,7 @@ export function HandoffMainPanel() {
           {tab === 'tasks' ? (
             <TasksPanel
               rows={taskRows}
+              pdActive={taskPdActive}
               error={taskError}
               onRefresh={() => void loadTasks()}
               onOpen={(task) => navigate(taskViewDef({ projectId: task.projectId, taskId: task.id }))}

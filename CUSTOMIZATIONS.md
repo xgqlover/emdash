@@ -1898,3 +1898,16 @@ b4e8de91a  ACP: reset native row map per turn
 - **边界**：这是**本机 ACP 会话**的“正在跑”，不是 PD `active_turn`、也不是“别人在做”；
   PD 蓝灯/占用人要接 `active_turn_snapshot` + lease（下一步 B1'）。
 - **交付**：**1.2.154-xiangwo**。
+
+
+## 22. 交接台任务行：PD 蓝灯（1.2.155）
+
+- **背景**：1.2.154 的灯只反映“本机 ACP 会话在跑”，看不到 PD worker 是否在跑。
+- **做法**：
+  - `scripts/xg_pd_active.py`（只读）：PD gateway `list_sessions` + `active_turn_snapshot`，
+    按 `xiangwo:task:<taskId>:` 或 `pd-runs.jsonl` 的 session→task 映射聚合，输出 `{tasks:{id:{active,count}}}`；
+  - 宿主新增 `pdActiveList` procedure（`runXiangwoScript`，本机 spawn / 远程 SSH 同款）；
+  - 交接台「任务」Tab 加载时并行取一次：**蓝点 = PD 在跑**（显示 session 数），绿点 = 本机会话在跑，灰点 = 空闲。
+- **边界**：蓝灯是“PD 有 active turn”，不是“某个人占着”；人工占用/接管仍要 lease（下一步）。
+- **判据**：gateway 有人跑时 `xg_pd_active.py` 返回 `active:true`；gateway 没起时任务列表照常（退化为只有绿点）。
+- **交付**：**1.2.155-xiangwo**。

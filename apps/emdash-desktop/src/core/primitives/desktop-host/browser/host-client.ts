@@ -89,6 +89,11 @@ export async function expertRoster() {
   return (await getHostClient()).expertRoster({});
 }
 
+// [XG 2026-11-26] PD 活跃（哪些 task 的 PD session 正在跑）
+export async function pdActiveList() {
+  return (await getHostClient()).pdActiveList({});
+}
+
 // [XG-CUSTOM 2026-10-08] Kaneo 看板（「自动化」视图的 Kaneo 面板）
 export async function kaneoBoard(brief = false) {
   return (await getHostClient()).kaneoBoard({ brief });

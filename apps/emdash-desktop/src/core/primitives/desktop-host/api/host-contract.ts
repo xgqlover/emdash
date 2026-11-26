@@ -436,6 +436,11 @@ export const desktopHostContract = defineContract({
     input: z.object({}),
     output: z.custom<ExpertRosterResult>(),
   }),
+  // [XG 2026-11-26] PD 活跃：taskId → 是否有 PD session 正在跑（蓝灯）。
+  pdActiveList: procedure({
+    input: z.object({}),
+    output: z.custom<{ ok: boolean; tasks: Record<string, unknown>; at?: number; error?: string }>(),
+  }),
   // [XG 2026-11-26] 交接台「任务」分区：本机所有 task（只读）
   tasksListAll: procedure({
     input: z.object({}),

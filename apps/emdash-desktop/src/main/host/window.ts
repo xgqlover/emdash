@@ -403,6 +403,25 @@ export function expertRosterCall<T = unknown>(): Promise<T> {
   }) as Promise<T>;
 }
 
+// [XG 2026-11-26] PD 活跃：哪些 task 的 PD session 正在跑（蓝灯/接管的数据源）。
+// 只读 list_sessions + active_turn_snapshot；与专家名册同款主机感知。
+const PD_ACTIVE_PY =
+  '/persistent/home/xgqlover/天天项上/五层四维记忆系统/scripts/xg_pd_active.py';
+
+export function pdActiveCall<T = unknown>(): Promise<T> {
+  return runXiangwoScript({
+    label: 'PD 活跃',
+    interpreter: {
+      local: '/usr/bin/python3',
+      remote: 'python3',
+      remoteSearchPaths: ['/usr/bin/python3', '/usr/local/bin/python3'],
+    },
+    scriptPath: PD_ACTIVE_PY,
+    envVar: 'XIANGWO_PD_ACTIVE_PY',
+    args: [],
+  }) as Promise<T>;
+}
+
 // [XG-CUSTOM 2026-10-08] Kaneo 看板桥接：调 xiangwo-agent/kaneo_board.py board（输出 JSON）。
 // 用途 =「自动化」视图的 **Kaneo 面板**：在那个界面里看着卡排自动化。
 // 与 expertRoster 同款主机感知（本机 spawn / 远程 ssh）。
