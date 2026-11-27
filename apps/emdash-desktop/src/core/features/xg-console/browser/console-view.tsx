@@ -461,6 +461,48 @@ function PdBridgeCard() {
 }
 
 // [XG-CUSTOM 2026-11-25] 注意力 = Router 前置 gate；不是 WakeSpace 第六路。
+/** [XG 2026-11-27] M7 QY-CTX-LAYERS / MU OP-CTX-LAYERS：三层上下文压缩状态（只读）。
+ *  session=context-acp（项我会话）· pi=pai-acp（Pi 进程内/Dot）· cabin=live_compact（T5 舱） */
+function ContextLayersCard() {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_DOT_BASE}/v1/dot/context-layers`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch((e) => { if (alive) setD({ ok: false, error: String(e), layers: [] }); });
+    };
+    load();
+    const t = setInterval(load, 15000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const rows = (d?.layers ?? []) as Array<any>;
+  return (
+    <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>上下文层</MicroLabel>
+        <Badge tone={d?.ok ? 'success' : 'warning'} variant="outline">
+          {d?.ok ? `${rows.length} 层` : '不可用'}
+        </Badge>
+        <span className="text-xs text-foreground-muted">session / pi / cabin 各管一段</span>
+      </div>
+      {rows.length === 0 && <div className="pt-2 text-xs text-foreground-muted">暂无数据</div>}
+      {rows.map((r) => (
+        <div key={String(r.id)} className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          <Badge tone={r.enabled ? 'success' : 'neutral'} variant="outline">{String(r.engine)}</Badge>
+          <span className="text-foreground-muted">{String(r.scope ?? '')}</span>
+          {r.version && <span className="text-foreground-muted">v{String(r.version)}</span>}
+          {typeof r.blocks === 'number' && <span className="text-foreground-muted">块 {r.blocks}</span>}
+          {typeof r.cabins === 'number' && <span className="text-foreground-muted">舱 {r.cabins}</span>}
+          {typeof r.sessions === 'number' && <span className="text-foreground-muted">会话 {r.sessions}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+
 function AttentionGateCard() {
   const [d, setD] = useState<any>(null);
   useEffect(() => {
@@ -892,6 +934,7 @@ export function XgConsoleMainPanel() {
           <CabinCard />
           <PdBridgeCard />
           <AttentionGateCard />
+          <ContextLayersCard />
           <SemanticRouteCard onPick={(r) => setSel({ kind: 'sroute', item: r })} />
           <MasterBoardStrip />
           <AttentionAndSkills />
