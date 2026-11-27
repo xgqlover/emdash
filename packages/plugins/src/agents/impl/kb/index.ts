@@ -6,6 +6,7 @@ import {
   definePlugin,
   registerPluginBehavior,
 } from '@emdash/core/services/agent-plugins/api/plugins';
+import { passthroughMcpAdapter } from '@emdash/core/services/agent-plugins/api/plugins/helpers';
 import { createNativeAcpBehavior } from '../../helpers/acp-stdio';
 import { icon } from './icon';
 
@@ -22,7 +23,9 @@ export const plugin = definePlugin(
     prompt: { kind: 'none' },
     acp: { kind: 'supported' },
     sessions: { kind: 'resumable' },
-    mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },
+    // [XG-CUSTOM 2026-11-27] 光声明 `mcp.supported` 只会在 MCP 页留个空壳；
+    //   用户要求「emdash mcp 里也看到共享维基」⇒ 走 passthrough adapter，读这个文件里的 mcpServers。
+    mcp: passthroughMcpAdapter('.xg-kb/mcp.json'),
     hostDependency: { id: 'kb', binaryNames: ['python3'] },
   },
   { icon }
