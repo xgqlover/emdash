@@ -6075,9 +6075,9 @@
       "anchors": [
         "import { useEffect, useState } from 'react';",
         "const dotBase = useXgDotBase();",
-        "const agentTtlMs = 15 * 60 * 1000;"
+        "const AGENT_TTL_FG_MS = 5 * 60 * 1000;"
       ],
-      "hash": "0d377fb7fddc5878da7eef4579cfbe9b9c4fc896",
+      "hash": "743d1a4cf9a8e6bb855f049d0a73d9a00055c025",
       "origin": "new",
       "firstCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
       "lastCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
