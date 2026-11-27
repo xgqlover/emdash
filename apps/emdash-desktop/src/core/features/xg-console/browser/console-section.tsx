@@ -29,9 +29,12 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
   // [XG 2026-11-26] 只认**本轮还活着**的 running：provider 被 kill/重启后旧会话的
   //   agents 不会自己发 completed，live model 会永远停在 running（中控台显示 8 个在跑）。
   //   这里按 startedAt 做 2h 兜底；真正该清的是进程退出事件，后续在 host 侧补。
-  // [XG-CUSTOM 2026-11-27] 2h → 15min：provider 被重启（桥断了）时子代理永远收不到 completed，
-  //   旧值会让中控台把「几分钟前就死掉的子代理」一直显示成在跑。
-  const agentTtlMs = 15 * 60 * 1000;
+  // [XG-CUSTOM 2026-11-27] 子代理「在跑」的存活判据（纯客户端，不指望 provider 发 completed）：
+  //   桥被重启、或用户在球侧说「退出/让位」时，provider 不会给这些前台子代理补 completed，
+  //   host 侧 session.agents 会永远停在 running ⇒ 中控台一直显示「在跑」。
+  //   前台（本轮干活的）只给 5 分钟；后台（明确 long-running）给 15 分钟。
+  const AGENT_TTL_FG_MS = 5 * 60 * 1000;
+  const AGENT_TTL_BG_MS = 15 * 60 * 1000;
   const now = Date.now();
   const agentRows = manager
     ? [...manager.acpAgents.entries()].flatMap(([conversationId, agents]) => {
@@ -39,7 +42,8 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
         const running = agents.filter(
           (agent) =>
             agent.status === 'running' &&
-            (!agent.startedAt || now - agent.startedAt < agentTtlMs)
+            (!agent.startedAt ||
+              now - agent.startedAt < (agent.background === true ? AGENT_TTL_BG_MS : AGENT_TTL_FG_MS))
         );
         if (running.length === 0) return [];
         const title =
