@@ -52,6 +52,20 @@ else
   bash scripts/xg-pre-package.sh || { echo "❌ 树不干净；确认要带 WIP 打就加 XG_ALLOW_DIRTY=1"; exit 1; }
 fi
 
+
+# [XG-CUSTOM 2026-11-27] 🔴 **dist 新鲜度闸门**：packages/*/dist 必须比 src 新。
+#   事故：本脚本只跑 apps/emdash-desktop 的 build，**不跑根 `pnpm run build`** ⇒ packages/plugins/dist
+#   停在旧版本（仍 import ClientSideConnection），而 SDK 已 2.12（导出已删）⇒ 包一启动就崩。
+#   「源码对、产物旧」看源码永远查不出来，只能比时间。绕过：XG_SKIP_DIST_FRESH=1（会打印警告）。
+echo "=== ①·补 dist 新鲜度闸门（packages/*/dist vs src）==="
+if [ -f ../scripts/xg-dist-fresh-check.py ]; then
+  python3 ../scripts/xg-dist-fresh-check.py --root . || { echo "❌ 拒绝打包：先跑根构建 pnpm run build（见 OPS 第一条·五）"; exit 1; }
+elif [ -f "$ROOT/scripts/xg-dist-fresh-check.py" ]; then
+  python3 "$ROOT/scripts/xg-dist-fresh-check.py" --root "$ROOT/.." || { echo "❌ 拒绝打包：先跑根构建"; exit 1; }
+else
+  echo "  ⚠️ 找不到 xg-dist-fresh-check.py，跳过该闸门"
+fi
+
 echo "=== ② 编译（electron-vite build）==="
 # [XG-CUSTOM] 2026-10-06 —— **先清 `out/` 再编译**（实测踩到）：`pnpm run build` 不会删掉上一轮
 #   带内容哈希的旧 chunk，它们会被原样打进 app.asar ⇒ 包里同时存在**多份旧代码**。
