@@ -9,6 +9,10 @@ import { hostRefFromConnectionId } from '@core/features/agents/api/browser/clien
 import { useAgents } from '@core/features/agents/api/browser/use-agents';
 import { AgentSelector } from '@core/features/agents/contributions/browser/agent-selector';
 import { nextDefaultConversationTitle } from '@core/features/conversations/api/browser/conversation-title-utils';
+import {
+  getTaskStore,
+  taskDisplayName,
+} from '@core/features/tasks/api/browser/task-state/task-selectors';
 import { readProviderSettings } from '@core/features/conversations/api/browser/provider-preferences';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
 import { useConversationLaunchSettings } from '@core/features/conversations/api/browser/use-conversation-launch-settings';
@@ -52,13 +56,16 @@ export const CreateConversationModal = observer(function CreateConversationModal
   const transport = useAcp ? 'acp' : 'pty';
   const showAutoApproveToggle = agentSupportsAutoApprove(selectedAgent?.capabilities, transport);
   const skipPermissions = showAutoApproveToggle && launchSettings.autoApprove;
+  // [XG-CUSTOM 2026-11-27] 带上当前任务名做前缀（在哪个窗口下 Ctrl+D，就挂哪个窗口名下）
+  const taskScopeLabel = taskDisplayName(getTaskStore(projectId, taskId));
   const title = providerId
     ? nextDefaultConversationTitle(
         providerId,
         Array.from(
           conversationMgr?.conversations.values() ?? [],
           (conversation) => conversation.data
-        )
+        ),
+        taskScopeLabel
       )
     : 'Conversation';
 
