@@ -121,6 +121,7 @@ export async function createConversation(
       workspacePath: identity.path,
       config: configObj,
       createdAt: Date.now(),
+      ...(params.providerSessionId ? { providerSessionId: params.providerSessionId } : {}),
     })
   );
   if (!registered.success) {
@@ -142,7 +143,8 @@ export async function createConversation(
       config,
       // Null means this conversation has not successfully spawned yet. PTY placeholder
       // ids and ACP/native provider ids are written only after their session exists.
-      providerSessionId: null,
+      // [XG-CUSTOM 2026-11-26] ACP fork 的 provider session 创建时就有，直接落库。
+      providerSessionId: params.providerSessionId ?? null,
       isInitialConversation: params.isInitialConversation ?? false,
       type: conversationType,
       lastSessionActivityAt: new Date().toISOString(),

@@ -10,6 +10,7 @@ import {
   convertAutomationCommand,
   deleteSelectedTasksCommand,
   fileContentSearchCommand,
+  forkConversationCommand,
   gitFetchCommand,
   gitPullCommand,
   gitPushCommand,
@@ -29,6 +30,7 @@ import {
 export const TASK_COMMAND_PALETTE_ITEMS = [
   defineCommandPaletteItem({ command: newConversationCommand }),
   defineCommandPaletteItem({ command: newConversationSplitRightCommand }),
+  defineCommandPaletteItem({ command: forkConversationCommand }),
   defineCommandPaletteItem({ command: sidebarChangesCommand }),
   defineCommandPaletteItem({ command: sidebarConversationsCommand }),
   defineCommandPaletteItem({ command: sidebarFilesCommand }),

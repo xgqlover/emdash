@@ -1,4 +1,4 @@
-import type { Client } from '@agentclientprotocol/sdk';
+import type { AcpClientHandlers } from '#services/agent-plugins/api/plugins/capabilities/acp';
 import { err, isErr, isOk } from '@emdash/shared';
 import { acquireResourceAsResult } from '@emdash/shared/concurrency';
 import { noopLogger } from '@emdash/shared/logger';
@@ -44,7 +44,7 @@ function sourceDeps(
     host,
     agentHost,
     logger: noopLogger,
-    buildClient: vi.fn(() => ({}) as Client),
+    buildClient: vi.fn(() => ({}) as AcpClientHandlers),
     onClosed,
   };
 }

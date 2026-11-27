@@ -22,6 +22,7 @@ import type {
   AcpResolvePermissionError,
   AcpSendPromptError,
   AcpSetOptionError,
+  AcpForkError,
   AcpStartError,
   AcpSessionStartMode,
   HistoryPage,
@@ -219,6 +220,34 @@ export class SessionManager {
     if (existing) entry.refreshDescriptor(input);
     entry.saveIntent();
     return ok({ sessionId: entry.descriptor.sessionId });
+  }
+
+  /**
+   * [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）。
+   *
+   * 让 agent 在自己的存储里派生一条新会话（复制对话历史），返回新 session id；
+   * emdash 只用这个 id 去创建下一条 conversation，不搬 transcript。
+   */
+  async fork(conversationId: string): Promise<Result<{ sessionId: string }, AcpForkError>> {
+    const record = this.readyRecord(conversationId);
+    if (!record) return acpErr.conversationNotFound(conversationId);
+    const agent = record.cell.agent;
+    if (!agent.forkSession) {
+      return acpErr.forkUnsupported();
+    }
+    try {
+      const response = await agent.forkSession({
+        sessionId: record.cell.acpSessionId,
+        cwd: record.input.cwd,
+      });
+      return ok({ sessionId: response.sessionId });
+    } catch (error) {
+      // JSON-RPC method not found => the agent does not implement session/fork.
+      if ((error as { code?: unknown } | null)?.code === -32601) {
+        return acpErr.forkUnsupported();
+      }
+      return acpErr.forkFailed(toSerializedError(error));
+    }
   }
 
   async startSession(

@@ -30,7 +30,7 @@ export function summarizeAcpMcpServers(
 ): SessionMcpServerSummary[] {
   return servers.map((server) => ({
     name: server.name,
-    transport: 'type' in server && server.type !== 'acp' ? server.type : 'stdio',
+    transport: 'type' in server ? server.type : 'stdio',
   }));
 }
 

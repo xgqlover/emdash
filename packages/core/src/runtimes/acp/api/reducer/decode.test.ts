@@ -328,3 +328,50 @@ describe('foldItem — resource links are standalone rows', () => {
     expect(resourceLinksOf(parser)).toHaveLength(1);
   });
 });
+
+// [XG-CUSTOM 2026-11-26] ACP 1.9 native subagent updates (Dot/expert rows).
+describe('decodeSessionUpdate — native subagent_update', () => {
+  it('creates a background subagent row from the first titled update', () => {
+    const event = decodeSessionUpdate({
+      sessionUpdate: 'subagent_update',
+      sessionId: 'child-1',
+      title: 'Dot 博士',
+      description: '管家/调度',
+      state: { state: 'running' },
+    } as unknown as SessionUpdate);
+
+    expect(event).toMatchObject({
+      kind: 'subagent',
+      operation: 'start',
+      toolCallId: 'subagent:child-1',
+      title: 'Dot 博士',
+      status: 'in_progress',
+      background: true,
+      agentId: 'child-1',
+    });
+  });
+
+  it('maps later state-only updates to completed/failed', () => {
+    const done = decodeSessionUpdate({
+      sessionUpdate: 'subagent_update',
+      sessionId: 'child-1',
+      state: { state: 'idle', stopReason: 'end_turn' },
+    } as unknown as SessionUpdate);
+    expect(done).toMatchObject({
+      kind: 'subagent_update',
+      agentId: 'child-1',
+      status: 'completed',
+    });
+
+    const failed = decodeSessionUpdate({
+      sessionUpdate: 'subagent_update',
+      sessionId: 'child-1',
+      state: { state: 'idle', stopReason: 'error', error: { code: -1, message: 'boom' } },
+    } as unknown as SessionUpdate);
+    expect(failed).toMatchObject({
+      kind: 'subagent_update',
+      agentId: 'child-1',
+      status: 'failed',
+    });
+  });
+});

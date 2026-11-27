@@ -25,6 +25,10 @@ import {
 import { taskViewScope } from '@core/features/tasks/contributions/scopes';
 import { taskViewDef } from '@core/features/tasks/contributions/views';
 import { getTaskComposition } from '@core/features/workbench/api/browser/task-composition-selectors';
+// [XG-CUSTOM 2026-11-26] ACP 原生 session/fork：当前会话 → 新会话
+import { getConversationsClient } from '@core/features/conversations/api/browser/client';
+import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
+import { conversationIdFromTabResource } from '@core/features/conversations/api/browser/fork-conversation';
 import { getSidebarStore } from '@core/features/workbench/contributions/browser/app-stores';
 import { openModal } from '@core/manifests/browser/modal-api';
 import { normalizeBrowserUrl } from '@core/primitives/browser/api';
@@ -78,6 +82,51 @@ async function createConversation(params: TaskScopeParams, target?: 'right'): Pr
   taskView?.setFocusedRegion('main');
 }
 
+// [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）：
+// 当前激活会话 → agent 侧 fork 出新 provider session → 同 task 建新 conversation 并打开。
+async function forkActiveConversation(params: TaskScopeParams): Promise<void> {
+  const taskView = getTaskComposition(params.projectId, params.taskId);
+  const activeTab = taskView?.activePane?.resolvedTabs.find((candidate) => candidate.isActive);
+  const conversationId = conversationIdFromTabResource(activeTab?.resource);
+  if (!taskView || !conversationId) {
+    toast.error('Fork 失败', { description: '先切到一条 ACP 会话' });
+    return;
+  }
+  const manager = conversationRegistry.get(params.taskId);
+  const source = manager?.conversations.get(conversationId)?.data;
+  if (!source || source.type !== 'acp') {
+    toast.error('Fork 失败', { description: '只有 ACP 会话可以 fork' });
+    return;
+  }
+  try {
+    const client = await getConversationsClient();
+    const forked = await client.acp.fork({ conversationId });
+    if (!forked.success) {
+      toast.error('Fork 失败', {
+        description:
+          'message' in forked.error ? forked.error.message : forked.error.type,
+      });
+      return;
+    }
+    const created = await manager.createConversation({
+      id: crypto.randomUUID(),
+      projectId: source.projectId,
+      taskId: source.taskId,
+      provider: source.providerId,
+      title: `${source.title} (fork)`,
+      type: 'acp',
+      ...(source.options && { options: source.options }),
+      providerSessionId: forked.data.sessionId,
+    });
+    taskView.paneLayout.open('acp-chat', { conversationId: created.id }, { preview: false });
+    taskView.setFocusedRegion('main');
+  } catch (error) {
+    toast.error('Fork 失败', {
+      description: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 /**
  * [XG-CUSTOM] 2026-10-06 —— `browser.openUrl`（「打开网址…」）的执行体。
  *
@@ -127,6 +176,13 @@ const taskScopeImplementation = {
     availability: () => taskAvailability(params),
     execute: () => {
       void createConversation(params, 'right');
+    },
+  }),
+  // [XG-CUSTOM 2026-11-26] ACP 原生 fork（Mod+Shift+D）
+  'task.forkConversation': (params) => ({
+    availability: () => taskAvailability(params),
+    execute: () => {
+      void forkActiveConversation(params);
     },
   }),
   'task.sidebarChanges': (params) => ({

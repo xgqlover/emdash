@@ -7,8 +7,8 @@
 
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
-import type { Client } from '@agentclientprotocol/sdk';
 import { createScope } from '@emdash/shared/concurrency';
+import type { AcpClientHandlers } from '#services/agent-plugins/api/plugins/capabilities/acp';
 import { noopLogger } from '@emdash/shared/logger';
 import { vi } from 'vitest';
 import type { CommandSpec } from '#primitives/exec/api';
@@ -93,6 +93,8 @@ export class FakeAcpAgent implements AcpAgentApi {
   });
   newSession = vi.fn().mockResolvedValue({ sessionId: 'session-1' });
   loadSession = vi.fn().mockResolvedValue({});
+  // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）
+  forkSession = vi.fn().mockResolvedValue({ sessionId: 'session-fork' });
   closeSession = vi.fn().mockResolvedValue({});
   cancel = vi.fn().mockResolvedValue({});
   prompt = vi.fn().mockResolvedValue({ stopReason: 'end_turn' });
@@ -100,7 +102,7 @@ export class FakeAcpAgent implements AcpAgentApi {
   setSessionMode = vi.fn().mockResolvedValue({});
 
   /** The Client handler the runtime registered via toClient(). Available after connect(). */
-  capturedClient: Client | null = null;
+  capturedClient: AcpClientHandlers | null = null;
 
   readonly behavior: Pick<IAcpBehavior, 'connect'> = {
     connect: (_io, toClient) => {
@@ -116,6 +118,7 @@ export class FakeAcpAgent implements AcpAgentApi {
     });
     this.newSession = vi.fn().mockResolvedValue({ sessionId: 'session-1' });
     this.loadSession = vi.fn().mockResolvedValue({});
+    this.forkSession = vi.fn().mockResolvedValue({ sessionId: 'session-fork' });
     this.closeSession = vi.fn().mockResolvedValue({});
     this.cancel = vi.fn().mockResolvedValue({});
     this.prompt = vi.fn().mockResolvedValue({ stopReason: 'end_turn' });
@@ -364,7 +367,7 @@ export function makeAcpHarness(options: AcpHarnessOptions = {}) {
     },
     agent,
     ptySpawner,
-    client(): Client {
+    client(): AcpClientHandlers {
       if (!agent.capturedClient) {
         throw new Error('capturedClient is null — has startSession() been called?');
       }

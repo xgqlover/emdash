@@ -124,7 +124,7 @@ export class SessionMaterializer {
           record.cell.beginReplay();
           const response = await abortable(
             connection.agent.loadSession(
-              this.buildLoadSessionRequest(input.cwd, input.sessionId, mcpServers)
+              this.buildLoadSessionRequest(input, input.sessionId, mcpServers)
             ),
             signal
           );
@@ -177,7 +177,7 @@ export class SessionMaterializer {
         let response;
         try {
           response = await abortable(
-            connection.agent.newSession(this.buildNewSessionRequest(input.cwd, mcpServers)),
+            connection.agent.newSession(this.buildNewSessionRequest(input, mcpServers)),
             signal
           );
         } catch (error) {
@@ -362,18 +362,26 @@ export class SessionMaterializer {
   }
 
   private buildNewSessionRequest(
-    cwd: string,
+    input: AcpStartInput,
     mcpServers: NewSessionRequest['mcpServers']
   ): NewSessionRequest {
-    return { cwd, mcpServers };
+    return { cwd: input.cwd, mcpServers, ...this.identityMeta(input) };
   }
 
   private buildLoadSessionRequest(
-    cwd: string,
+    input: AcpStartInput,
     sessionId: string,
     mcpServers: LoadSessionRequest['mcpServers']
   ): LoadSessionRequest {
-    return { cwd, sessionId, mcpServers };
+    return { cwd: input.cwd, sessionId, mcpServers, ...this.identityMeta(input) };
+  }
+
+  // [XG-CUSTOM 2026-11-26] T5：把 task/conversation 身份带给 provider，别再落 default 舱。
+  private identityMeta(input: AcpStartInput): { _meta?: { xg: Record<string, string> } } {
+    const xg: Record<string, string> = { conversationId: input.conversationId };
+    if (input.taskId) xg.taskId = input.taskId;
+    if (input.projectId) xg.projectId = input.projectId;
+    return { _meta: { xg } };
   }
 }
 

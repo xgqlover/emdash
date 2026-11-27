@@ -8,6 +8,9 @@ import { transcriptPositionSchema, transcriptCoverageSchema } from './models/tra
 
 export const acpStartInputSchema = z.object({
   conversationId: z.string(),
+  // [XG-CUSTOM 2026-11-26] T5 身份：provider 侧 task/cabin 绑定用
+  taskId: z.string().optional(),
+  projectId: z.string().optional(),
   providerId: z.string(),
   cwd: z.string(),
   sessionId: z.string().nullable(),

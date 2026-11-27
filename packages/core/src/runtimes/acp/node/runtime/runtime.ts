@@ -77,6 +77,11 @@ export class AcpRuntime {
     return this.manager.startSession(input, mode);
   }
 
+  /** [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）。 */
+  forkSession(conversationId: string): ReturnType<SessionManager['fork']> {
+    return this.manager.fork(conversationId);
+  }
+
   /** Runtime-internal graceful stop (persists suspended intent); not exposed on the wire. */
   stopSession(conversationId: string): Promise<Result<void, never>> {
     return this.manager.stop(conversationId);

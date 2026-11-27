@@ -68,6 +68,8 @@ export const createConversationInputSchema = z.object({
   createdAt: z.number(),
   title: z.string(),
   config: conversationConfigSchema,
+  // [XG-CUSTOM 2026-11-26] ACP session/fork：新 conversation 直接带 fork 出的 provider session
+  providerSessionId: z.string().min(1).optional(),
 });
 export type CreateConversationInput = z.infer<typeof createConversationInputSchema>;
 

@@ -1,5 +1,4 @@
 import { Readable, Writable } from 'node:stream';
-import type { Agent } from '@agentclientprotocol/sdk';
 import type { AcpClientFactory } from '@emdash/core/services/agent-plugins/api/plugins';
 import { describe, expect, it, vi } from 'vitest';
 import { pluginRegistry } from '../../registry';
@@ -81,9 +80,9 @@ describe('codex acp behavior', () => {
       });
 
       const agentApi = acpBehavior().connect({ stdin, stdout }, toClient);
-      expect(typeof (agentApi as Agent).prompt).toBe('function');
-      expect(typeof (agentApi as Agent).newSession).toBe('function');
-      expect(typeof (agentApi as Agent).initialize).toBe('function');
+      expect(typeof (agentApi as import('@emdash/core/services/agent-plugins/api/plugins').AcpAgentApi).prompt).toBe('function');
+      expect(typeof (agentApi as import('@emdash/core/services/agent-plugins/api/plugins').AcpAgentApi).newSession).toBe('function');
+      expect(typeof (agentApi as import('@emdash/core/services/agent-plugins/api/plugins').AcpAgentApi).initialize).toBe('function');
     });
   });
 });

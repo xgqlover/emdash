@@ -1,5 +1,4 @@
 import type {
-  Client,
   CreateTerminalRequest,
   CreateTerminalResponse,
   KillTerminalRequest,
@@ -18,6 +17,7 @@ import type {
   WriteTextFileRequest,
   WriteTextFileResponse,
 } from '@agentclientprotocol/sdk';
+import type { AcpClientHandlers } from '#services/agent-plugins/api/plugins/capabilities/acp';
 import type { NormalizedEvent } from '#runtimes/acp/api';
 import type { AcpConnectionContext } from '#runtimes/acp/node/connection/source';
 import type { FsPort } from './fs-port';
@@ -48,7 +48,7 @@ export function buildAgentClient(
   connection: AcpConnectionContext,
   router: InboundRouter,
   ports: AgentPorts
-): Client {
+): AcpClientHandlers {
   return {
     sessionUpdate: async (params: SessionNotification): Promise<void> => {
       router.onSessionUpdate(connection, params, connection.normalize(params.update));

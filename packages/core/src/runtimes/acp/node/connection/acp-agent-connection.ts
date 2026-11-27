@@ -1,4 +1,5 @@
-import type { Client, McpCapabilities, SessionUpdate } from '@agentclientprotocol/sdk';
+import type { McpCapabilities, SessionUpdate } from '@agentclientprotocol/sdk';
+import type { AcpClientHandlers } from '#services/agent-plugins/api/plugins/capabilities/acp';
 import type { Result } from '@emdash/shared';
 import { ok, toSerializedError } from '@emdash/shared';
 import type { Scope } from '@emdash/shared/concurrency';
@@ -74,7 +75,7 @@ export async function createAcpAgentConnection(
     spawn: AgentHostAcpSpawn;
     scope: Scope;
     /** Factory called once; the runtime passes its buildAgentClient result here. */
-    buildClient: (agent: AcpAgentApi, normalize: AcpSessionUpdateNormalizer) => Client;
+    buildClient: (agent: AcpAgentApi, normalize: AcpSessionUpdateNormalizer) => AcpClientHandlers;
     /** Called when a ready process exits unexpectedly. */
     onClosed: (exitCode: number | null) => void;
   }

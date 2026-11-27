@@ -991,7 +991,29 @@ export class AcpChatStore {
     const task = Promise.resolve()
       .then(async () => {
         let attempt = 0;
+        // [XG-CUSTOM 2026-11-26] 死循环闸。DeepSeek 那条会话（9d7ae2b9）会触发：
+        //   `_refreshHistory()` 每次返回 true（attempt 被重置为 0）但某个反应式又立刻把
+        //   `_historyRefreshRequested` 置 true ⇒ 本 while **永不休眠**地自旋，
+        //   每轮都在 runInAction 里改 transcript ⇒ MobX `runUpdates → completeUpdates`
+        //   无限递归 ⇒ `RangeError: Maximum call stack size exceeded`（实测 1025 次），
+        //   表现为「只有 deepseek 这个会话没有聊天记录」。
+        // 两道闸：① 硬上限 50 轮；② 每轮必让出一次微任务，避免反应式嵌套递归。
+        let iterations = 0;
         while (this._historyRefreshRequested && !this._disposed && !this.historyLoading) {
+          if (++iterations > 50) {
+            log.warn('ACP history refresh gave up (loop guard)', {
+              conversationId: this.conversationId,
+              iterations,
+            });
+            runInAction(() => {
+              this.loadError = {
+                kind: 'history_unavailable',
+                message: 'Could not load conversation history. Retry loading it.',
+              };
+            });
+            return;
+          }
+          await Promise.resolve();   // 让出微任务：给 MobX 反应式落地，打断嵌套递归
           this._historyRefreshRequested = false;
           if (await this._refreshHistory()) {
             attempt = 0;

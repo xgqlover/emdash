@@ -110,7 +110,7 @@ export class ConversationsRuntime {
       createdAt: input.createdAt,
       title: input.title,
       config: input.config,
-      providerSessionId: null,
+      providerSessionId: input.providerSessionId ?? null,
       providerSessionIdObservedAt: null,
       lastSessionActivityAt: null,
       lastSpawnedAt: null,

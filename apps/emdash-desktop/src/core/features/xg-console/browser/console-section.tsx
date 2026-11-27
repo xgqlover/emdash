@@ -35,9 +35,19 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
   // 数据来自活会话的 live model，不经 8900，也不写库。
   const { taskId } = useTaskViewContext();
   const manager = conversationRegistry.get(taskId) ?? null;
+  // [XG 2026-11-26] 只认**本轮还活着**的 running：provider 被 kill/重启后旧会话的
+  //   agents 不会自己发 completed，live model 会永远停在 running（中控台显示 8 个在跑）。
+  //   这里按 startedAt 做 2h 兜底；真正该清的是进程退出事件，后续在 host 侧补。
+  const agentTtlMs = 2 * 60 * 60 * 1000;
+  const now = Date.now();
   const agentRows = manager
     ? [...manager.acpAgents.entries()].flatMap(([conversationId, agents]) => {
-        const running = agents.filter((agent) => agent.status === 'running');
+        if (!manager.isSessionActive(conversationId)) return [];
+        const running = agents.filter(
+          (agent) =>
+            agent.status === 'running' &&
+            (!agent.startedAt || now - agent.startedAt < agentTtlMs)
+        );
         if (running.length === 0) return [];
         const title =
           manager.conversations.get(conversationId)?.data.title ?? conversationId.slice(0, 8);
@@ -105,6 +115,9 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
           )}
           {manager && (
             <div className="rounded border border-border-subtle bg-surface-subtle/40 p-2">
+              <div className="px-1 pb-1 text-[10px] text-fg-muted/70">
+                R0 无执行行 · R1 多行 · R2 一行
+              </div>
               <div className="flex items-center gap-2">
                 <span className="text-fg">子代理</span>
                 <span

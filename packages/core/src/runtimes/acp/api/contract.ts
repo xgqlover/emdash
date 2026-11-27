@@ -16,6 +16,7 @@ import {
   acpEditQueuedPromptErrorSchema,
   acpExportRawLogErrorSchema,
   acpExportTranscriptErrorSchema,
+  acpForkErrorSchema,
   acpLaunchErrorSchema,
   acpLoadHistoryErrorSchema,
   acpResolvePermissionErrorSchema,
@@ -59,6 +60,13 @@ export const acpApiContract = defineContract({
     input: acpStartInputSchema.extend({ mode: acpSessionStartModeSchema }),
     data: startSessionResultSchema,
     error: acpLaunchErrorSchema,
+  }),
+  // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）：不重建 transcript，只让
+  // agent 复制会话并返回新 sessionId；emdash 用它开下一条 conversation。
+  fork: fallible({
+    input: sessionKeySchema,
+    data: startSessionResultSchema,
+    error: acpForkErrorSchema,
   }),
   /**
    * Terminates any active process and removes the persisted active intent — the session no

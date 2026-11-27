@@ -1,8 +1,6 @@
 import type { Readable, Writable } from 'node:stream';
 import type {
   CancelNotification,
-  Client,
-  CreateTerminalRequest,
   CloseSessionRequest,
   CloseSessionResponse,
   InitializeRequest,
@@ -13,11 +11,36 @@ import type {
   NewSessionResponse,
   PromptRequest,
   PromptResponse,
+  ResumeSessionRequest,
+  ResumeSessionResponse,
+  RequestPermissionRequest,
+  RequestPermissionResponse,
+  SessionNotification,
+  CreateTerminalRequest,
+  CreateTerminalResponse,
+  TerminalOutputRequest,
+  TerminalOutputResponse,
+  WaitForTerminalExitRequest,
+  WaitForTerminalExitResponse,
+  KillTerminalRequest,
+  KillTerminalResponse,
+  ReleaseTerminalRequest,
+  ReleaseTerminalResponse,
+  ReadTextFileRequest,
+  ReadTextFileResponse,
+  WriteTextFileRequest,
+  WriteTextFileResponse,
   SetSessionConfigOptionRequest,
   SetSessionConfigOptionResponse,
   SetSessionModeRequest,
   SetSessionModeResponse,
 } from '@agentclientprotocol/sdk';
+import type {
+  ForkSessionRequest,
+  ForkSessionResponse,
+  ListSessionsRequest,
+  ListSessionsResponse,
+} from '@agentclientprotocol/sdk/unstable';
 import { definePluginCapability } from '@emdash/shared/plugins';
 import z from 'zod';
 import type { EnrichHook } from '#primitives/acp-transcript/api';
@@ -53,6 +76,12 @@ export interface AcpAgentApi {
   newSession(params: NewSessionRequest): Promise<NewSessionResponse>;
   /** Optional — only available when the agent advertises the `loadSession` capability. */
   loadSession?(params: LoadSessionRequest): Promise<LoadSessionResponse>;
+  // [XG 2026-11-26] ACP v1 `session/resume`（能力位 session.resume）
+  resumeSession?(params: ResumeSessionRequest): Promise<ResumeSessionResponse>;
+  // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable，能力位 session.fork）
+  forkSession?(params: ForkSessionRequest): Promise<ForkSessionResponse>;
+  /** Optional — only available when the agent advertises the `session.list` capability. */
+  listSessions?(params: ListSessionsRequest): Promise<ListSessionsResponse>;
   prompt(params: PromptRequest): Promise<PromptResponse>;
   cancel(params: CancelNotification): Promise<void>;
   /** Optional — only available when the agent advertises the `setSessionConfigOption` capability. */
@@ -65,8 +94,30 @@ export interface AcpAgentApi {
   closeSession?(params: CloseSessionRequest): Promise<CloseSessionResponse | void>;
 }
 
-/** The manager supplies this factory; the plugin forwards it into ClientSideConnection. */
-export type AcpClientFactory = (agent: AcpAgentApi) => Client;
+/**
+ * [XG-CUSTOM 2026-11-26] SDK 2.x client handler surface.
+ *
+ * SDK 2.12 删掉了旧的 `Client` / `ClientSideConnection`；这里只描述 emdash
+ * 真正会处理的入站请求，`connectStdioAcp` 把它们注册到 `client()` app 上。
+ */
+export interface AcpClientHandlers {
+  sessionUpdate(params: SessionNotification): Promise<void> | void;
+  requestPermission(
+    params: RequestPermissionRequest
+  ): Promise<RequestPermissionResponse> | RequestPermissionResponse;
+  readTextFile?(params: ReadTextFileRequest): Promise<ReadTextFileResponse>;
+  writeTextFile?(params: WriteTextFileRequest): Promise<WriteTextFileResponse>;
+  createTerminal?(params: CreateTerminalRequest): Promise<CreateTerminalResponse>;
+  terminalOutput?(params: TerminalOutputRequest): Promise<TerminalOutputResponse>;
+  waitForTerminalExit?(
+    params: WaitForTerminalExitRequest
+  ): Promise<WaitForTerminalExitResponse>;
+  killTerminal?(params: KillTerminalRequest): Promise<KillTerminalResponse>;
+  releaseTerminal?(params: ReleaseTerminalRequest): Promise<ReleaseTerminalResponse>;
+}
+
+/** The manager supplies this factory; the plugin registers it on the SDK client app. */
+export type AcpClientFactory = (agent: AcpAgentApi) => AcpClientHandlers;
 
 export interface IAcpBehavior {
   /**

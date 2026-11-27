@@ -15,7 +15,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type {
-  Client,
   CreateTerminalRequest,
   CreateTerminalResponse,
   KillTerminalRequest,
@@ -36,7 +35,7 @@ import type {
 } from '@agentclientprotocol/sdk';
 import type { AcpProcessHost } from '@emdash/core/runtimes/acp/api/transport';
 import { AgentTerminalManager } from '@emdash/core/runtimes/acp/node';
-import type { IAcpBehavior } from '@emdash/core/services/agent-plugins/api/plugins';
+import type { AcpClientHandlers, IAcpBehavior } from '@emdash/core/services/agent-plugins/api/plugins';
 import type { Recorder } from './recorder';
 
 /**
@@ -53,7 +52,7 @@ export function buildRecordingClient(
   host: AcpProcessHost,
   getSessionId: () => string | null,
   terminalCommand?: IAcpBehavior['terminalCommand']
-): { client: Client; dispose: () => void } {
+): { client: AcpClientHandlers; dispose: () => void } {
   const CONV_ID = 'recording-session';
 
   const terminals = new AgentTerminalManager(host, {
@@ -87,7 +86,7 @@ export function buildRecordingClient(
     },
   });
 
-  const client: Client = {
+  const client: AcpClientHandlers = {
     sessionUpdate: async (params: SessionNotification): Promise<void> => {
       recorder.record({
         kind: 'session_update',

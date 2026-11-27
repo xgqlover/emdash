@@ -310,6 +310,42 @@ export function decodeSessionUpdate(update: SessionUpdate): NormalizedEvent {
       return { kind: 'usage', usage: { contextUsed, contextSize, cost } };
     }
 
+    // [XG-CUSTOM 2026-11-26] ACP 1.9 原生子代理更新：Dot/专家可以直接作为
+    //   `subagent_update` 上报，不再由 provider 自己伪造 tool_call 行。
+    case 'subagent_update': {
+      const sid = update.sessionId;
+      const state = update.state?.state;
+      const status: NormalizedToolStatus | null =
+        state === 'running'
+          ? 'in_progress'
+          : state === 'requires_action'
+            ? 'pending'
+            : state === 'idle'
+              ? update.state && 'stopReason' in update.state &&
+                update.state.stopReason === 'error'
+                ? 'failed'
+                : 'completed'
+              : null;
+      if (update.title || update.description) {
+        return {
+          kind: 'subagent',
+          operation: 'start',
+          toolCallId: `subagent:${sid}`,
+          title: update.title ?? update.description ?? sid,
+          status,
+          parentToolCallId: null,
+          background: true,
+          agentId: sid,
+        };
+      }
+      return {
+        kind: 'subagent_update',
+        agentId: sid,
+        status: status ?? 'in_progress',
+        ...(update.description ? { summary: update.description } : {}),
+      };
+    }
+
     case 'session_info_update': {
       const raw = update as unknown as { title?: string };
       if (!raw.title) return { kind: 'ignored' };

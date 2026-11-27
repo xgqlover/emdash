@@ -310,6 +310,11 @@ export function createConversationsWireController(
           return result;
         });
       },
+      // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）
+      fork: ({ conversationId }, meta) =>
+        run(conversationId, (client) =>
+          client.acp.fork({ conversationId }, callOptions(meta))
+        ),
       loadHistory: (input, meta) =>
         run(input.conversationId, (client) => client.acp.loadHistory(input, callOptions(meta))),
       terminate: (input, meta) =>
@@ -470,6 +475,8 @@ async function resolveConversationRuntimeTarget(
     row.type === 'acp' && workspacePath && row.providerId
       ? {
           conversationId,
+          taskId: row.taskId,
+          projectId: row.projectId,
           providerId: row.providerId,
           cwd: workspacePath,
           sessionId: row.sessionId,

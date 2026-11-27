@@ -106,6 +106,8 @@ const conversationsAcpContract = defineContract({
     conversationKey.extend({ mode: acpSessionStartModeSchema }),
     acpApiContract.startSession.output
   ),
+  // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）
+  fork: runtimeFallibleProcedure(conversationKey, acpApiContract.fork.output),
   terminate: runtimeFallibleProcedure(
     acpApiContract.terminate.input,
     acpApiContract.terminate.output

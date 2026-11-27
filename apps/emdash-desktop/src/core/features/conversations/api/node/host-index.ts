@@ -30,6 +30,7 @@ export function buildHostConversationCreateInput(args: {
   workspacePath: string;
   config: ConversationConfig;
   createdAt: number;
+  providerSessionId?: string;
 }): CreateConversationInput {
   return {
     conversationId: args.id,
@@ -41,6 +42,7 @@ export function buildHostConversationCreateInput(args: {
     createdAt: args.createdAt,
     title: args.title,
     config: args.config,
+    ...(args.providerSessionId ? { providerSessionId: args.providerSessionId } : {}),
   };
 }
 

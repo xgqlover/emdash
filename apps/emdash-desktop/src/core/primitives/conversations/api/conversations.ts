@@ -38,6 +38,8 @@ export type Conversation = {
   agentStatusSeen?: boolean;
   /** Transport type: 'pty' (default) uses the terminal/PTY path; 'acp' uses the Agent Client Protocol. */
   type?: ConversationType;
+  // [XG-CUSTOM 2026-11-26] ACP session/fork：把 fork 出的 provider session 直接写进新会话
+  providerSessionId?: string | null;
 };
 
 export type ConversationEvent =
@@ -119,4 +121,6 @@ export type CreateConversationParams = {
   initialQueue?: InitialQueuePrompt[];
   /** Transport type: 'pty' (default) uses the terminal/PTY path; 'acp' uses the Agent Client Protocol. */
   type?: ConversationType;
+  // [XG-CUSTOM 2026-11-26] ACP session/fork：把 fork 出的 provider session 直接写进新会话
+  providerSessionId?: string | null;
 };

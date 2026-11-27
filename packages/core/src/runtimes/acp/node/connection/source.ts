@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { Client, McpCapabilities } from '@agentclientprotocol/sdk';
+import type { McpCapabilities } from '@agentclientprotocol/sdk';
+import type { AcpClientHandlers } from '#services/agent-plugins/api/plugins/capabilities/acp';
 import { isErr, toSerializedError } from '@emdash/shared';
 import { createResourceCache, type ResourceCache, type Scope } from '@emdash/shared/concurrency';
 import type { Logger } from '@emdash/shared/logger';
@@ -45,7 +46,7 @@ export interface CreateAcpConnectionSourceDeps {
   logger: Logger;
   clock?: Clock;
   idleTtlMs?: number;
-  buildClient: (agent: AcpAgentApi, context: AcpConnectionContext) => Client;
+  buildClient: (agent: AcpAgentApi, context: AcpConnectionContext) => AcpClientHandlers;
   onClosed: (key: string, generation: number, exitCode: number | null) => void;
 }
 

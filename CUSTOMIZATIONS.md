@@ -1940,3 +1940,132 @@ b4e8de91a  ACP: reset native row map per turn
 - **边界**：租约存 `_meta/.state/task-leases.json`（flock 串行），是应用层闸，不是内核锁；
   进程崩溃最多 5 分钟后自动过期。
 - **交付**：**1.2.157-xiangwo**。
+
+
+## 24. ACP 原生 `session/fork`：运行时出口（1.2.161）
+
+- **背景**：ACP 官方有 `session/fork`（unstable，能力位 `session.fork`），emdash 之前没接；
+  `Mod+D` 只是新空白会话，不是 fork。
+- **插件层**：`AcpAgentApi` 加可选 `forkSession`；`connectStdioAcp` 把 SDK 的
+  `unstable_forkSession` 适配成内部名（`[XG-CUSTOM 2026-11-26]`）。
+- **运行时**：`SessionManager.fork(conversationId)`：
+  - 取已就绪 `record.cell.agent`，`forkSession({sessionId, cwd})`；
+  - 返回 `{sessionId}`（新 provider session，不搬 transcript）；
+  - `-32601` → `fork_unsupported`；其他 → `fork_failed`；未知会话 → `conversation_not_found`。
+- **契约**：core `acpApiContract.fork`；桌面 `conversations.acp.fork` + wire handler。
+- **落新会话**：host `CreateConversationInput` / 桌面 `CreateConversationParams` 加
+  `providerSessionId`，`createConversation` 时直接写 host 记录 + client 行；新会话与源会话
+  同 task/project/provider/cwd，打开时带 `sessionId` attach，由 `session/load` 读历史。
+- **UI**：命令 `task.forkConversation`（命令面板）+ 快捷键 `Mod+Shift+D`；对当前
+  激活的 ACP 会话 fork，建新会话并打开；`Mod+D` 仍是新空白会话。
+- **provider 侧**：`xiangwo_acp.py` 的 `initialize` 广告
+  `sessionCapabilities: { fork: {} }`，`session/fork` 复制历史/route/workdir 到新
+  sessionId（`-32002` 表示旧会话不存在）。
+- **边界**：只对**已就绪（live）**的 ACP 会话 fork；`cursorId` 按轮 fork 未接；
+  fork 时未复制 task/cabin 绑定（新会话首次 load/prompt 时再解析）。
+- **判据**：单测 6 条（成功 / 无方法 / `-32601` / 异常 / 未知会话 / 创建带 session id）+
+  provider 手工脚本 2 条（成功 / 未知会话）。
+- **交付**：**1.2.161-xiangwo**。
+
+
+## 25. Dot 在聊天里显示为原生子代理行（1.2.164）
+
+- **背景**：Dot 可以进 R0/R1/R2 任意管道，但聊天里只显示专家/子代理；用户以为一直是
+  bot 在答。曾试过侧栏/中控台蓝灯，属于未获授权的 UI 改动，已全部撤回。
+- **口径**：按 emdash 原生 UI，**Dot 和代理专家一样显示在聊天里的子代理行**，不加侧栏灯。
+- **实现**：`xiangwo_acp.py` 的 `session/prompt` 在 `@Dot` 或粘性接管时先发
+  `Dot 博士` 的 `tool_call`（`_xgs_dot_row`，与专家行同一套原生事件），回合结束置
+  `completed`；普通 bot 回合不立 Dot 行。
+- **撤回**：`dot-live-badge.tsx`、中控台标题行灯、左侧栏灯、`/v1/dot/live` 前端使用均已删。
+- **边界**：非 ACP 客户端（球/网页）若没有子代理行 UI，仍看不到 Dot 行。
+- **交付**：**1.2.164-xiangwo**。
+
+
+## 26. ACP SDK 升到 1.9.0 + 原生 subagent_update（1.2.165）
+
+- **SDK**：`@agentclientprotocol/sdk` 1.1.0 → **1.9.0**（最新 1.x；2.x 删了
+  `ClientSideConnection` 整套，属于重写，不在本片）。
+- **新能力**：1.9 带 `subagent_update` / `state_update` / `elicitation` /
+  `session/list|resume|close|delete` / `tool_call|cancel` 类型。
+- **本片只接**：`decodeSessionUpdate` 识别 `subagent_update`：
+  - 首次带 title/description → 建 `subagent` 行（`toolCallId=subagent:<childSessionId>`，
+    `background=true`）；
+  - 后续只带 state → `subagent_update`，running/requires_action/idle→
+    in_progress/pending/completed，error → failed。
+- **边界**：provider 还没改成发 `subagent_update`；Dot 仍走现有 tool_call 行，
+  所以这版 UI 外观不变，只是 decoder 先具备能力。
+- **判据**：decode 22 条通过（新增 2 条 native subagent）；core/plugins typecheck 通过。
+- **交付**：**1.2.165-xiangwo**。
+
+
+## 27. ACP SDK 2.12 迁移：legacy ClientSideConnection → client().connect()（1.2.166）
+
+- **SDK**：`1.9.0 → 2.12.0`（当前 npm 最新）。2.12 删除了 `ClientSideConnection` /
+  `Client`，所以只升依赖会直接编不过。
+- **迁移**：
+  - `AcpClientApi` 不再返回 SDK `Client`，改为 emdash 自己的 `AcpClientHandlers`
+    （sessionUpdate/requestPermission/fs/terminal）。
+  - `connectStdioAcp` 改为 `client({name}).onNotification/onRequest(...).connect(stream)`。
+  - `AcpAgentApi` 的 initialize/newSession/loadSession/forkSession/prompt/cancel/
+    setMode/setConfigOption/closeSession 全部转成 `connection.agent.request/notify`。
+  - fork 仍走 v1 unstable 的 `session/fork`（2.12 的 fork 类型从
+    `@agentclientprotocol/sdk/unstable` 导入）。
+- **协议仍是 v1**：2.12 的 v2 在 `experimental/v2`，本次只迁 API，不改 wire 协议；
+  现有 provider 不需要改。
+- **测试**：stdio adapter 2 条（fork + app API dispatch）；core fork 5 条；decode 22 条；
+  core/plugins typecheck 通过。
+- **交付**：**1.2.166-xiangwo**。
+
+
+## 28. PD 2.0 ↔ ACP 身份贯通（P0，1.2.167 未打包）
+
+- **ACP → provider**：`AcpStartInput` 增加 `taskId`/`projectId`；`acpInput` 从会话行带出；
+  `session/new|load` 的 `_meta.xg` 写 `{taskId, conversationId, projectId}`。
+- **provider**：`_task_register` 先读 `_meta.xg`，再读 `pd-runs.jsonl` 最近一条同
+  `conversation_id` 的记录，把 `pd_run_id` / `pd_session_key` / `pd_route` 写进
+  `work/emdash-tasks/<sid>.json`。
+- **cabin**：有 `task_id` + `bot` 时 `cabin.bind_session` 绑到 task 舱（不再 default）。
+- **实测**：`xiangwo-main-conv` 注册行得到
+  `task_id=xiangwo-main`、`conversation_id=xiangwo-main-conv`、
+  `pd_run_id=evt-b2618be6e6b940f3`、`cabin_id=c-344ce3683121`。
+- **未做**：P1 state/active_turn 合并、PD run → ACP subagent_update、P2 list/resume、
+  elicitation。按约定这些完成前不打包。
+
+- **P2 进展**：`AcpAgentApi.listSessions` + `connectStdioAcp` 转发
+  `methods.agent.session.list`；provider 实现 `session/list` 并广告
+  `sessionCapabilities.list`；adapter 5 条测试通过。
+- **P1a**：交接台 task 行本来就是**一个灯**：PD 活跃显示蓝、本机会话活跃显示绿、
+  都空闲灰；不存在两个灯。
+- **仍未做**：P1b PD run → ACP subagent_update、P2 resume、P2 elicitation、
+  P3 fork+checkpoint、工具级 cancel。
+- **P1b 进展**：provider 读 `work/emdash-tasks/<sid>.json` 的 `pd_run_id`，
+  在 ACP 回合开始发 `PilotDeck / PD <run>` 子代理行，回合结束 completed，
+  异常 failed；稳定 `toolCallId=pd-<run_id>`，同 run 不重复。探针验证 open/close 各 1 条。
+- **P2 resume 进展**：`AcpAgentApi.resumeSession` + adapter 转发
+  `methods.agent.session.resume`；provider 实现 `session/resume`（模式/配置 + 历史回放，
+  暂忽略 `replayFrom`），广告 `sessionCapabilities.resume`。探针：R2 模式 + 历史回放通过。
+
+
+## 29. ACP ↔ PD 合成版 1.2.167（P0–P2 部分）
+
+- **P0**：ACP 会话 `_meta.xg` 带 task/project/conversation；provider 回写
+  `pd_run_id` / `pd_session_key`；cabin 绑 task 舱。
+- **P1a**：交接台一个灯（PD 蓝 / 本地绿 / 空闲灰）。
+- **P1b**：provider 在回合内发 `PilotDeck / PD <run>` 子代理行，完成/失败收口。
+- **P2**：`session/list`、`session/resume`（含历史回放）；`AcpAgentApi` 增加
+  `listSessions` / `resumeSession`。
+- **P2 内联选择卡**：`_xg_ask_choice()` 复用 ACP `session/request_permission`
+  的原生聊天内联卡，返回选中序号；作为 `elicitation` 的过渡实现，不新造 UI。
+- **显示口径**：中控台「子代理」卡显示 `R0 无执行行 · R1 多行 · R2 一行`。
+- **未做**：ACP `elicitation/create` 多字段表单、P3 fork+checkpoint、工具级 cancel。
+
+## 30. 提问卡 → ACP 原生内联卡（B 方案，1.2.168）
+
+- **agent 侧**：`ask_user` 在 ACP 请求里先走 `_xg_acp_ask_native()`：
+  写 `~/.xiangwo/qcards/<sid>-<id>.request.json`，等 `<id>.answer.json`（180s）。
+  点选成功返回「用户已选择：…」给模型，**不再输出文本卡**；超时/非 ACP 回落原卡。
+- **provider 侧**：`call_xiangwo` 起 `_xg_qcard_poll()`，发现 request 就发
+  `session/request_permission` 原生内联卡，把选择的序号/文案写回 answer。
+- **L0.6**：提问卡仍写 `qcard#…`；选择结果后续补 `adopted`。
+- **判据**：agent 等待线程 + provider poller 双向探针通过（甲/乙 → 乙）。
+- **边界**：多问按顺序逐张弹；文本输入/多字段仍回文本卡。

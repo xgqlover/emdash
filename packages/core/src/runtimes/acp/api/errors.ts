@@ -79,6 +79,14 @@ export const ACP_UNAMBIGUOUS_START_ERROR_TYPES = [
 ] as const satisfies readonly AcpStartError['type'][];
 export type AcpLaunchError = AcpStartError;
 export type AcpLoadHistoryError = AcpStartError;
+// [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）
+export type ForkUnsupportedError = BaseError<'fork_unsupported'>;
+export type ForkFailedError = BaseError<'fork_failed', SerializedError>;
+export type AcpForkError =
+  | ConversationNotFoundError
+  | InvalidStateError
+  | ForkUnsupportedError
+  | ForkFailedError;
 export type AcpTerminateError = IntentPersistenceFailedError;
 export type AcpSendPromptError = ConversationNotFoundError | AcpStartError | PromptFailedError;
 export type AcpQueueMutationError = ConversationNotFoundError | InvalidStateError;
@@ -118,6 +126,12 @@ export const acpErr = {
 
   promptFailed: (cause: SerializedError) => fail('prompt_failed', { cause }),
 
+  // [XG-CUSTOM 2026-11-26] session/fork
+  forkUnsupported: (message = 'The provider does not support session/fork.') =>
+    fail('fork_unsupported', { message }),
+
+  forkFailed: (cause: SerializedError) => fail('fork_failed', { cause }),
+
   cancelFailed: (cause: SerializedError) => fail('cancel_failed', { cause }),
 
   setConfigFailed: (cause: SerializedError) => fail('set_config_failed', { cause }),
@@ -154,6 +168,8 @@ export const initializeFailedErrorSchema = failedErrorSchema('initialize_failed'
 export const newSessionFailedErrorSchema = failedErrorSchema('new_session_failed');
 export const authRequiredErrorSchema = failedErrorSchema('auth_required');
 export const promptFailedErrorSchema = failedErrorSchema('prompt_failed');
+export const forkFailedErrorSchema = failedErrorSchema('fork_failed');
+export const forkUnsupportedErrorSchema = plainTagErrorSchema('fork_unsupported');
 export const cancelFailedErrorSchema = failedErrorSchema('cancel_failed');
 export const setConfigFailedErrorSchema = failedErrorSchema('set_config_failed');
 export const intentPersistenceFailedErrorSchema = failedErrorSchema('intent_persistence_failed');
@@ -169,6 +185,13 @@ export const acpStartErrorSchema = z.discriminatedUnion('type', [
 ]);
 export const acpLaunchErrorSchema = acpStartErrorSchema;
 export const acpLoadHistoryErrorSchema = acpStartErrorSchema;
+// [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）的错误面
+export const acpForkErrorSchema = z.discriminatedUnion('type', [
+  conversationNotFoundErrorSchema,
+  invalidStateErrorSchema,
+  forkUnsupportedErrorSchema,
+  forkFailedErrorSchema,
+]);
 export const acpTerminateErrorSchema = intentPersistenceFailedErrorSchema;
 export const acpSendPromptErrorSchema = z.discriminatedUnion('type', [
   conversationNotFoundErrorSchema,

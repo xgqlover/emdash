@@ -179,6 +179,21 @@ describe('createConversation', () => {
     );
   });
 
+  // [XG-CUSTOM 2026-11-26] ACP session/fork：新会话创建时就带 fork 出的 provider session
+  it('writes the forked provider session id at creation', async () => {
+    const deps = dependencies();
+    await createConversation(
+      { ...baseParams, providerSessionId: 'session-forked' },
+      deps
+    );
+
+    expect(hostConversations.create).toHaveBeenCalledWith(
+      expect.objectContaining({ providerSessionId: 'session-forked' })
+    );
+    const db = deps.db as unknown as ReturnType<typeof fakeDatabase>;
+    expect(db.inserted[0]).toMatchObject({ providerSessionId: 'session-forked' });
+  });
+
   it('refuses creation against an unreachable remote host before touching the host or DB', async () => {
     const deps = dependencies({
       hostIsReachable: vi.fn(() => false),

@@ -19,6 +19,16 @@ export const newConversationSplitRightCommand = defineCommand({
   keybinding: keybinding.settings('newConversationSplitRight', 'Mod+D'),
 });
 
+// [XG-CUSTOM 2026-11-26] ACP 原生 session/fork：从当前会话派生一条新会话
+export const forkConversationCommand = defineCommand({
+  id: 'task.forkConversation',
+  title: 'Fork Current Conversation',
+  description: 'Fork the active ACP conversation into a new conversation in this task',
+  category: 'Conversations',
+  icon: 'git-fork',
+  keybinding: keybinding.settings('forkConversation', 'Mod+Shift+D'),
+});
+
 export const sidebarChangesCommand = defineCommand({
   id: 'task.sidebarChanges',
   title: 'View Changes',
@@ -236,6 +246,7 @@ export const deleteSelectedTasksCommand = defineCommand({
 export const TASK_COMMAND_DEFS = [
   newConversationCommand,
   newConversationSplitRightCommand,
+  forkConversationCommand,
   sidebarChangesCommand,
   sidebarConversationsCommand,
   sidebarFilesCommand,

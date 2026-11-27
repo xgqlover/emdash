@@ -29,6 +29,10 @@ export function createAcpProcedures(runtime: AcpRuntime) {
     attach(input: SessionDescriptorInput): ReturnType<AcpRuntime['attachSession']> {
       return runtime.attachSession(input);
     },
+    // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）
+    fork(input: { conversationId: string }): ReturnType<AcpRuntime['forkSession']> {
+      return runtime.forkSession(input.conversationId);
+    },
     startSession(
       input: SessionDescriptorInput & { mode: AcpSessionStartMode }
     ): ReturnType<AcpRuntime['startSession']> {

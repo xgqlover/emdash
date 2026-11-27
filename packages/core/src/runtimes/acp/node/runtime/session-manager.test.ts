@@ -97,6 +97,57 @@ describe('AcpRuntime session manager', () => {
     });
     expect(h.children).toHaveLength(1);
   });
+  // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）
+  it('forks the live agent session and returns the new session id', async () => {
+    const { h, rt } = await launchHarness('conv-fork');
+    h.agent.forkSession.mockResolvedValueOnce({ sessionId: 'session-forked' });
+
+    await expect(rt.forkSession('conv-fork')).resolves.toEqual(ok({ sessionId: 'session-forked' }));
+    expect(h.agent.forkSession).toHaveBeenCalledWith({
+      sessionId: 'session-1',
+      cwd: expect.any(String),
+    });
+    await rt.dispose();
+  });
+
+  it('reports fork_unsupported when the agent has no session/fork method', async () => {
+    const { h, rt } = await launchHarness('conv-no-fork');
+    (h.agent as { forkSession?: unknown }).forkSession = undefined;
+
+    const result = await rt.forkSession('conv-no-fork');
+    expect(isOk(result)).toBe(false);
+    expect(result).toMatchObject({ error: { type: 'fork_unsupported' } });
+    await rt.dispose();
+  });
+
+  it('maps agent fork failures to fork_failed', async () => {
+    const { h, rt } = await launchHarness('conv-fork-fail');
+    h.agent.forkSession.mockRejectedValueOnce(new Error('boom'));
+
+    const result = await rt.forkSession('conv-fork-fail');
+    expect(isOk(result)).toBe(false);
+    expect(result).toMatchObject({ error: { type: 'fork_failed' } });
+    await rt.dispose();
+  });
+
+  it('treats JSON-RPC method-not-found as fork_unsupported', async () => {
+    const { h, rt } = await launchHarness('conv-fork-unsupported');
+    h.agent.forkSession.mockRejectedValueOnce({ code: -32601, message: 'Method not found' });
+
+    const result = await rt.forkSession('conv-fork-unsupported');
+    expect(result).toMatchObject({ error: { type: 'fork_unsupported' } });
+    await rt.dispose();
+  });
+
+  it('reports conversation_not_found when forking an unknown conversation', async () => {
+    const h = makeAcpHarness();
+    const rt = new AcpRuntime(h.deps);
+
+    const result = await rt.forkSession('conv-missing');
+    expect(result).toMatchObject({ error: { type: 'conversation_not_found' } });
+    await rt.dispose();
+  });
+
   it('clears stored selections only when an authoritative provider catalog excludes them', async () => {
     const h = makeAcpHarness();
     h.agent.newSession.mockResolvedValueOnce({

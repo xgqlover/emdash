@@ -109,6 +109,11 @@ export class SessionCell {
     return this._acpSessionId;
   }
 
+  // [XG-CUSTOM 2026-11-26] session/fork 需要原始 ACP agent 连接（不是 transcript/机器状态）
+  get agent(): SessionCellDeps['agent'] {
+    return this.deps.agent;
+  }
+
   setAcpSessionId(sessionId: string): void {
     this._acpSessionId = sessionId;
     this.rawLog.setAcpSessionId(sessionId);
