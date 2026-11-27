@@ -7,10 +7,10 @@
     "base": "ccc6cce4a41627deb6888db6763f3de5ff0e4e08"
   },
   "stats": {
-    "files": 504,
-    "markers": 2689,
-    "newFiles": 153,
-    "modifiedFiles": 351
+    "files": 540,
+    "markers": 3264,
+    "newFiles": 169,
+    "modifiedFiles": 371
   },
   "files": {
     ".githooks/post-merge": {
@@ -71,11 +71,754 @@
         "] 定制台账生成器的备份文件（check.mjs --gen 每次生成新的，不该进仓）",
         "2026-10-24] 打包/改动的备份文件不进仓（含 100MB+ AppImage 备份）"
       ],
-      "hash": "4f1f3024482d888cba971d474d4d5418ad376c54",
+      "hash": "794c62b11e4dff58c257a1fc113e96bff0f525ed",
       "origin": "modified",
       "firstCommit": "353d9c429|2026-10-03|chore(gitignore): 忽略 xg-custom 台账备份文件 [XG-CUSTOM]",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "note": "忽略 xg-custom 台账备份文件"
+    },
+    "CUSTOMIZATIONS-LEDGER.json": {
+      "markers": 498,
+      "lines": [
+        8,
+        13,
+        18,
+        23,
+        28,
+        33,
+        38,
+        43,
+        48,
+        53,
+        58,
+        63,
+        68,
+        73,
+        78,
+        83,
+        88,
+        93,
+        98,
+        103,
+        108,
+        113,
+        118,
+        123,
+        128,
+        133,
+        138,
+        143,
+        148,
+        153,
+        158,
+        163,
+        168,
+        173,
+        178,
+        183,
+        188,
+        193,
+        198,
+        203,
+        208,
+        213,
+        218,
+        223,
+        228,
+        233,
+        238,
+        243,
+        248,
+        253,
+        258,
+        263,
+        268,
+        273,
+        278,
+        283,
+        288,
+        293,
+        298,
+        303,
+        308,
+        313,
+        318,
+        323,
+        328,
+        333,
+        338,
+        343,
+        348,
+        353,
+        358,
+        363,
+        368,
+        373,
+        378,
+        383,
+        388,
+        393,
+        398,
+        403,
+        408,
+        413,
+        418,
+        423,
+        428,
+        433,
+        438,
+        443,
+        448,
+        453,
+        458,
+        463,
+        468,
+        473,
+        478,
+        483,
+        488,
+        493,
+        498,
+        503,
+        508,
+        513,
+        518,
+        523,
+        528,
+        533,
+        538,
+        543,
+        548,
+        553,
+        558,
+        563,
+        568,
+        573,
+        578,
+        583,
+        588,
+        593,
+        598,
+        603,
+        608,
+        613,
+        618,
+        623,
+        628,
+        633,
+        638,
+        643,
+        648,
+        653,
+        658,
+        663,
+        668,
+        673,
+        678,
+        683,
+        688,
+        693,
+        698,
+        703,
+        708,
+        713,
+        718,
+        723,
+        728,
+        733,
+        738,
+        743,
+        748,
+        753,
+        758,
+        763,
+        768,
+        773,
+        778,
+        783,
+        788,
+        793,
+        798,
+        803,
+        808,
+        813,
+        818,
+        823,
+        828,
+        833,
+        838,
+        843,
+        848,
+        853,
+        858,
+        863,
+        868,
+        873,
+        878,
+        883,
+        888,
+        893,
+        898,
+        903,
+        908,
+        913,
+        918,
+        923,
+        928,
+        933,
+        938,
+        943,
+        948,
+        953,
+        958,
+        963,
+        968,
+        973,
+        978,
+        983,
+        988,
+        993,
+        998,
+        1003,
+        1008,
+        1013,
+        1018,
+        1023,
+        1028,
+        1033,
+        1038,
+        1043,
+        1048,
+        1053,
+        1058,
+        1063,
+        1068,
+        1073,
+        1078,
+        1083,
+        1088,
+        1093,
+        1098,
+        1103,
+        1108,
+        1113,
+        1118,
+        1123,
+        1128,
+        1133,
+        1138,
+        1143,
+        1148,
+        1153,
+        1158,
+        1163,
+        1168,
+        1173,
+        1178,
+        1183,
+        1188,
+        1193,
+        1198,
+        1203,
+        1208,
+        1213,
+        1218,
+        1223,
+        1228,
+        1233,
+        1238,
+        1243,
+        1248,
+        1253,
+        1258,
+        1263,
+        1268,
+        1273,
+        1278,
+        1283,
+        1288,
+        1293,
+        1298,
+        1303,
+        1308,
+        1313,
+        1318,
+        1323,
+        1328,
+        1333,
+        1338,
+        1343,
+        1348,
+        1353,
+        1358,
+        1363,
+        1368,
+        1373,
+        1378,
+        1383,
+        1388,
+        1393,
+        1398,
+        1403,
+        1408,
+        1413,
+        1418,
+        1423,
+        1428,
+        1433,
+        1438,
+        1443,
+        1448,
+        1453,
+        1458,
+        1463,
+        1468,
+        1473,
+        1478,
+        1483,
+        1488,
+        1493,
+        1498,
+        1503,
+        1508,
+        1513,
+        1518,
+        1523,
+        1528,
+        1533,
+        1538,
+        1543,
+        1548,
+        1553,
+        1558,
+        1563,
+        1568,
+        1573,
+        1578,
+        1583,
+        1588,
+        1593,
+        1598,
+        1603,
+        1608,
+        1613,
+        1618,
+        1623,
+        1628,
+        1633,
+        1638,
+        1643,
+        1648,
+        1653,
+        1658,
+        1663,
+        1668,
+        1673,
+        1678,
+        1683,
+        1688,
+        1693,
+        1698,
+        1703,
+        1708,
+        1713,
+        1718,
+        1723,
+        1728,
+        1733,
+        1738,
+        1743,
+        1748,
+        1753,
+        1758,
+        1763,
+        1768,
+        1773,
+        1778,
+        1783,
+        1788,
+        1793,
+        1798,
+        1803,
+        1808,
+        1813,
+        1818,
+        1823,
+        1828,
+        1833,
+        1838,
+        1843,
+        1848,
+        1853,
+        1858,
+        1863,
+        1868,
+        1873,
+        1878,
+        1883,
+        1888,
+        1893,
+        1898,
+        1903,
+        1908,
+        1913,
+        1928,
+        1933,
+        1938,
+        1943,
+        1948,
+        1953,
+        1958,
+        1963,
+        1968,
+        1973,
+        1978,
+        1983,
+        1988,
+        1993,
+        1998,
+        2003,
+        2008,
+        2013,
+        2018,
+        2023,
+        2028,
+        2033,
+        2038,
+        2043,
+        2048,
+        2053,
+        2058,
+        2063,
+        2068,
+        2073,
+        2078,
+        2083,
+        2088,
+        2093,
+        2098,
+        2103,
+        2108,
+        2113,
+        2118,
+        2123,
+        2128,
+        2133,
+        2138,
+        2143,
+        2148,
+        2153,
+        2158,
+        2163,
+        2168,
+        2173,
+        2178,
+        2183,
+        2188,
+        2193,
+        2198,
+        2203,
+        2208,
+        2213,
+        2218,
+        2223,
+        2228,
+        2233,
+        2238,
+        2243,
+        2248,
+        2253,
+        2258,
+        2263,
+        2268,
+        2273,
+        2278,
+        2283,
+        2288,
+        2293,
+        2298,
+        2303,
+        2308,
+        2313,
+        2318,
+        2323,
+        2328,
+        2333,
+        2338,
+        2343,
+        2348,
+        2353,
+        2358,
+        2363,
+        2368,
+        2373,
+        2378,
+        2383,
+        2388,
+        2393,
+        2398,
+        2403,
+        2408,
+        2413,
+        2418,
+        2423,
+        2428,
+        2433,
+        2438,
+        2443,
+        2448,
+        2453,
+        2458,
+        2463,
+        2468,
+        2473,
+        2478,
+        2483,
+        2488,
+        2493,
+        2498,
+        2503
+      ],
+      "anchors": [
+        "2026-11-05] 握手取证日志（只加日志，不改行为）\"",
+        "2026-11-05] 握手/就绪**取证日志**（服务端侧）—— 只加日志，不改行为。\"",
+        "] 不再用 Docker 构建 native 依赖（本机无 Docker），见下方 buildLinuxRuntimeDependencies\"",
+        "] 中文化在 shared/api 层用了 @renderer/lib/i18n，node 配置需此别名\"",
+        "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42\"",
+        "] zod 加进 exclude：monorepo hoist 把 zod 嵌套到 @emdash/core/node_modules，\"",
+        "2026-10-11] 🔴 **版本号兜底（真机踩过）**：\"",
+        "] 高延迟远程（SSH 异地，ping ~340ms）：首次获取 client 时等待 runtime 就绪，\"",
+        "\"mark\": \"import { browserEvents } from '@core/features/browser/node';",
+        "2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json\"",
+        "\"mark\": \"",
+        "2026-10-16] 兜底由 allow 改 deny：**非 http(s)（`file:` / 相对路径 /\"",
+        "] 项我球「边缘停靠（dock）」主进程侧单测。\"",
+        "2026-10-05] **主界面「可被球 / agent 指挥」的命令白名单 —— 唯一事实源**。\"",
+        "] 项我球（orb）/ 旧浮窗的**聊天地址解析**（主进程唯一权威）。\"",
+        "] 2026-10-06 —— DoH 配制的 node 单测（纯函数 + 两条落地路径）。\"",
+        "] 2026-10-06 —— 内嵌浏览器改用**我们自己的 DoH**（治假 AAAA `2001::1` 沉洞）。\"",
+        "] 2026-10-03 工具窗口（WeKnora / AFFiNE / Kaneo / T8 / OpenViking）的**地址解析**（主进程唯一权威）。\"",
+        "] chatCompletionsEndpoint', () => {\"",
+        "] 主机感知的\\\"项我 CLI\\\"执行器（侧边交接台 / 专家交接台等）。\"",
+        "2026-10-03] 球 API 的「图片卡片点击 → 内嵌浏览器」入口单测（`host.openEmbeddedBrowser`）。\"",
+        "] 项我控制球（orb）—— 独立置顶小窗：平时是一颗球，悬停展开成面板。\"",
+        "] 2026-10-06 —— `configureChromiumCommandLine()` 现在**先**加两个与平台无关的\"",
+        "] resolveXiangwoScriptPath', () => {\"",
+        "] 2026-10-16 工具窗口地址解析（**主机直连 → 隧道 → 本机**）单测。\"",
+        "\"mark\": \"import { isHostCommand, listHostCommands, requiresApproval } from './xiangwo-host-commands';",
+        "2026-10-05] 主界面「可被指挥命令」白名单的回归。\"",
+        "2026-10-06] 定制版默认**禁用**自动更新；生命周期用例要覆盖开启后的行为，这里显式打开\"",
+        "2026-10-12] 「从零开页」回执的落地点 + 开成之后把主窗提上来（只在用户看不见时）\"",
+        "] CDP 桥「来源白名单」单测：CIDR 匹配 + 组网网段自动探测 + XIANGWO_CDP_ALLOW 覆盖。\"",
+        "] 极简 RFC6455 WebSocket 服务端（零新依赖，供内嵌浏览器 CDP 桥用）。\"",
+        "2026-10-12] 「开页回执登记处」单测 —— 球里点链接为什么能拿到 `{ok:false, reason}`。\"",
+        "2026-10-02] 环境变量开关单测：老 exe（已发布、只有旧判据）的逃生路径。\"",
+        "] 内嵌浏览器（per-profile session）的 socks5 代理解析。\"",
+        "2026-10-02] 反向通道「**多候选地址 + 自动切换**」。\"",
+        "] 内嵌浏览器 CDP 桥：把 emdash 的 `<webview>` 内嵌浏览器以标准 Chrome DevTools\"",
+        "] 内嵌浏览器 CDP 桥的「来源白名单」：本机回环 + 自动探测的虚拟组网网段。\"",
+        "] 内嵌浏览器 CDP 桥（main/host/browser/xiangwo-cdp-bridge.ts）的白名单来源：\"",
+        "2026-10-02] 多候选地址 + 自动切换 单测。\"",
+        "] resolveXiangwoBrowserProxy', () => {\"",
+        "] 内嵌浏览器「反向命令通道」客户端（Windows/Linux 都跑，出站 only）。\"",
+        "] 2026-10-06 —— 只读计数：给 9223 桥的超时文案分档用（`countPendingWebviews()`）。\"",
+        "] 项我定制（见 emdash/CUSTOMIZATIONS.md）\"",
+        "] 内嵌浏览器 CDP 桥单测。\"",
+        "2026-10-12] 「球里点链接 → emdash 内嵌浏览器开页」的**回执登记处**（主进程侧）。\"",
+        "] bot ⟷ 浏览器 profile 主进程侧解析单测。\"",
+        "2026-11-03] 密文解不开不应炸 boot：safeStorage 后端/钥匙环变化后旧密文必然解不开，\"",
+        "2026-11-02] XG-COPY-ONCE：**不要**给菜单项挂全局 `CmdOrCtrl+C`。\"",
+        "] 项我 agent「从零开内嵌浏览器页」（见该文件头注释）\"",
+        "\"mark\": \"import './lib/i18n';",
+        "2026-11-02] 弹窗局部错误边界：抛错只关弹窗 + Toast，不许把整页接管。\"",
+        "2026-11-02] 弹窗内渲染抛错只关掉这个弹窗 + Toast，不再让 app 级\"",
+        "2026-11-02] 弹窗的**局部**错误边界。\"",
+        "\"mark\": \"import { t } from '@renderer/lib/i18n';",
+        "] 2026-10-06 —— 「打开网址」输入框（browser.openUrl 命令用）\"",
+        "] 项我球（orb.js）/ 旧浮窗（XiangwoFloatingPanel.tsx）共用的**聊天通道工具**：\"",
+        "2026-10-10] **协议本体与语义已搬到 `@emdash/shared`**（球 + 主聊天窗共用一份，\"",
+        "2026-10-04] 侧边枝历史拉回的回归测试。\"",
+        "2026-10-05] 项我球**MCP 工具市场协议 xiangwo-mcp** —— 协议解析 + 卡片渲染\"",
+        "2026-10-10] **球气泡也渲染 Markdown**（治「球侧回的正文有点乱、聊窗却不错」）：\"",
+        "2026-10-10] 球面板 Markdown 渲染的**可证伪**验收（见 ./markdown.ts 的文件头）。\"",
+        "2026-10-04] 侧边枝历史「拉回」：球重开/换机器后不丢对话。\"",
+        "2026-10-05] 项我球 **MCP 工具市场协议 xiangwo-mcp** 的回归测试。\"",
+        "2026-10-12] **「球 → 主窗」单一入口**（意图 → 通道的唯一判定处）。\"",
+        "2026-10-16] 球侧「**回到底部**」圆钮的**漂移守卫**。\"",
+        "] 2026-10-05 —— 动作块解析/执行回归（jsdom 无关，纯函数）。\"",
+        "2026-10-03] 项我球**图片协议 xiangwo-images** 的回归测试。\"",
+        "2026-10-12] 球的**待发图片队列** —— 先把图攥在手里，**打完字跟图一起发**。\"",
+        "2026-10-12] 球的「待发图片」队列验收（见 ./orb-attachments.ts 的文件头）。\"",
+        "2026-10-06] 旧标记 `[XG-IMG]…[/XG-IMG]` 兼容回归（用户报的\\\"原始标记裸露\\\"）。\"",
+        "] 2026-10-05 —— **球的「指挥主界面」动作块**（`[XG-ACTION]{…}[/XG-ACTION]`）解析 + 执行。\"",
+        "2026-10-10] 项我球面板的 **Markdown 渲染** —— 治「球侧回的正文有点乱，聊窗却不错」。\"",
+        "2026-10-12] 「球 → 主窗」单一入口的回归（意图 → 通道）\"",
+        "] 项我控制球样式 —— 移植自开源项目 mini-yifan/deepseek-harness-orb（MIT）\"",
+        "] resolveXiangwoChatUrl', () => {\"",
+        "] 项我控制球页面 —— 移植自开源项目 mini-yifan/deepseek-harness-orb（MIT）\"",
+        "] 加 'xiangwo'（项我浮窗视图）\"",
+        "] 专家交接平台 topic 数据模型\"",
+        "2026-10-05] expr 在 webhook 触发里可为空 → cron 校验先判存在\"",
+        "2026-10-05] **trigger 升 v2：cron | webhook**（治\\\"触发源只有 cron\\\"）\"",
+        "2026-10-05] trigger 配置的**语义校验**回归（config.ts 的 validateTriggerConfig / isWebhookTrigger）。\"",
+        "] 项我 agent 请求「从零开一个内嵌浏览器页」：主进程没有任何已绑定的内嵌浏览器时\"",
+        "] bot ⟷ profile：唯一真源 = botId。这些用例锁住三件事：\"",
+        "2026-10-11] 🔴 产物名**必须带版本**：原来只拼前缀 ⇒ 每次产物同名\"",
+        "2026-10-16] 历史欠账补标：本文件含 fork 定制（中文化/界面适配） —— 台账见 scripts/xg-custom/manifest.json\"",
+        "] 远程 host（SSH 项目）：hostDependency 检测不支持远程\"",
+        "] 专家交接台视图（见 emdash/CUSTOMIZATIONS.md）\"",
+        "] 2026-10-06 —— 复用开页：`task.openBrowser`（人主动\\\"新开浏览器\\\"）显式关掉复用\"",
+        "] 2026-10-06 —— 复用开页（同 profile 的已有 browser 标签 → 导航它，不叠新标签）\"",
+        "] 2026-10-06 —— 「打开网址…」（browser.openUrl）：名字带 browser. 前缀（命令归 browser slice），\"",
+        "2026-10-05] 事件触发分支：webhook → schedule:null + webhook{token,filter,promptTemplate}\"",
+        "2026-11-17] AF 待接日报：只读 + 落盘，不回复、不归档\"",
+        "2026-10-05] 事件触发（webhook）—— 加这个枚举值让 switch 重新穷尽\"",
+        "2026-10-11] 「自动化」视图 Tab 的取值口径 —— **纯函数、零依赖**（可单测）。\"",
+        "2026-10-10] 「自动化 → WorkRally 出图」Tab —— 用户要求把 WorkRally **并入「自动化」界面**，\"",
+        "2026-10-11] 回归：Tab 取值口径（纯函数）。\"",
+        "2026-10-08] 「自动化」视图的 **Kaneo 看板** 面板 —— 现在是**系统图浏览**。\"",
+        "2026-10-10] 用户原话：「**要结合集成与自动化，有些地方要到集成里调的话，\"",
+        "2026-11-02] Idempotent 5 s poll. It must never queue while the\"",
+        "2026-11-02] 修「资源面板在『有值』和『— / Unavailable』之间反复跳」。\"",
+        "2026-11-02] 「资源面板在『有值』和『— / Unavailable』之间反复跳」的回归测试。\"",
+        "] 专家交接平台：/use 切专家时弹「前专家产出主题」清单，用户可接下/删除。\"",
+        "] 项我 @ 专家补全清单（从 suagent_registry.py 生成）\"",
+        "2026-10-10] Tests for the desktop `resource_link` enrichment.\"",
+        "] List all live stores in this task (for handoff target selection). */\"",
+        "2026-11-14] attach / ready 的死线必须大于「首轮全量扫描」的耗时。\"",
+        "] 项我 @ 专家补全清单（从 suagent_registry.py 生成，改专家后重跑 _gen_xiangwo_experts_ts.py）\"",
+        "] Return all stores across all tasks (for handoff target selection). */\"",
+        "2026-10-10] Resolve ACP `resource_link` URIs into chat-ui targets\"",
+        "\"mark\": \"*",
+        "2026-10-10] Desktop enrichment for ACP-native `resource_link` rows.\"",
+        "2026-10-27] Dot 落卡详情 —— **改走 emdash 原生弹窗机制**。\"",
+        "2026-10-11] **默认必须是 `acp`（聊天），不能是 `pty`（终端）**。\"",
+        "] 专家总览视图（见 emdash/CUSTOMIZATIONS.md）\"",
+        "] socks5 代理：GitHub API 走用户代理，解决国内直连 api.github.com 慢\"",
+        "2026-10-12] 「从零开页」的回执（渲染进程 → 主进程）；见 api/contract.ts\"",
+        "2026-10-12] 「从零开页」的**回执**：主窗口渲染进程干完 `openEmbeddedBrowserTab`\"",
+        "] 2026-10-06 —— 「复用已有 browser 标签开页」的回归单测（根因：\"",
+        "] 2026-10-06 —— 复用开页：把「地址栏输入 URL 的那条导航路」（BrowserPane 的\"",
+        "] 2026-10-06 —— 「在某个 task 里开一个内嵌浏览器页」的**复用判定 + 导航**（唯一落点）。\"",
+        "] 2026-10-06 —— 「打开网址」输入框：`browser.openUrl` 命令在命令面板里被选中后弹的那个框。\"",
+        "] 2026-10-06 —— 早绑定钩子 ───────────────────────────────────────\"",
+        "] 2026-10-06 —— 早绑定钩子：在 `dom-ready` **之前**的每个可用时机都调一次\"",
+        "] 2026-10-06 —— `browser.openUrl`（打开网址…）的纯逻辑单测。\"",
+        "] 2026-10-06 —— 内嵌浏览器「早绑定」绑定器的单测（离线可复现）。\"",
+        "] 2026-10-06 —— 「打开网址…」（命令 id `browser.openUrl`）的**纯逻辑**（可离线单测）。\"",
+        "] 2026-10-06 —— 早绑定（真机事故：页面开出来了却不在 /json/list）──────\"",
+        "2026-10-03] 「带 botId 开内嵌页 → 落到哪个 profile」的判据。\"",
+        "] 2026-10-06 —— 早绑定用的两个钩子（都早于 `dom-ready`）：\"",
+        "] 2026-10-06 —— browser slice 的 modal 贡献（目前只有「打开网址」输入框）。\"",
+        "] botId：与 xiangwo-agent 的 suagent/role id 同形（如 sxsj / chief-engineer）\"",
+        "] 2026-10-06 —— 让「打开网址…」出现在 Ctrl+K 命令面板里（不额外造 UI 基础设施）。\"",
+        "] 2026-10-06 —— 「打开网址…」命令（id `browser.openUrl`）。\"",
+        "2026-10-09] 外部只读来源（中央库 / User 层）不提供装/卸按钮 ——\"",
+        "] 技能分类清单（从 skills-central 归一化，_gen_skill_categories.py 生成）\"",
+        "] 技能分类清单（skills-central 归一化；首选本地模型打标缓存 技能分类-LLM缓存.json，关键词兜底；改技能后重跑 _gen_skill_categories.py）\"",
+        "] 2026-10-06 —— 可被「按 kind 找/激活标签」寻址的标签类别（与 activateLastTabOfKind 原签名一致）。\"",
+        "2026-10-05] `pickTargetTask` 回归：**用户要看 → 开在用户眼前；agent 自用 → 维持隔离**。\"",
+        "2026-10-06] 组件已走 i18n（默认中文 `复制链接`）——原断言只认英文致测试恒失败。\"",
+        "2026-10-16] 端口回退要留痕（否则\\\"空窗\\\"只有失败日志、看不出真端口用了哪个）。\"",
+        "2026-11-17] 中控台视图注册\"",
+        "2026-11-17] 中控台视图（见 emdash/CUSTOMIZATIONS.md）\"",
+        "2026-10-20] **`offset` 前面必须有 `limit`**（SQLite 语法）——原写法只给 `.offset()`\"",
+        "2026-11-02] 「断开后要人手动点 Retry」的回归：自动重连必须是**有界**的\"",
+        "2026-11-05] 通道停滞 ⇒ 走既有「断开 + 重建」路径 的端到端回归。\"",
+        "2026-11-05] wire 通道停滞看门狗 —— SSH/wire 传输层。\"",
+        "2026-11-05] 通道停滞看门狗（判据/防抖/结构化日志都在那个文件里）。\"",
+        "2026-11-05] 通道停滞看门狗的假时钟测试。\"",
+        "2026-11-05] 通道停滞回调（看门狗要它才装；本用例不断言停滞行为）。\"",
+        "2026-11-05] oxfmt(sortImports) 把这一行从 @emdash/wire/rpc 之后归位到 shared 组；\"",
+        "] 2026-10-06 —— 「打开网址…」（browser.openUrl）进命令面板\"",
+        "] 2026-10-06 —— 「打开网址…」（browser.openUrl）\"",
+        "\"mark\": \"import { xiangwoViewDef } from '@core/features/xiangwo/contributions/views';",
+        "] CDP 桥接：截图当前浏览器标签页 / 拿当前标签页 URL（浮窗 📷 用）。\"",
+        "2026-10-04] 项我球 **侧边枝历史拉回** harness —— 渲染侧断言，跑的是**构建产物**（out/renderer）。\"",
+        "] 项我球 **划词工具条** harness —— 用 **Playwright + 真实 Chrome** 跑**构建产物**（out/renderer）。\"",
+        "] 项我球 **图片网格协议（xiangwo-images）** harness —— 渲染侧断言，跑的是**构建产物**（out/renderer）。\"",
+        "2026-10-05] 项我球**MCP 工具市场卡** harness —— 跑**构建产物**（out/renderer）。\"",
+        "2026-10-05] 项我球**提问卡** harness —— 渲染侧断言，跑的是**构建产物**（out/renderer）。\"",
+        "] 项我球聊天通道 harness —— 渲染侧断言，跑的是**构建产物**（out/renderer）。\"",
+        "2026-11-19] `xiangwo-run` 协议：聊天里显示\\\"哪个专家在运行\\\"。\"",
+        "2026-10-10] 图片协议 **xiangwo-images** 与语义的**唯一事实源**（球 + 主聊天窗共用一份）。\"",
+        "2026-10-10] 图片协议（球 + 主聊天窗共用的**唯一事实源**）——\"",
+        "2026-10-10] 共享图片协议（`xiangwo-images`）的单元测试。\"",
+        "2026-11-02] XG-LEASE-LABEL 带上是哪条 lease（路径/根）：\"",
+        "2026-11-19] `xiangwo-ask` 协议：跟着 Prime Agent 的 ask_user 形状移植（形状借鉴，MIT）。\"",
+        "2026-10-09] 让技能测试**封闭**：skills.ts 会按 EMDASH_CENTRAL_SKILLS_ROOT /\"",
+        "2026-10-09] Inline image block sent **by an agent**.\"",
+        "2026-10-09] 加 'central'（中央技能库只读来源）\"",
+        "2026-10-09] 'central' = 项上集团中央技能库（skills-central，外部只读来源）\"",
+        "2026-10-09] 带上只读标记（外部来源不可卸载）\"",
+        "2026-11-17] 并发/字节预算闸：打满就拒，绝不排队（排队正是放大的来源）\"",
+        "2026-11-17] readText 并发 + 字节预算闸\"",
+        "2026-11-02] XG-LEASE-LABEL 文件路径（not-found 最可能来自这里）\"",
+        "2026-10-05] **事件触发摄取端 ↔ 运行时**的端到端回归测试。\"",
+        "2026-10-05] **事件触发摄取端 automation-webhook-server**（第 3 项 · 第二切片）\"",
+        "2026-10-05] 事件触发**摄取端**回归测试（webhook-server.ts）。\"",
+        "2026-10-05] **事件载荷过滤器**回归测试（webhook-filter.ts）。\"",
+        "2026-10-05] **事件载荷过滤器 webhook-filter** —— 事件触发（webhook）的 `filter` 求值。\"",
+        "2026-10-05] **事件载荷 → prompt** 渲染（webhook 触发的 `promptTemplate`）。\"",
+        "2026-10-05] 加了 `triggerKind` 入参：\"",
+        "2026-10-05] `promptTemplate` 渲染回归（webhook-prompt.ts）。\"",
+        "2026-10-05] 事件触发配置：有它 = 这个部署由 webhook 触发（与 `schedule` 互斥）\"",
+        "2026-10-05] 加 `webhook`：事件触发跑出来的 run 要能和\\\"手动点一下\\\"区分开\"",
+        "2026-11-02] Diagnostics sampled by the connection watchdog. */\"",
+        "2026-11-02] See AcpProcessHandle.pid. */\"",
+        "2026-11-03] Budget for waiting on a pending conversation eviction before\"",
+        "2026-11-16] provider 不支持 loadSession 时**不要硬报错**。\"",
+        "2026-11-03] Forget an eviction promise we can no longer await.\"",
+        "2026-10-30] 入站图桥：image 分片先经 8186 视觉模型转文字，再进 prompt。\"",
+        "2026-11-02] **initialize 必须有死线 + 必须有\\\"agent 到底说没说话\\\"的证据。**\"",
+        "2026-11-02] initialize 死线 + stdio 自检（失败必须出声，不许静默挂住）\"",
+        "2026-11-02] OS pid of the spawned process, when the host can report it.\"",
+        "2026-10-28] 这条消息的时间（epoch 毫秒），来自 ACP `update._meta.xg.ts`。\"",
+        "\"mark\": \"export * from './resource-links';",
+        "2026-10-10] Wire-boundary tests for agent image metadata.\"",
+        "2026-10-10] ACP-native `resource_link` rows.\"",
+        "2026-10-10] Schema tests for ACP-native `resource_link` rows.\"",
+        "2026-10-10] Stable resource-link item id.\"",
+        "2026-10-28] 从 ACP `_meta.xg.ts` 取消息时间；**只认有限数字**，其它一律 undefined。 */\"",
+        "2026-10-10] A resource link rides the active turn exactly like\"",
+        "2026-10-09] Decoder + fold tests for agent-sent inline images.\"",
+        "] 官方 v3：新增 previousScriptRuns（保留上次 script 结果，不参与创建身份）。\"",
+        "2026-11-05] 透传挂起请求数（通道停滞看门狗的判据），本层不自己维护计数。\"",
+        "2026-11-02] Bounded supervision ladder: 1 s / 2 s / 5 s / 10 s,\"",
+        "2026-11-02] P0 回归：一个 worker 死掉**不许**拖死宿主进程。\"",
+        "2026-11-02] Subscription to the process' own error channel. */\"",
+        "2026-11-02] Asynchronous IPC/process failures (EPIPE,\"",
+        "2026-11-02] A worker that dies turns `send()` into EPIPE. Before\"",
+        "2026-11-02] Proves the plumbing of `holdWhileDisconnected`:\"",
+        "2026-11-02] Per-call opt-out of hold-while-disconnected. `false`\"",
+        "2026-11-02] A held call was dropped by FIFO eviction because the\"",
+        "2026-11-02] Idempotent, read-only procedures set this to `false`\"",
+        "2026-11-02] The overflow policy changed: a full buffer now drops\"",
+        "2026-11-02] `holdWhileDisconnected` is a per-call opt-out for\"",
+        "2026-11-02] 「重启/断线后客户端要手动 Retry」的 wire 侧根因回归。\"",
+        "2026-11-02] A delta that lands before the initial seed is not\"",
+        "2026-11-02] Resync refetch of an idempotent snapshot: never\"",
+        "2026-11-02] Idempotent resync read: fail fast instead of queueing.\"",
+        "2026-10-09] An image **sent by the agent** (项我/xiangwo bridge).\"",
+        "2026-10-10] `target` is resolved by the desktop enrichment transform and stays\"",
+        "2026-10-09] Agent-sent image cards for assistant messages.\"",
+        "2026-10-09] Styles for agent-sent image cards (assistant messages).\"",
+        "2026-11-19] `xiangwo-run` 卡片（Solid JSX）：显示\\\"哪个专家在运行/完成/失败\\\"。\"",
+        "2026-11-19] `xiangwo-ask` 卡片（Solid JSX）：把协议块渲染成可点的问卷。\"",
+        "2026-10-09] Unit tests for the agent-image card helpers.\"",
+        "2026-10-28] 消息时间（页脚弱化、等宽数字）。 */\"",
+        "2026-10-26] DeepSeek（dsh）—— `dsh --profile acp` 是标准 ACP agent（10-26 实测握手通过）\"",
+        "] 项我子代理 enrich（见 CUSTOMIZATIONS.md）\"",
+        "2026-10-26] DeepSeek（dsh）—— 官方卖点③「自带 CLI agent」的第一个真接入样本\"",
+        "2026-10-26] DeepSeek 图标（自绘示意，非官方 logo）—— 台账见 emdash/scripts/xg-custom/manifest.json\"",
+        "2026-10-28] 用户口径：「你可以按 emdash 原生机制改一下运行方式合过来」。\"",
+        "2026-10-28] skill 的形状 —— 借 pstack 的 SKILL.md 语义（name / description / 正文），\""
+      ],
+      "hash": "5cbb21aced1cd63ba07f26db5f6f8af60f460fc6",
+      "origin": "new",
+      "firstCommit": "228bb1a66|2026-11-20|[XG] 定制台账: 从 [XG 标记生成 500 个定制文件清单(MD+JSON); --check 校验上游更新是否冲掉我们的改动(丢了/标记没了即报红); CUSTOMIZATIONS.md 加指引",
+      "lastCommit": "228bb1a66|2026-11-20|[XG] 定制台账: 从 [XG 标记生成 500 个定制文件清单(MD+JSON); --check 校验上游更新是否冲掉我们的改动(丢了/标记没了即报红); CUSTOMIZATIONS.md 加指引",
+      "note": "[XG] 定制台账: 从 [XG 标记生成 500 个定制文件清单(MD+JSON); --check 校验上游更新是否冲掉我们的改动(丢…"
     },
     "apps/emdash-desktop/electron-builder.config.ts": {
       "markers": 119,
@@ -245,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "ad9c57b8fe80efa2fabb4b71e052a11cc4f0cee2",
+      "hash": "5d6e30fef9a32b81b88b2e8c91f7609a5a953b83",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -1226,6 +1969,48 @@
       "lastCommit": "612cb7b01|2026-10-12|fix(orb): 球点链接/图片卡开内嵌浏览器 —— 失败不再静默（真实回执 + 日志 + 开成后揭示主窗）",
       "note": "core feature 定制"
     },
+    "apps/emdash-desktop/src/core/features/conversations/api/browser/conversation-title-utils.ts": {
+      "markers": 1,
+      "lines": [
+        35
+      ],
+      "anchors": [
+        "scopeLabel?: string ⏎ ): string {"
+      ],
+      "hash": "f7855cb608d37bbf197fe149992348ce2d01ecaa",
+      "origin": "modified",
+      "firstCommit": "b71eda75f|2026-11-27|[XG] 会话标题继承窗口：<任务名> · Deepseek (N)，治不同任务窗口下撞名（不用改宿主）",
+      "lastCommit": "b71eda75f|2026-11-27|[XG] 会话标题继承窗口：<任务名> · Deepseek (N)，治不同任务窗口下撞名（不用改宿主）",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/api/browser/fork-conversation.ts": {
+      "markers": 1,
+      "lines": [
+        2
+      ],
+      "anchors": [
+        "export function conversationIdFromTabResource(resource: unknown): string | undefined {"
+      ],
+      "hash": "acf9f111ce8a6e4eb0ecc6dd954c00dde0ea12d8",
+      "origin": "new",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/api/contract.ts": {
+      "markers": 1,
+      "lines": [
+        109
+      ],
+      "anchors": [
+        "fork: runtimeFallibleProcedure(conversationKey, acpApiContract.fork.output),"
+      ],
+      "hash": "a2ef4e7e7858b209d87f00797b114c3feccca254",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx": {
       "markers": 45,
       "lines": [
@@ -1265,15 +2050,15 @@
         856,
         874,
         878,
-        897,
-        918,
-        1043,
-        1110,
-        1138,
-        1195,
-        1225,
-        1233,
-        1306
+        898,
+        919,
+        1044,
+        1111,
+        1139,
+        1196,
+        1226,
+        1234,
+        1307
       ],
       "anchors": [
         "import { XIANGWO_BOTS, XIANGWO_EXPERTS, XIANGWO_ROLES, XIANGWO_SUBAGENTS } from './xiangwo-experts';",
@@ -1305,7 +2090,7 @@
         "section:",
         "{disabledReason && ( ⏎ <div",
         "{/* <ExpertHandoffBar bot=\"\" session=\"\" /> */} ⏎ </div>",
-        "const XG_CARD_PATH_RE = /(?:知识交换中心|bots)\\/[^\\s\"'`)\\]>]+\\.md/;",
+        "const XG_CARD_PATH_RE = /(?:共享维基中心|知识交换中心|bots)\\/[^\\s\"'`)\\]>]+\\.md/;",
         "const handleCardLinkClick = useCallback((e: React.MouseEvent) => {",
         "const lastCardPathRef = useRef<string | null>(null);",
         "const handoffHandledRef = useRef<string | null>(null);",
@@ -1316,7 +2101,7 @@
         "{agent?.name ?? '此 agent'} 需要你登录。 ⏎ </span>",
         "onClick={() => viewRef.current?.scrollToBottom({ behavior: 'smooth' })}"
       ],
-      "hash": "895d559237d0f03af8653db7fbfba5cd9e3759a1",
+      "hash": "718a7a23657e3babc4a88c73b7cd549c72b8cb17",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -1353,18 +2138,24 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-store.ts": {
-      "markers": 3,
+      "markers": 6,
       "lines": [
-        56,
-        514,
-        665
+        14,
+        77,
+        353,
+        546,
+        697,
+        994
       ],
       "anchors": [
+        "const ACP_BOOTSTRAP_MAX_CONCURRENT = 3;",
         "import { enrichResourceLinks } from './resource-link-enrichment';",
+        "private async _runBootstrapGated(mode?: 'resume' | 'fresh'): Promise<void> {",
         "const detail = (() => {",
-        "const applied = this.chatState.transcript.applyPage(enrichResourceLinks(history.data));"
+        "const applied = this.chatState.transcript.applyPage(enrichResourceLinks(history.data));",
+        "let iterations = 0;"
       ],
-      "hash": "d4ff57eb27bdf99e2765f6082aaf112d73ce1359",
+      "hash": "c110ea15633c88e7af1afedd973ac09fe5bff732",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -1489,20 +2280,22 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/create-conversation-modal.tsx": {
-      "markers": 4,
+      "markers": 5,
       "lines": [
         1,
         3,
-        124,
-        154
+        59,
+        131,
+        161
       ],
       "anchors": [
         "import { formatHostRef } from '@emdash/core/primitives/host/api';",
         "import { t } from '@renderer/lib/i18n';",
+        "const taskScopeLabel = taskDisplayName(getTaskStore(projectId, taskId));",
         "<Dialog.Title>创建对话</Dialog.Title>",
         "<Field.Label>{t('auto_approve_permissions')}</Field.Label>"
       ],
-      "hash": "d0e6bce13ed295cf4d6e2afedcf277807d2d33ec",
+      "hash": "da1277049f9b26edb98878a6ac19aeeb9712390f",
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -1580,6 +2373,62 @@
       "origin": "modified",
       "firstCommit": "645ebcb36|2026-10-11|fix(conversations): [XG-CUSTOM] 新建任务默认回到「聊天(acp)」—— 上游 v1.2.8 换存储时把默认写成 pty 且不迁移",
       "lastCommit": "645ebcb36|2026-10-11|fix(conversations): [XG-CUSTOM] 新建任务默认回到「聊天(acp)」—— 上游 v1.2.8 换存储时把默认写成 pty 且不迁移",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/node/createConversation.test.ts": {
+      "markers": 1,
+      "lines": [
+        182
+      ],
+      "anchors": [
+        "it('writes the forked provider session id at creation', async () => {"
+      ],
+      "hash": "fe31a4f07711f2739116cccc3e3feec0150342b3",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/node/createConversation.ts": {
+      "markers": 1,
+      "lines": [
+        146
+      ],
+      "anchors": [
+        "providerSessionId: params.providerSessionId ?? null,"
+      ],
+      "hash": "f360453ae03bc9afc5af092dc02dfae17c8cdfbb",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/node/sync/conversation-sync-service.ts": {
+      "markers": 1,
+      "lines": [
+        48
+      ],
+      "anchors": [
+        "this.options.onError?.('conversation-sync attach: runtime client unavailable', client.error ?? 'unknown');"
+      ],
+      "hash": "d5add2df9b2e311494e02a622f521388634926c8",
+      "origin": "modified",
+      "firstCommit": "96b020d6e|2026-11-21|[XG] 1.2.116: 会话/registry 同步失败不再静默（attachHost 早退 + backfill 未完成各出声）",
+      "lastCommit": "96b020d6e|2026-11-21|[XG] 1.2.116: 会话/registry 同步失败不再静默（attachHost 早退 + backfill 未完成各出声）",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/node/wire-controller.ts": {
+      "markers": 1,
+      "lines": [
+        313
+      ],
+      "anchors": [
+        "fork: ({ conversationId }, meta) =>"
+      ],
+      "hash": "5846f016f9f66529666cd7bedded80b2552da797",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/dev-perf/browser/DevProcessPanelModal.tsx": {
@@ -1716,7 +2565,7 @@
       "anchors": [
         "import { PageLayout } from '@emdash/ui/react/patterns';"
       ],
-      "hash": "44c8dd6506882235750748127e9d08588e926a16",
+      "hash": "7e3ff7419d0906246aef95e64540936a44a79ff1",
       "origin": "new",
       "firstCommit": "94c6d6134|2026-10-02|feat(expert-roster): 专家总览视图（Pi 树全量身份）+ 刷新定制台账",
       "lastCommit": "94c6d6134|2026-10-02|feat(expert-roster): 专家总览视图（Pi 树全量身份）+ 刷新定制台账",
@@ -1785,12 +2634,12 @@
       "lines": [
         1,
         6,
-        58,
-        123,
-        145,
-        530,
-        581,
-        654
+        69,
+        136,
+        158,
+        954,
+        1008,
+        1100
       ],
       "anchors": [
         "import { EmptyState } from '@emdash/ui/react/components';",
@@ -1801,7 +2650,7 @@
         "<Alert.Root",
         "<Sheet.Root open={showNew} onOpenChange={(open) => !open && setShowNew(false)}>"
       ],
-      "hash": "a9d77b2c6f98a5775c0936468fdcb7d645053bae",
+      "hash": "7213032de260a48cb50872b878f36a40473633b8",
       "origin": "new",
       "firstCommit": "bd2b9657e|2026-09-22|feat: 专家交接台侧边栏导航（handoff view + list 桥接，list 空待后续定位）",
       "lastCommit": "bd2b9657e|2026-09-22|feat: 专家交接台侧边栏导航（handoff view + list 桥接，list 空待后续定位）",
@@ -2269,6 +3118,62 @@
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
+      "note": "core feature 定制"
+    },
+    "apps/emdash-desktop/src/core/features/mcp-app/browser/mcp-app-rpc.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "export type RpcCtx = {"
+      ],
+      "hash": "162f943a4d67830311320ea7d8e866bf6390e798",
+      "origin": "new",
+      "firstCommit": "e44dd48e4|2026-11-26|feat(mcp-app): JSON-RPC 2.0 兼容（ui/initialize + tools/call）",
+      "lastCommit": "e44dd48e4|2026-11-26|feat(mcp-app): JSON-RPC 2.0 兼容（ui/initialize + tools/call）",
+      "note": "core feature 定制"
+    },
+    "apps/emdash-desktop/src/core/features/mcp-app/browser/mcp-app-view.tsx": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { PageLayout } from \"@emdash/ui/react/patterns\";"
+      ],
+      "hash": "36a65ca520a048fc932058985ef5bb4f79c1662f",
+      "origin": "new",
+      "firstCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
+      "lastCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
+      "note": "core feature 定制"
+    },
+    "apps/emdash-desktop/src/core/features/mcp-app/contributions/browser.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { mcpAppViewRuntime } from '../browser/mcp-app-view';"
+      ],
+      "hash": "df2744acb0c2132f2834a78950a5bdb4f5cff40a",
+      "origin": "new",
+      "firstCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
+      "lastCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
+      "note": "core feature 定制"
+    },
+    "apps/emdash-desktop/src/core/features/mcp-app/contributions/views.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { z } from 'zod';"
+      ],
+      "hash": "630dfe9a26449ddaa3f8e9f31121fab4c5f11426",
+      "origin": "new",
+      "firstCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
+      "lastCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/mcp/browser/components/McpCard.tsx": {
@@ -4279,6 +5184,20 @@
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "note": "中文化（任务界面）"
     },
+    "apps/emdash-desktop/src/core/features/tasks/browser/kaneo-task-badge.tsx": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { Badge } from '@emdash/ui/react/primitives';"
+      ],
+      "hash": "80fc5e822fd722f41e1927361e8c627c4c4a8ba9",
+      "origin": "new",
+      "firstCommit": "920bd8c42|2026-11-26|feat(kaneo): 中控台 Kaneo 看板 + 任务头 T5/Kaneo 状态带",
+      "lastCommit": "920bd8c42|2026-11-26|feat(kaneo): 中控台 Kaneo 看板 + 任务头 T5/Kaneo 状态带",
+      "note": "中文化（任务界面）"
+    },
     "apps/emdash-desktop/src/core/features/tasks/browser/main-panel.tsx": {
       "markers": 1,
       "lines": [
@@ -4410,24 +5329,30 @@
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/tasks/browser/task-scope.tsx": {
-      "markers": 6,
+      "markers": 9,
       "lines": [
         5,
         7,
-        43,
-        82,
-        110,
-        208
+        28,
+        47,
+        85,
+        131,
+        159,
+        181,
+        264
       ],
       "anchors": [
         "import { openBrowserTabOrReuse } from '@core/features/browser/api/browser/open-browser-tab';",
         "// [XG-CUSTOM] 2026-10-06 —— 「打开网址…」（browser.openUrl）的纯逻辑：校验 / 决策 / 开页 ⏎ import {",
+        "import { getConversationsClient } from '@core/features/conversations/api/browser/client';",
         "import { t } from '@renderer/lib/i18n';",
+        "async function forkActiveConversation(params: TaskScopeParams): Promise<void> {",
         "async function openUrlInTaskBrowser(params: TaskScopeParams, rawUrl?: string): Promise<void> {",
         "'browser.openUrl': (params) => ({",
+        "'task.forkConversation': (params) => ({",
         "openBrowserTabOrReuse(taskView, { reuseExisting: false });"
       ],
-      "hash": "b2f300e3487f6977574ca148ff5e204bb2c5b015",
+      "hash": "ca3fde3916f5fa1468ce26e4983d312fd145fa48",
       "origin": "modified",
       "firstCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
       "lastCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
@@ -4436,11 +5361,11 @@
     "apps/emdash-desktop/src/core/features/tasks/browser/task-titlebar.tsx": {
       "markers": 5,
       "lines": [
-        58,
-        169,
-        195,
-        200,
-        272
+        59,
+        170,
+        196,
+        201,
+        273
       ],
       "anchors": [
         "import { t } from '@renderer/lib/i18n';",
@@ -4449,7 +5374,7 @@
         "{isFetching ? t('fetching') : t('fetch_changes')} ⏎ </Tooltip.Content>",
         "{isPublishing ? 'Publishing...' : t('publish_branch')} ⏎ </Button>"
       ],
-      "hash": "715ba06d30b4e1367ce0b9fe28c41a3ae47c9f64",
+      "hash": "8be1e957b7a90adea35ee338c656c7326cde9421",
       "origin": "modified",
       "firstCommit": "217a41909|2026-09-29|[XG-CUSTOM] 变更面板/PR 区块/任务标题栏中文化",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -4521,6 +5446,20 @@
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "note": "中文化（任务界面）"
     },
+    "apps/emdash-desktop/src/core/features/tasks/contributions/commands.ts": {
+      "markers": 1,
+      "lines": [
+        22
+      ],
+      "anchors": [
+        "export const forkConversationCommand = defineCommand({"
+      ],
+      "hash": "561758e298713e25ed8dfb57bd0b79e082261643",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "中文化（任务界面）"
+    },
     "apps/emdash-desktop/src/core/features/tasks/contributions/scopes.ts": {
       "markers": 2,
       "lines": [
@@ -4535,6 +5474,22 @@
       "origin": "modified",
       "firstCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
       "lastCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
+      "note": "中文化（任务界面）"
+    },
+    "apps/emdash-desktop/src/core/features/tasks/node/operations/createTask.ts": {
+      "markers": 2,
+      "lines": [
+        278,
+        361
+      ],
+      "anchors": [
+        "const configWithTask = {",
+        "const adopted = tx"
+      ],
+      "hash": "776ce6f803b5746a52f2f3886d8dfeb37cbe60a3",
+      "origin": "modified",
+      "firstCommit": "53ed1002a|2026-11-27|fix: 新建 task 撞 UNIQUE + 解密失败不再删 OAuth token（1.2.174）",
+      "lastCommit": "b98369df6|2026-11-26|feat(conversations): task 身份进 host 索引（1.2.152）",
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/terminals/browser/task-terminal/terminal-drawer-tab-bar.tsx": {
@@ -4912,21 +5867,21 @@
       "lines": [
         3,
         8,
-        11,
-        44,
-        100,
-        109,
-        130,
+        12,
+        45,
+        101,
+        110,
         131,
-        144,
-        176,
-        188,
-        205
+        132,
+        145,
+        202,
+        214,
+        231
       ],
       "anchors": [
         "import { t } from '@renderer/lib/i18n';",
         "import { handoffViewDef } from '@core/features/handoff/contributions/views';",
-        "import { xgConsoleViewDef } from '@core/features/xg-console/contributions/views';",
+        "import { xgConsoleViewDef, xgMasterViewDef } from '@core/features/xg-console/contributions/views';",
         "const openXiangwoMain = async () => {",
         "<span className=\"text-xs font-medium text-foreground\">{t('drop_to_add_project')}</span>",
         "{/* [XG-CUSTOM] 项我：侧边栏入口按钮 */} ⏎ <button",
@@ -4936,7 +5891,7 @@
         "{t('settings')} ⏎ </span>",
         "<span className=\"truncate\">{t('give_feedback')}</span>"
       ],
-      "hash": "ab2a6d76dafc3329026ed1bbbd598d2cbf783b68",
+      "hash": "60d6f62e8fbce9ffc52fc6b6b13300ab7b587741",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5095,26 +6050,44 @@
     "apps/emdash-desktop/src/core/features/xg-console/browser/console-section.tsx": {
       "markers": 1,
       "lines": [
-        1
+        11
       ],
       "anchors": [
         "import { useEffect, useState } from 'react';"
       ],
-      "hash": "e81b1539aefd038102596f9d1cc85d745341d6ef",
+      "hash": "878f26d794e352ff101dee2fa09b03326670d4d0",
       "origin": "new",
       "firstCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
       "lastCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/xg-console/browser/console-view.tsx": {
-      "markers": 1,
+      "markers": 10,
       "lines": [
-        1
+        14,
+        23,
+        42,
+        156,
+        248,
+        463,
+        800,
+        919,
+        1788,
+        2021
       ],
       "anchors": [
-        "import { useCallback, useEffect, useState } from 'react';"
+        "const XG_KANEO_BASE = (() => {",
+        "import { useCallback, useEffect, useState } from 'react';",
+        "type Chain = {",
+        "function KaneoBoardCard({ onPick }: { onPick: (c: KaneoCard) => void }) {",
+        "function KaneoCardActions({ card }: { card: KaneoCard }) {",
+        "function PiAgentsCard() {",
+        "type WorkspaceStatus = {",
+        "const kc = d?.kaneo?.chains ?? {};",
+        "function WorkspaceCard() {",
+        "function CardsPanel() {"
       ],
-      "hash": "80f64660fee3f5903a2cf0da41e91e95768eb1ca",
+      "hash": "5297d2e1e68791ace12301c3ffca86ce54d8a7f8",
       "origin": "new",
       "firstCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
       "lastCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
@@ -5128,7 +6101,7 @@
       "anchors": [
         "import { xgConsoleViewRuntime } from '../browser/console-view';"
       ],
-      "hash": "aca2b33a7bcc0a496a7e9dd8980d79f459246a10",
+      "hash": "2ec8dde095e7d75045494369cba5c0e93b7bcf1f",
       "origin": "new",
       "firstCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
       "lastCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
@@ -5142,7 +6115,7 @@
       "anchors": [
         "import { z } from 'zod';"
       ],
-      "hash": "2fa3594959075f4b175ac3a977ad82ee76efad1d",
+      "hash": "63251ab84ba8636f1213dff29059ab647dbb17a9",
       "origin": "new",
       "firstCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
       "lastCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
@@ -5156,8 +6129,8 @@
         14,
         34,
         64,
-        182,
-        221
+        189,
+        228
       ],
       "anchors": [
         "import { Fragment, useEffect, useRef, useState } from 'react';",
@@ -5168,7 +6141,7 @@
         "<div style={{ color: '#4a9', fontSize: 12, marginTop: 2 }}>",
         "<select"
       ],
-      "hash": "f23a4c66c75171a823d9ce2cd621c20c7e6a48da",
+      "hash": "6a77bce604e9fce76b67a34fa6d63e112fb1e577",
       "origin": "new",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5207,10 +6180,10 @@
       "lines": [
         2,
         7,
-        20,
-        22,
-        27,
-        39
+        21,
+        23,
+        28,
+        41
       ],
       "anchors": [
         "import { browserBrowserContributions } from '@core/features/browser/contributions/browser';",
@@ -5220,7 +6193,7 @@
         "...xiangwoBrowserContributions.views,",
         "...browserBrowserContributions.modalDefs,"
       ],
-      "hash": "97b172b44d5a9547ee134929a9e1e6322e69f3c4",
+      "hash": "1622cdee57191fc05ee213225226a45e258ae2eb",
       "origin": "modified",
       "firstCommit": "94c6d6134|2026-10-02|feat(expert-roster): 专家总览视图（Pi 树全量身份）+ 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5407,6 +6380,21 @@
       "lastCommit": "9ec2107ba|2026-10-01|[XG-CUSTOM] 内嵌浏览器：从零开页（对齐 HippoBuddy 的 WebContentsView 升级）+ iframe 命名正名",
       "note": "core 基元定制"
     },
+    "apps/emdash-desktop/src/core/primitives/conversations/api/conversations.ts": {
+      "markers": 2,
+      "lines": [
+        41,
+        124
+      ],
+      "anchors": [
+        "// [XG-CUSTOM 2026-11-26] ACP session/fork：把 fork 出的 provider session 直接写进新会话 ⏎ providerSessionId?: string | null;"
+      ],
+      "hash": "72d8dc0fcd1891a3bcb251dbf7b92e4fe065b19b",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "core 基元定制"
+    },
     "apps/emdash-desktop/src/core/primitives/desktop-host/api/host-contract.ts": {
       "markers": 25,
       "lines": [
@@ -5414,33 +6402,33 @@
         80,
         83,
         92,
-        104,
-        130,
-        150,
-        191,
-        205,
-        215,
-        257,
-        300,
-        304,
-        332,
-        341,
-        346,
-        351,
-        356,
-        361,
-        374,
-        390,
-        395,
+        117,
+        152,
+        172,
+        213,
+        227,
+        237,
+        279,
+        322,
+        326,
+        354,
+        363,
+        368,
+        373,
+        378,
+        383,
+        396,
         412,
         417,
-        422
+        434,
+        474,
+        479
       ],
       "anchors": [
         "export interface ExpertHandoffTopic {",
         "task_signal?: boolean;",
         "ticket_id?: string;",
-        "export interface TaskSpace {",
+        "export type TaskOverviewRow = {",
         "export interface ExpertRosterEntry {",
         "export interface KaneoBoardCard {",
         "export interface KaneoPipeline {",
@@ -5463,7 +6451,7 @@
         "kaneoBoard: procedure({",
         "kaneoAct: procedure({"
       ],
-      "hash": "cb4cb2886f8f87d3fefe00cfdcdba60642e4542e",
+      "hash": "3f1e0dce8d3e1283436cee1112cd2c883d8a12d7",
       "origin": "modified",
       "firstCommit": "a5e942b0a|2026-09-21|feat: 专家交接平台前端 UI（/use 切专家弹交接弹窗，host 桥接 + 原生 modal）",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5481,10 +6469,10 @@
         55,
         68,
         77,
-        82,
         87,
-        92,
-        101
+        107,
+        112,
+        121
       ],
       "anchors": [
         "import { desktopHostContract, desktopHostDomain, type KaneoActInput } from '../api/host-contract';",
@@ -5501,7 +6489,7 @@
         "export async function kaneoAct(payload: KaneoActInput) {",
         "export async function taskSpaceList() {"
       ],
-      "hash": "8b9968bb8b55cabdb1060562c1e17d80aadbe455",
+      "hash": "1217d4c7c143d81ba9d8e3e13cd71456476b2ad7",
       "origin": "modified",
       "firstCommit": "a5e942b0a|2026-09-21|feat: 专家交接平台前端 UI（/use 切专家弹交接弹窗，host 桥接 + 原生 modal）",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5602,7 +6590,7 @@
       "note": "renderer/main 侧定制"
     },
     "apps/emdash-desktop/src/core/services/hosts/node/connection-supervisor.ts": {
-      "markers": 13,
+      "markers": 14,
       "lines": [
         7,
         24,
@@ -5615,8 +6603,9 @@
         408,
         422,
         610,
-        670,
-        811
+        629,
+        687,
+        828
       ],
       "anchors": [
         "import { log as ambientLog } from '@emdash/shared/logger';",
@@ -5630,10 +6619,11 @@
         "private channelStalled(finding: ChannelStallFinding): void {",
         "ambientLog.warn('wire channel stalled; rebuilding host connection', {",
         "if (attempt > 1) {",
+        "const e = error as { name?: string; message?: string; code?: string; stack?: string };",
         "ambientLog.warn('host reconnect attempt failed, retrying', {",
         "function resolveWireStallMs(): number {"
       ],
-      "hash": "2eee42f1e34c9081568048face987f1651022276",
+      "hash": "574fb5210c9586e96e9e267629c6f35335c2e2ed",
       "origin": "modified",
       "firstCommit": "75c9d30ec|2026-11-02|fix(emdash): 五件一次交齐 —— 加号崩溃 / 面板 stale / wire 队列有界 / 自动重连退避 / worker 抗崩溃 → 1.2.63-xiangwo",
       "lastCommit": "75c9d30ec|2026-11-02|fix(emdash): 五件一次交齐 —— 加号崩溃 / 面板 stale / wire 队列有界 / 自动重连退避 / worker 抗崩溃 → 1.2.63-xiangwo",
@@ -5800,23 +6790,24 @@
       "note": "启动装配（注入 xiangwo 依赖 / 后台服务）"
     },
     "apps/emdash-desktop/src/main/bootstrap/boot/phases/services.ts": {
-      "markers": 15,
+      "markers": 16,
       "lines": [
         11,
         69,
-        117,
-        171,
-        173,
-        200,
-        381,
-        399,
-        413,
-        417,
-        437,
-        448,
-        599,
-        604,
-        981
+        118,
+        172,
+        174,
+        203,
+        384,
+        402,
+        416,
+        420,
+        440,
+        451,
+        606,
+        611,
+        905,
+        995
       ],
       "anchors": [
         "import { desc } from 'drizzle-orm';",
@@ -5832,9 +6823,10 @@
         "const liveRemoteProxy = async (connectionId: string) => {",
         "// [XG-CUSTOM 2026-11-03] 迁移失败不应阻断启动（曾因 safeStorage 解不开旧密文导致打包版打不开） ⏎ try {",
         "console.warn(`",
+        "log.warn('workspace-registry backfill incomplete; live sync skipped', {",
         "resolveToolWindowUrl, ⏎ promptLibrary: promptLibraryService,"
       ],
-      "hash": "2854e08c66b730de32142c5e36d59758ba83fc9a",
+      "hash": "b940c309c48e9359a6401e443a56adff96f5ca4e",
       "origin": "modified",
       "firstCommit": "d7996e9ec|2026-09-19|fix(integrations): WeKnora/T8 窗口走 SSH 端口转发，修 Windows 远程项目打不开",
       "lastCommit": "d7996e9ec|2026-09-19|fix(integrations): WeKnora/T8 窗口走 SSH 端口转发，修 Windows 远程项目打不开",
@@ -5846,53 +6838,53 @@
         2,
         20,
         34,
-        60,
-        63,
-        85,
-        95,
-        101,
-        103,
-        109,
-        129,
-        136,
-        147,
-        149,
+        62,
+        65,
+        89,
+        99,
+        105,
+        107,
+        113,
+        133,
+        140,
         151,
-        154,
-        157,
-        164,
-        173,
-        176,
-        191,
-        196,
-        205,
-        215,
-        232,
-        240,
-        242,
-        266,
-        268,
-        271,
-        273,
-        287,
-        334,
-        339,
-        341,
-        347,
-        352,
-        354,
-        359,
-        361,
-        366,
-        368,
-        373,
-        375,
-        380,
-        385,
-        388,
-        390,
+        153,
+        155,
+        158,
+        161,
+        168,
+        177,
+        180,
+        195,
+        200,
+        209,
+        219,
+        236,
+        244,
+        246,
+        270,
+        272,
+        275,
+        277,
+        291,
+        338,
+        343,
+        345,
+        351,
+        356,
+        358,
+        363,
+        365,
+        370,
+        372,
+        377,
+        379,
+        384,
+        389,
         392,
-        394
+        425,
+        427,
+        429
       ],
       "anchors": [
         "import { browserEvents } from '@core/features/browser/node';",
@@ -5939,7 +6931,7 @@
         "kaneoAct: (payload) => kaneoActCall(payload as unknown as Record<string, unknown>),",
         "taskSpaceList: () => taskSpaceCall('list'),"
       ],
-      "hash": "7ae004e6872511169357e47634b272af520aaefc",
+      "hash": "cc46b7cb4db279b203eb974cd307be3afba6e9ea",
       "origin": "modified",
       "firstCommit": "67ccd329e|2026-09-22|feat: 专家交接台升级（wire RPC 修复 + bot/专家二级分组 + 并入对话 Sheet + 横条关闭）",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -6729,16 +7721,18 @@
       "note": "renderer/main 侧定制"
     },
     "apps/emdash-desktop/src/main/host/secrets/encrypted-app-secrets-store.ts": {
-      "markers": 2,
+      "markers": 3,
       "lines": [
         35,
-        38
+        38,
+        42
       ],
       "anchors": [
         "const msg = err instanceof Error ? err.message : String(err);",
+        "console.warn(`[XG-CUSTOM] app secret 解密失败，保留密文并视为未登录（key=${key}）: ${msg}`); ⏎ return null;",
         "console.warn(`"
       ],
-      "hash": "83fed0de13e0d05d353f8c3eadbc2ccb8763da40",
+      "hash": "e7a843d33c916dab57d43bb28e940271ccf08e78",
       "origin": "modified",
       "firstCommit": "986bae0ad|2026-11-03|fix(emdash): @ 只留 Dot、球侧下拉加 DeepSeek、密文解不开不炸启动、DeepSeek 改 stateless；1.2.66",
       "lastCommit": "986bae0ad|2026-11-03|fix(emdash): @ 只留 Dot、球侧下拉加 DeepSeek、密文解不开不炸启动、DeepSeek 改 stateless；1.2.66",
@@ -6791,23 +7785,23 @@
         366,
         372,
         387,
-        406,
-        428,
-        449,
-        474,
-        478,
-        486,
-        492,
-        529,
-        536,
-        546,
-        584,
-        623,
-        664,
-        702,
-        742,
-        781,
-        837
+        458,
+        480,
+        501,
+        526,
+        530,
+        538,
+        544,
+        581,
+        588,
+        598,
+        636,
+        675,
+        716,
+        754,
+        794,
+        833,
+        889
       ],
       "anchors": [
         "import { spawn } from 'node:child_process';",
@@ -6840,7 +7834,7 @@
         "let t8Window: BrowserWindow | null = null;",
         "2026-10-12] 把主窗**只在用户看不见它时**提上来，且**绝不抢焦点**。"
       ],
-      "hash": "2b450502f685c63dabae56a0cf7f6be44dd4e10d",
+      "hash": "e925ec78c12bec341084b984b1e1f452c9c64d7c",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -8465,7 +9459,7 @@
         "] as const;",
         "function openXgCardForTypeTest() {"
       ],
-      "hash": "0f585f3fa3c69eadc3f16472b5339ef784f84212",
+      "hash": "850f93e3cefe74526816c46f2c712680b92240e8",
       "origin": "modified",
       "firstCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
       "lastCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
@@ -8580,6 +9574,24 @@
       "origin": "new",
       "firstCommit": "898e83bfc|2026-11-10|[XG-CUSTOM 2026-11-10] 主聊天窗渲染 xiangwo-images 块为缩略图（agent 侧 ACP 已放开）",
       "lastCommit": "898e83bfc|2026-11-10|[XG-CUSTOM 2026-11-10] 主聊天窗渲染 xiangwo-images 块为缩略图（agent 侧 ACP 已放开）",
+      "note": "workspace-server fork 运行时（无 Docker 本地编译补丁）"
+    },
+    "apps/workspace-server/src/wire/xg_ws_create_worktree.ts": {
+      "markers": 3,
+      "lines": [
+        3,
+        59,
+        113
+      ],
+      "anchors": [
+        "import { execFileSync } from 'node:child_process';",
+        "async function create(): Promise<number> {",
+        "async function remove(): Promise<number> {"
+      ],
+      "hash": "6d80f152e207a2674be9afb81fbe658adda1dcde",
+      "origin": "new",
+      "firstCommit": "2ce44420a|2026-11-22|[XG] 1.2.118: 中控台 workspace 卡 + PilotDeck→emdash 创建入口",
+      "lastCommit": "2ce44420a|2026-11-22|[XG] 1.2.118: 中控台 workspace 卡 + PilotDeck→emdash 创建入口",
       "note": "workspace-server fork 运行时（无 Docker 本地编译补丁）"
     },
     "docs/xg-custom-baselines/manifest-pre-update-20261026-143911.json": {
@@ -9356,6 +10368,20 @@
       "lastCommit": "b60a3dd44|2026-10-26|chore(xg-custom): 更新上游前的台账基线快照（--after-merge 的比对基准）",
       "note": "更新上游前的台账基线快照（--after-merge 的比对基准）"
     },
+    "packages/chat-ui/src/components/rows/message/assistant-ask.tsx": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { For } from 'solid-js'"
+      ],
+      "hash": "64c98c6e759d98f5c81942fe3dca55f90e744b82",
+      "origin": "new",
+      "firstCommit": "318029da4|2026-11-19|[XG] 1.2.109: xiangwo-ask 协议(shared) + 问卷卡片组件(chat-ui, Solid) 通过 tsc; 基线含 readText 闸(cc8c40443)",
+      "lastCommit": "318029da4|2026-11-19|[XG] 1.2.109: xiangwo-ask 协议(shared) + 问卷卡片组件(chat-ui, Solid) 通过 tsc; 基线含 readText 闸(cc8c40443)",
+      "note": "packages 定制"
+    },
     "packages/chat-ui/src/components/rows/message/assistant-images.css.ts": {
       "markers": 1,
       "lines": [
@@ -9421,6 +10447,20 @@
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "note": "packages 定制"
     },
+    "packages/chat-ui/src/components/rows/message/assistant-run.tsx": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import type { XiangwoRunPayload } from '@emdash/shared'"
+      ],
+      "hash": "c4e8d606532a47378ed58a5698af6e5cf8ba651b",
+      "origin": "new",
+      "firstCommit": "e8f628792|2026-11-19|[XG] 1.2.111: xiangwo-run 专家运行卡片(协议+组件+渲染接线), out 命中 xiangwo-run=1; 闸串保持",
+      "lastCommit": "e8f628792|2026-11-19|[XG] 1.2.111: xiangwo-run 专家运行卡片(协议+组件+渲染接线), out 命中 xiangwo-run=1; 闸串保持",
+      "note": "packages 定制"
+    },
     "packages/chat-ui/src/components/rows/message/message.css.ts": {
       "markers": 1,
       "lines": [
@@ -9440,25 +10480,25 @@
       "lines": [
         1,
         15,
-        28,
-        48,
-        57,
-        79,
-        113,
-        118,
-        126,
-        128,
-        271,
-        285,
-        343,
-        346
+        31,
+        51,
+        60,
+        84,
+        120,
+        125,
+        133,
+        135,
+        284,
+        298,
+        356,
+        359
       ],
       "anchors": [
         "import { useCommands } from '@components/contexts/CommandsContext';",
         "import { Show, For, createMemo } from 'solid-js';",
         "// [XG-CUSTOM 2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json ⏎ import {",
         "const isAssistant = item.role === 'assistant';",
-        "const block = isAssistant ? parseXiangwoImagesBlock(parsed.text) : undefined;",
+        "const runParsed = isAssistant ? parseXiangwoRunBlock(parsed.text) : { text: parsed.text }",
         "text: block ? block.text : parsed.text,",
         "// with images must NOT reserve a stray text line. ⏎ const imagesH =",
         "if (imagesH > 0) return imagesH + footer;",
@@ -9468,7 +10508,7 @@
         "} ⏎ const footer = item.role === 'assistant' ? vars.footerH : 0;",
         "// image-only message must not reserve a text line. ⏎ const imagesH ="
       ],
-      "hash": "5029cfb37841023270fffc9c9facb75838e84c31",
+      "hash": "cd2b595f7686eacde1db9e80471c232769aec50c",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -9588,6 +10628,38 @@
       "lastCommit": "af361c579|2026-10-09|fix(skills): [XG-CUSTOM 2026-10-09] 中央技能库正确接入（逐项容错 / 只读语义 / 分类分组生效）",
       "note": "packages 定制"
     },
+    "packages/core/src/runtimes/acp/api/contract.ts": {
+      "markers": 1,
+      "lines": [
+        64
+      ],
+      "anchors": [
+        "fork: fallible({"
+      ],
+      "hash": "d66bca72ea7e60ad893b55c45e3dcebf5f97916e",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/api/errors.ts": {
+      "markers": 3,
+      "lines": [
+        82,
+        129,
+        188
+      ],
+      "anchors": [
+        "export type ForkUnsupportedError = BaseError<'fork_unsupported'>;",
+        "forkUnsupported: (message = 'The provider does not support session/fork.') =>",
+        "export const acpForkErrorSchema = z.discriminatedUnion('type', ["
+      ],
+      "hash": "418f5f2305cc57591e057ddbbd5bb31639b39329",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "packages 定制"
+    },
     "packages/core/src/runtimes/acp/api/models/turns/index.ts": {
       "markers": 1,
       "lines": [
@@ -9680,44 +10752,48 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/decode.test.ts": {
-      "markers": 5,
+      "markers": 6,
       "lines": [
         2,
         3,
         39,
         49,
-        77
+        77,
+        332
       ],
       "anchors": [
         "import type { SessionUpdate } from '@agentclientprotocol/sdk';",
         "function imageChunkWith(messageId: string | null, extra: Record<string, unknown>): SessionUpdate {",
         "function imageEvent(images: unknown): unknown {",
-        "it('carries the native uri + _meta caption/sourceHost onto the image block', () => {"
+        "it('carries the native uri + _meta caption/sourceHost onto the image block', () => {",
+        "describe('decodeSessionUpdate — native subagent_update', () => {"
       ],
-      "hash": "621d9bdf5b2528f9334af5c597a33d09b3299c96",
+      "hash": "195e7b9f0fd22ca5ae0cd11681a30629044560f9",
       "origin": "new",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/decode.ts": {
-      "markers": 6,
+      "markers": 7,
       "lines": [
         26,
         60,
         72,
         161,
         167,
-        194
+        194,
+        313
       ],
       "anchors": [
         "function messageAt(update: { _meta?: unknown }): number | undefined {",
         "function imageMetaValue(meta: unknown, key: string): unknown {",
         "function imageMetaString(value: unknown): string {",
         "if (update.content.type === 'image') {",
-        "if (update.content.type === 'resource_link') {"
+        "if (update.content.type === 'resource_link') {",
+        "case 'subagent_update': {"
       ],
-      "hash": "9d60f9f5f8dbc4721cd3b4ad3d660db621d620cc",
+      "hash": "3b4f4d68887ff9a41e9538fbe8c009d7614934d6",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -9775,6 +10851,20 @@
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "note": "packages 定制"
     },
+    "packages/core/src/runtimes/acp/api/schemas.ts": {
+      "markers": 1,
+      "lines": [
+        11
+      ],
+      "anchors": [
+        "taskId: z.string().optional(),"
+      ],
+      "hash": "00ae5c7897aaaa43b74107662601411f94aa1a4f",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "packages 定制"
+    },
     "packages/core/src/runtimes/acp/api/transport.ts": {
       "markers": 2,
       "lines": [
@@ -9792,17 +10882,33 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/acp-test-support.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        174
+        96,
+        177
       ],
       "anchors": [
+        "forkSession = vi.fn().mockResolvedValue({ sessionId: 'session-fork' });",
         "pid: number | undefined = 4242;"
       ],
-      "hash": "f0421c2de3f07dcd31437d8b9f7a199f23ecb4db",
+      "hash": "eef4a70ac921b9e19b4e939e478d8488ed47b706",
       "origin": "modified",
       "firstCommit": "9bb143b64|2026-11-02|fix(acp): initialize 加 8s 死线 + stdio 自检，失败不再静默挂住",
       "lastCommit": "9bb143b64|2026-11-02|fix(acp): initialize 加 8s 死线 + stdio 自检，失败不再静默挂住",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/api/procedures.ts": {
+      "markers": 1,
+      "lines": [
+        32
+      ],
+      "anchors": [
+        "fork(input: { conversationId: string }): ReturnType<AcpRuntime['forkSession']> {"
+      ],
+      "hash": "cee03bc45ec7095888e103ba75c8f6cbb1eac221",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/connection/acp-agent-connection.test.ts": {
@@ -9822,16 +10928,16 @@
     "packages/core/src/runtimes/acp/node/connection/acp-agent-connection.ts": {
       "markers": 3,
       "lines": [
-        31,
-        99,
-        253
+        32,
+        100,
+        254
       ],
       "anchors": [
         "const DEFAULT_INITIALIZE_TIMEOUT_MS = 8_000;",
         "const stderrTail = createStderrTail();",
         "type StdoutProbe = {"
       ],
-      "hash": "ee1262e372ec36d6c5e06fa68d0e6c0e6d115eec",
+      "hash": "1d5ab2b2a1de78817f4a42cb9bfc4187d8a6ae6e",
       "origin": "modified",
       "firstCommit": "9bb143b64|2026-11-02|fix(acp): initialize 加 8s 死线 + stdio 自检，失败不再静默挂住",
       "lastCommit": "9bb143b64|2026-11-02|fix(acp): initialize 加 8s 死线 + stdio 自检，失败不再静默挂住",
@@ -9867,36 +10973,82 @@
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
       "note": "packages 定制"
     },
-    "packages/core/src/runtimes/acp/node/runtime/session-manager.ts": {
-      "markers": 3,
+    "packages/core/src/runtimes/acp/node/runtime/runtime.ts": {
+      "markers": 1,
       "lines": [
-        71,
-        255,
-        311
+        80
+      ],
+      "anchors": [
+        "forkSession(conversationId: string): ReturnType<SessionManager['fork']> {"
+      ],
+      "hash": "c9c30871a8c30874b19b30b121caed2916df8d09",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/runtime/session-manager.test.ts": {
+      "markers": 1,
+      "lines": [
+        100
+      ],
+      "anchors": [
+        "it('forks the live agent session and returns the new session id', async () => {"
+      ],
+      "hash": "3fdaed7eab4a6f8cc793c848e0b602858d2425c7",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/runtime/session-manager.ts": {
+      "markers": 4,
+      "lines": [
+        72,
+        226,
+        284,
+        340
       ],
       "anchors": [
         "const DEFAULT_EVICT_WAIT_MS = 3_000;",
+        "async fork(conversationId: string): Promise<Result<{ sessionId: string }, AcpForkError>> {",
         "private async awaitEvictionBounded(conversationId: string): Promise<void> {",
         "private disposeStaleHandle( ⏎ conversationId: string,"
       ],
-      "hash": "0917001a20e46f714ca1d67e695ca3c08825c04a",
+      "hash": "299257cafe3cfdedc6909dfd939ebccf45b7d88b",
       "origin": "modified",
       "firstCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/session-materializer.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        93
+        93,
+        379
       ],
       "anchors": [
-        "if (input.sessionId && connection.supportsLoadSession && connection.agent.loadSession) {"
+        "if (input.sessionId && connection.supportsLoadSession && connection.agent.loadSession) {",
+        "private identityMeta(input: AcpStartInput): { _meta?: { xg: Record<string, string> } } {"
       ],
-      "hash": "0c04653c558365229ccdc83248cc8a0f4a34718e",
+      "hash": "1b2599042de517f6ca4655c68a8b99b98ed525cd",
       "origin": "modified",
       "firstCommit": "779e1f271|2026-11-16|[XG-CUSTOM] ACP 不支持 loadSession 时不阻断（2026-11-16 既有改动入库）+ manifest",
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/session/cell.ts": {
+      "markers": 1,
+      "lines": [
+        112
+      ],
+      "anchors": [
+        "get agent(): SessionCellDeps['agent'] {"
+      ],
+      "hash": "1daf06d1d671abc1e45dbd069a096ce54ac82a60",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/session/ocr-bridge.ts": {
@@ -10141,6 +11293,20 @@
       "lastCommit": "649c896f2|2026-10-05|feat(automations): [XG-CUSTOM 2026-10-05] 事件触发摄取端（第 3 项第二切片）",
       "note": "packages 定制"
     },
+    "packages/core/src/runtimes/conversations/api/schemas.ts": {
+      "markers": 1,
+      "lines": [
+        71
+      ],
+      "anchors": [
+        "providerSessionId: z.string().min(1).optional(),"
+      ],
+      "hash": "115a12ae8009b5f3714efa58f6688f65faa5646b",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "packages 定制"
+    },
     "packages/core/src/runtimes/files/node/allocation/allocation-graph.ts": {
       "markers": 3,
       "lines": [
@@ -10159,6 +11325,38 @@
       "lastCommit": "2f46648ae|2026-11-02|fix(emdash): 复制不再双写（Ctrl+C 去全局加速键） + lease 失败带 label；刷新定制台账",
       "note": "packages 定制"
     },
+    "packages/core/src/runtimes/files/node/fs/file-system.ts": {
+      "markers": 3,
+      "lines": [
+        123,
+        138,
+        145
+      ],
+      "anchors": [
+        "const slot = acquireReadTextSlot();",
+        "const readSize = Math.min(",
+        "if (snapshot.bytes.subarray(0, 8192).includes(0)) {"
+      ],
+      "hash": "f02009b1ca016927b2e77680e5a05a457131a016",
+      "origin": "modified",
+      "firstCommit": "cc8c40443|2026-11-19|[XG] 1.2.108: 合入 readText 并发/字节预算闸 + 二进制与超大文件跳过（基线 1.2.107 361a22a80）",
+      "lastCommit": "cc8c40443|2026-11-19|[XG] 1.2.108: 合入 readText 并发/字节预算闸 + 二进制与超大文件跳过（基线 1.2.107 361a22a80）",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/files/node/fs/read-budget.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "export const TEXT_READ_HARD_LIMIT = 1024 * 1024; // 单次最多 1 MiB（配合已有的 truncated 标记）"
+      ],
+      "hash": "1abfc5065d4ee83a0afe324b8e040ea748b2e5c0",
+      "origin": "new",
+      "firstCommit": "cc8c40443|2026-11-19|[XG] 1.2.108: 合入 readText 并发/字节预算闸 + 二进制与超大文件跳过（基线 1.2.107 361a22a80）",
+      "lastCommit": "cc8c40443|2026-11-19|[XG] 1.2.108: 合入 readText 并发/字节预算闸 + 二进制与超大文件跳过（基线 1.2.107 361a22a80）",
+      "note": "packages 定制"
+    },
     "packages/core/src/runtimes/workspace-registry/node/persistence/payload-codecs.ts": {
       "markers": 2,
       "lines": [
@@ -10174,6 +11372,22 @@
       "firstCommit": "6f41e068a|2026-09-21|fix: workspace-registry lifecycle schema 加 v3 兼容（官方 09-16 b995f4ac 升 v3，避免 future-version 崩溃）+ 更新定制清单",
       "lastCommit": "6f41e068a|2026-09-21|fix: workspace-registry lifecycle schema 加 v3 兼容（官方 09-16 b995f4ac 升 v3，避免 future-version 崩溃）+ 更新定制清单",
       "note": "lifecycle schema v3 兼容（future-version 根治）"
+    },
+    "packages/core/src/services/agent-plugins/api/plugins/capabilities/acp.ts": {
+      "markers": 2,
+      "lines": [
+        81,
+        98
+      ],
+      "anchors": [
+        "forkSession?(params: ForkSessionRequest): Promise<ForkSessionResponse>;",
+        "export interface AcpClientHandlers {"
+      ],
+      "hash": "0a6c086e2171f5cd36b4dbc8b63e9d020d23011f",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "packages 定制"
     },
     "packages/core/src/services/runtime-broker/api/runtime-client-binding.ts": {
       "markers": 1,
@@ -10201,6 +11415,42 @@
       "origin": "modified",
       "firstCommit": "af361c579|2026-10-09|fix(skills): [XG-CUSTOM 2026-10-09] 中央技能库正确接入（逐项容错 / 只读语义 / 分类分组生效）",
       "lastCommit": "af361c579|2026-10-09|fix(skills): [XG-CUSTOM 2026-10-09] 中央技能库正确接入（逐项容错 / 只读语义 / 分类分组生效）",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/helpers/acp-stdio.test.ts": {
+      "markers": 5,
+      "lines": [
+        6,
+        43,
+        113,
+        191,
+        247
+      ],
+      "anchors": [
+        "describe('connectStdioAcp', () => {",
+        "describe('connectStdioAcp (SDK 2.x app API)', () => {",
+        "describe('connectStdioAcp (SDK 2.x all AcpAgentApi methods)', () => {",
+        "describe('connectStdioAcp (SDK 2.x terminal handlers)', () => {",
+        "describe('connectStdioAcp (session/list)', () => {"
+      ],
+      "hash": "a5d401c04f3da3e4dfd22e9c0b0a78c5471502f5",
+      "origin": "new",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/helpers/acp-stdio.ts": {
+      "markers": 1,
+      "lines": [
+        19
+      ],
+      "anchors": [
+        "export function connectStdioAcp(io: AcpProcessIo, toClient: AcpClientFactory): AcpAgentApi {"
+      ],
+      "hash": "2dfd26e8dd894149a4d7f600e8eed4e55aa0ab90",
+      "origin": "modified",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/deepseek/icon.ts": {
@@ -10231,6 +11481,36 @@
       "origin": "new",
       "firstCommit": "cf35873ec|2026-10-26|feat(agents): 接入 DeepSeek（dsh）作为第一个「自带 CLI agent」",
       "lastCommit": "cf35873ec|2026-10-26|feat(agents): 接入 DeepSeek（dsh）作为第一个「自带 CLI agent」",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/kb/icon.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import type { PluginIconAsset } from '@emdash/shared/plugins';"
+      ],
+      "hash": "35c795cb0b2680a390d19f3e13a5ce0b130f0f50",
+      "origin": "new",
+      "firstCommit": "e882c3479|2026-11-27|[XG-CUSTOM 2026-11-27] 注册「共享维基」原生 ACP agent（kb 插件）",
+      "lastCommit": "e882c3479|2026-11-27|[XG-CUSTOM 2026-11-27] 注册「共享维基」原生 ACP agent（kb 插件）",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/kb/index.ts": {
+      "markers": 2,
+      "lines": [
+        1,
+        26
+      ],
+      "anchors": [
+        "import {",
+        "mcp: passthroughMcpAdapter('.xg-kb/mcp.json'),"
+      ],
+      "hash": "a816500cc7f3deb4f483c275465780110399987d",
+      "origin": "new",
+      "firstCommit": "e882c3479|2026-11-27|[XG-CUSTOM 2026-11-27] 注册「共享维基」原生 ACP agent（kb 插件）",
+      "lastCommit": "e882c3479|2026-11-27|[XG-CUSTOM 2026-11-27] 注册「共享维基」原生 ACP agent（kb 插件）",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/native-acp.test.ts": {
@@ -10492,20 +11772,24 @@
       "note": "项我 agent plugin（CLI 桥 8900）"
     },
     "packages/plugins/src/agents/registry.ts": {
-      "markers": 4,
+      "markers": 6,
       "lines": [
         1,
         41,
-        66,
-        69
+        53,
+        71,
+        74,
+        86
       ],
       "anchors": [
         "import type { CLIAgentPluginProvider } from '@emdash/core/services/agent-plugins/api/plugins';",
         "import { provider as xiangwo } from './impl/xiangwo';",
+        "import { provider as rovo } from './impl/rovo';",
         "2026-10-26] DeepSeek（dsh）作为「自带 CLI agent」接入 —— 官方卖点③的第一个样本",
-        "2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）"
+        "2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）",
+        "2026-11-27] 共享维基"
       ],
-      "hash": "9a4403ed8c1e49cab2ec3ba9115c36a77baeea7f",
+      "hash": "a0a3494599c51a33dd116f0ed842597c5f3262ac",
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -10533,7 +11817,7 @@
       "anchors": [
         "// 显式具名导出（不用 `export *`）：本 barrel 一直是这个风格，也避免将来撞名。 ⏎ export {"
       ],
-      "hash": "aa71792d87728805e2ac53204397938b3c81d7a1",
+      "hash": "9766a10bdb2156b20b13699b55e3d317e8a897c6",
       "origin": "modified",
       "firstCommit": "b50490c92|2026-10-10|refactor(shared): [XG-CUSTOM 2026-10-10] 图片协议+语义抽成一份（球与主聊天窗共用）",
       "lastCommit": "b50490c92|2026-10-10|refactor(shared): [XG-CUSTOM 2026-10-10] 图片协议+语义抽成一份（球与主聊天窗共用）",
@@ -10551,6 +11835,20 @@
       "origin": "modified",
       "firstCommit": "2f46648ae|2026-11-02|fix(emdash): 复制不再双写（Ctrl+C 去全局加速键） + lease 失败带 label；刷新定制台账",
       "lastCommit": "2f46648ae|2026-11-02|fix(emdash): 复制不再双写（Ctrl+C 去全局加速键） + lease 失败带 label；刷新定制台账",
+      "note": "packages 定制"
+    },
+    "packages/shared/src/xiangwo-ask.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "export interface XiangwoAskQuestion {"
+      ],
+      "hash": "b4ff3c678a4a534db069422ef75e3f8246baa3dd",
+      "origin": "new",
+      "firstCommit": "318029da4|2026-11-19|[XG] 1.2.109: xiangwo-ask 协议(shared) + 问卷卡片组件(chat-ui, Solid) 通过 tsc; 基线含 readText 闸(cc8c40443)",
+      "lastCommit": "318029da4|2026-11-19|[XG] 1.2.109: xiangwo-ask 协议(shared) + 问卷卡片组件(chat-ui, Solid) 通过 tsc; 基线含 readText 闸(cc8c40443)",
       "note": "packages 定制"
     },
     "packages/shared/src/xiangwo-images.test.ts": {
@@ -10587,6 +11885,20 @@
       "origin": "new",
       "firstCommit": "b50490c92|2026-10-10|refactor(shared): [XG-CUSTOM 2026-10-10] 图片协议+语义抽成一份（球与主聊天窗共用）",
       "lastCommit": "b50490c92|2026-10-10|refactor(shared): [XG-CUSTOM 2026-10-10] 图片协议+语义抽成一份（球与主聊天窗共用）",
+      "note": "packages 定制"
+    },
+    "packages/shared/src/xiangwo-run.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "export type XiangwoRunStatus = 'running' | 'done' | 'fail';"
+      ],
+      "hash": "bc85b37ce5ffb44ae7fc2f8495f3b45bd2a28120",
+      "origin": "new",
+      "firstCommit": "e8f628792|2026-11-19|[XG] 1.2.111: xiangwo-run 专家运行卡片(协议+组件+渲染接线), out 命中 xiangwo-run=1; 闸串保持",
+      "lastCommit": "e8f628792|2026-11-19|[XG] 1.2.111: xiangwo-run 专家运行卡片(协议+组件+渲染接线), out 命中 xiangwo-run=1; 闸串保持",
       "note": "packages 定制"
     },
     "packages/wire/src/api/client.ts": {
@@ -10880,26 +12192,30 @@
       "note": "中文化台账 + 还原器 apply.mjs"
     },
     "scripts/xg-package-linux.sh": {
-      "markers": 7,
+      "markers": 9,
       "lines": [
         2,
         25,
         56,
         70,
-        79,
-        126,
-        166
+        84,
+        90,
+        97,
+        144,
+        184
       ],
       "anchors": [
         "] 2026-10-05 —— 本机 AppImage 打包**唯一推荐入口** —— 顺手堵上「静默缺包」这条坑。",
         "ELEC_VER=$(node -p \"require('./apps/emdash-desktop/package.json').devDependencies.electron\" | tr -d '^~')",
+        "if [ -f ../scripts/xg-dist-fresh-check.py ]; then",
         "UA=\"pnpm/10.28.2 npm/? node/$(node -v) $(uname -s | tr '[:upper:]' '[:lower:]') $(uname -m)\"",
         "VER_APP=\"$(node -p \"require('$APP_ABS/package.json').version\")\"",
+        "../../node_modules/.bin/electron-builder --linux AppImage --publish never \\",
         "if [ ! -f \"$PKG\" ]; then",
         "VER=$(node -p \"require('./apps/emdash-desktop/package.json').version\")",
         "2026-10-11] 原来这里写「让新包生效：systemctl --user restart emdash」——**那是错的**："
       ],
-      "hash": "ccbb35e7bb5708e50941ac28536275e30cb1950c",
+      "hash": "5241a58b405410a7f6fd1ea257cd6eaa95998867",
       "origin": "new",
       "firstCommit": "b9973dba1|2026-10-05|chore(xg-custom): 标记规范化（裸 [XG-CUSTOM] 才入账）+ 新增本机打包入口 xg-package-linux.sh",
       "lastCommit": "b9973dba1|2026-10-05|chore(xg-custom): 标记规范化（裸 [XG-CUSTOM] 才入账）+ 新增本机打包入口 xg-package-linux.sh",
@@ -10920,12 +12236,12 @@
         136,
         159,
         262,
-        297,
-        304,
-        363,
-        386,
-        400,
-        459
+        309,
+        316,
+        375,
+        398,
+        412,
+        471
       ],
       "anchors": [
         "2026-10-09] —— **本机打 Windows exe**（NSIS 单文件）的入口，照 `xg-package-linux.sh` 的纪律。",
@@ -10946,7 +12262,7 @@
         "ASAR=\"$OUT/win-unpacked/resources/app.asar\"",
         "ASAR_OUT=\"$OUT/win-unpacked/resources/app.asar\""
       ],
-      "hash": "bc8834d3a57363cf977644e02b544d1c8b4c86ff",
+      "hash": "1d4ab7a1b42cc14226a60870200450307511d5fa",
       "origin": "new",
       "firstCommit": "b3ee5bdc9|2026-10-09|[XG-CUSTOM 2026-10-09] 本机打 Windows exe 的入口 scripts/xg-package-win.sh（照 xg-package-linux.sh 的纪律）",
       "lastCommit": "b3ee5bdc9|2026-10-09|[XG-CUSTOM 2026-10-09] 本机打 Windows exe 的入口 scripts/xg-package-win.sh（照 xg-package-linux.sh 的纪律）",
