@@ -463,6 +463,47 @@ function PdBridgeCard() {
 // [XG-CUSTOM 2026-11-25] 注意力 = Router 前置 gate；不是 WakeSpace 第六路。
 /** [XG 2026-11-27] M7 QY-CTX-LAYERS / MU OP-CTX-LAYERS：三层上下文压缩状态（只读）。
  *  session=context-acp（项我会话）· pi=pai-acp（Pi 进程内/Dot）· cabin=live_compact（T5 舱） */
+/** [XG 2026-11-27] M7 QY-PI-AGENTS / MU OP-PI-AGENTS：pi 子代理小仓总览（只读）。
+ *  真源 pi-agents/；Dot 是大仓（allowedAgents=20），每行 = 一个小仓。 */
+function PiAgentsCard() {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_DOT_BASE}/v1/dot/pi-agents`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch((e) => { if (alive) setD({ ok: false, error: String(e), packages: [] }); });
+    };
+    load();
+    const t = setInterval(load, 30000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const rows = (d?.packages ?? []) as Array<any>;
+  return (
+    <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>pi 小仓</MicroLabel>
+        <Badge tone={d?.ok && !d?.drift ? 'success' : 'warning'} variant="outline">
+          {d?.ok ? `${d?.count ?? rows.length} 包` : '不可用'}
+        </Badge>
+        {d?.ok && <span className="text-xs text-foreground-muted">Dot 白名单 {d?.allowedAgents ?? 0}</span>}
+        {!!d?.drift && <Badge tone="warning" variant="outline">{d.drift} 个投影漂移</Badge>}
+        {!!d?.todo && <span className="text-xs text-foreground-muted">TODO {d.todo}</span>}
+      </div>
+      {rows.length === 0 && <div className="pt-2 text-xs text-foreground-muted">暂无数据</div>}
+      <div className="mt-2 flex flex-wrap gap-1">
+        {rows.map((r) => (
+          <Badge key={String(r.slug)} tone={r.sharesHarness ? 'success' : 'neutral'} variant="outline">
+            {String(r.slug)}
+          </Badge>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
 function ContextLayersCard() {
   const [d, setD] = useState<any>(null);
   useEffect(() => {
@@ -935,6 +976,7 @@ export function XgConsoleMainPanel() {
           <PdBridgeCard />
           <AttentionGateCard />
           <ContextLayersCard />
+          <PiAgentsCard />
           <SemanticRouteCard onPick={(r) => setSel({ kind: 'sroute', item: r })} />
           <MasterBoardStrip />
           <AttentionAndSkills />
