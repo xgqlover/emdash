@@ -51,7 +51,10 @@ import { provider as xiangwo_chief_engineer } from './impl/xiangwo-chief-enginee
 import { provider as xiangwo_ceo } from './impl/xiangwo-ceo';
 import { provider as xiangwo_caiwuzongguan } from './impl/xiangwo-caiwuzongguan';
 // [XG-CUSTOM 2026-11-27] 共享维基 = 原生 ACP agent（知识中心只读接入）
-import { provider as kb } from './impl/kb';
+// [XG 2026-11-27] 临时停用：kb（共享维基）ACP 插件注册后，1.2.171/172 的「创建对话」里
+//   agent 列表变成空（No agent installed），170 装回即好 ⇒ 元凶就是这个注册。
+//   共享维基的 MCP 已经通过 native/<bot>/mcp.json 的 stdio 条目接上，不依赖这个 ACP 插件。
+// import { provider as kb } from './impl/kb';
 import { provider as rovo } from './impl/rovo';
 import { provider as zero } from './impl/zero';
 
@@ -81,7 +84,7 @@ for (const p of [
   xiangwo_ceo,
   xiangwo_caiwuzongguan,
   // [XG-CUSTOM 2026-11-27] 共享维基
-  kb,
+  // kb, // 见上：临时停用
   droid,
   antigravity,
   cursor,
