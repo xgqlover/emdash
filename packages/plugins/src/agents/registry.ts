@@ -50,6 +50,8 @@ import { provider as xiangwo_yunyou } from './impl/xiangwo-yunyou';
 import { provider as xiangwo_chief_engineer } from './impl/xiangwo-chief-engineer';
 import { provider as xiangwo_ceo } from './impl/xiangwo-ceo';
 import { provider as xiangwo_caiwuzongguan } from './impl/xiangwo-caiwuzongguan';
+// [XG-CUSTOM 2026-11-27] 共享维基 = 原生 ACP agent（知识中心只读接入）
+import { provider as kb } from './impl/kb';
 import { provider as rovo } from './impl/rovo';
 import { provider as zero } from './impl/zero';
 
@@ -78,6 +80,8 @@ for (const p of [
   xiangwo_chief_engineer,
   xiangwo_ceo,
   xiangwo_caiwuzongguan,
+  // [XG-CUSTOM 2026-11-27] 共享维基
+  kb,
   droid,
   antigravity,
   cursor,
