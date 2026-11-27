@@ -1,16 +1,7 @@
-// [XG 2026-11-19] 中控台在 Windows 客户端上用，localhost 指客户端自己 ⇒ 默认走服务端 LAN IP，
-// 可用 localStorage['xg.dotBase'] 覆盖（例如 http://192.168.1.5:8900）。
-const XG_DOT_BASE = (() => {
-  try {
-    const o = localStorage.getItem('xg.dotBase');
-    if (o) return o.replace(/\/$/, '');
-  } catch {}
-  return 'http://192.168.15.195:8900';
-})();
-
 // [XG-CUSTOM 2026-11-17] 右栏第四个折叠块「中控台」：嵌在 变更/已暂存/拉取请求 上面。
 // 数据只读 /v1/dot/status（单源，不存副本）；折叠时不轮询。
 import { useEffect, useState } from 'react';
+import { useXgDotBase } from '@core/services/xg-dot-base/browser/dot-base';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
@@ -24,9 +15,9 @@ type Status = {
   af?: { unanswered_effective?: number; over_count?: number; auto_confirmable?: number };
 };
 
-const DOT = `${XG_DOT_BASE}/v1/dot/status`;
-
 export const XgConsoleSection = observer(function XgConsoleSection() {
+  // [XG-CUSTOM 2026-11-27] 基址不再写死（见 services/xg-dot-base）
+  const dotBase = useXgDotBase();
   const [open, setOpen] = useState(true);
   const [data, setData] = useState<Status | null>(null);
   const [err, setErr] = useState('');
@@ -38,7 +29,9 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
   // [XG 2026-11-26] 只认**本轮还活着**的 running：provider 被 kill/重启后旧会话的
   //   agents 不会自己发 completed，live model 会永远停在 running（中控台显示 8 个在跑）。
   //   这里按 startedAt 做 2h 兜底；真正该清的是进程退出事件，后续在 host 侧补。
-  const agentTtlMs = 2 * 60 * 60 * 1000;
+  // [XG-CUSTOM 2026-11-27] 2h → 15min：provider 被重启（桥断了）时子代理永远收不到 completed，
+  //   旧值会让中控台把「几分钟前就死掉的子代理」一直显示成在跑。
+  const agentTtlMs = 15 * 60 * 1000;
   const now = Date.now();
   const agentRows = manager
     ? [...manager.acpAgents.entries()].flatMap(([conversationId, agents]) => {
@@ -62,7 +55,12 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
 
   useEffect(() => {
     if (!open) return;
+    if (!dotBase) {
+      setErr('状态接口未探到（8900 候选地址全不可达）');
+      return;
+    }
     let alive = true;
+    const DOT = `${dotBase}/v1/dot/status`;
     const tick = async () => {
       try {
         const r = await fetch(DOT, { cache: 'no-store' });
@@ -75,7 +73,7 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
     void tick();
     const id = setInterval(tick, 3000);
     return () => { alive = false; clearInterval(id); };
-  }, [open]);
+  }, [open, dotBase]);
 
   const working = data?.working ?? [];
   const badges = Object.entries(data?.health ?? {});

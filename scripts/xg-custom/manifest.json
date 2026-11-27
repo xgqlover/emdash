@@ -7,9 +7,9 @@
     "base": "ccc6cce4a41627deb6888db6763f3de5ff0e4e08"
   },
   "stats": {
-    "files": 540,
-    "markers": 3264,
-    "newFiles": 169,
+    "files": 546,
+    "markers": 3278,
+    "newFiles": 175,
     "modifiedFiles": 371
   },
   "files": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "5d6e30fef9a32b81b88b2e8c91f7609a5a953b83",
+      "hash": "f5588a5ccc51a1d90d766849263cb35f1e638078",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5185,14 +5185,16 @@
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/tasks/browser/kaneo-task-badge.tsx": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        1
+        1,
+        33
       ],
       "anchors": [
-        "import { Badge } from '@emdash/ui/react/primitives';"
+        "import { Badge } from '@emdash/ui/react/primitives';",
+        "const dotBase = useXgDotBase();"
       ],
-      "hash": "80fc5e822fd722f41e1927361e8c627c4c4a8ba9",
+      "hash": "de2c6875b3579eee7b3e2d842e26bdd6df799da0",
       "origin": "new",
       "firstCommit": "920bd8c42|2026-11-26|feat(kaneo): 中控台 Kaneo 看板 + 任务头 T5/Kaneo 状态带",
       "lastCommit": "920bd8c42|2026-11-26|feat(kaneo): 中控台 Kaneo 看板 + 任务头 T5/Kaneo 状态带",
@@ -5490,6 +5492,22 @@
       "origin": "modified",
       "firstCommit": "53ed1002a|2026-11-27|fix: 新建 task 撞 UNIQUE + 解密失败不再删 OAuth token（1.2.174）",
       "lastCommit": "b98369df6|2026-11-26|feat(conversations): task 身份进 host 索引（1.2.152）",
+      "note": "中文化（任务界面）"
+    },
+    "apps/emdash-desktop/src/core/features/tasks/node/task-cabin-bridge.ts": {
+      "markers": 2,
+      "lines": [
+        1,
+        6
+      ],
+      "anchors": [
+        "import type { Task } from '@core/primitives/tasks/api';",
+        "import { resolveDotBaseNode } from '@core/services/xg-dot-base/node/dot-base';"
+      ],
+      "hash": "0ac1c0ffe7cb756d0ec2ab250909e3a4f1917ce4",
+      "origin": "new",
+      "firstCommit": "c384bf43c|2026-11-25|feat(t5): task 创建即调用 Linux cabins/bind（1.2.143）",
+      "lastCommit": "c384bf43c|2026-11-25|feat(t5): task 创建即调用 Linux cabins/bind（1.2.143）",
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/terminals/browser/task-terminal/terminal-drawer-tab-bar.tsx": {
@@ -6048,22 +6066,27 @@
       "note": "workspace detail 定制（原生化）"
     },
     "apps/emdash-desktop/src/core/features/xg-console/browser/console-section.tsx": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        11
+        1,
+        19,
+        32
       ],
       "anchors": [
-        "import { useEffect, useState } from 'react';"
+        "import { useEffect, useState } from 'react';",
+        "const dotBase = useXgDotBase();",
+        "const agentTtlMs = 15 * 60 * 1000;"
       ],
-      "hash": "878f26d794e352ff101dee2fa09b03326670d4d0",
+      "hash": "0d377fb7fddc5878da7eef4579cfbe9b9c4fc896",
       "origin": "new",
       "firstCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
       "lastCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/xg-console/browser/console-view.tsx": {
-      "markers": 10,
+      "markers": 11,
       "lines": [
+        2,
         14,
         23,
         42,
@@ -6076,6 +6099,7 @@
         2021
       ],
       "anchors": [
+        "// 顺序：显式覆盖 → 解析器缓存（services/xg-dot-base 探到后写）→ ZeroTier 地址。 ⏎ try {",
         "const XG_KANEO_BASE = (() => {",
         "import { useCallback, useEffect, useState } from 'react';",
         "type Chain = {",
@@ -6087,10 +6111,42 @@
         "function WorkspaceCard() {",
         "function CardsPanel() {"
       ],
-      "hash": "5297d2e1e68791ace12301c3ffca86ce54d8a7f8",
+      "hash": "162d6b160fcf03c6e2121a32bd2a58ab878d5862",
       "origin": "new",
       "firstCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
       "lastCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
+      "note": "core feature 定制"
+    },
+    "apps/emdash-desktop/src/core/features/xg-console/browser/dot-base.ts": {
+      "markers": 2,
+      "lines": [
+        1,
+        11
+      ],
+      "anchors": [
+        "const CANDIDATES = [",
+        "].filter(Boolean);"
+      ],
+      "hash": "db3aee6cb6cce513443a23a3d08476d4c116a581",
+      "origin": "new",
+      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "core feature 定制"
+    },
+    "apps/emdash-desktop/src/core/features/xg-console/browser/master-view.tsx": {
+      "markers": 2,
+      "lines": [
+        1,
+        4
+      ],
+      "anchors": [
+        "const XG_DOT_BASE = (() => {",
+        "// 顺序：显式覆盖 → 解析器缓存（services/xg-dot-base 探到后写）→ ZeroTier 地址。 ⏎ try {"
+      ],
+      "hash": "f025a751b9dd2389df922378589d6c52ae243f28",
+      "origin": "new",
+      "firstCommit": "4b721c675|2026-11-20|[XG] 中控台: 新增「总管」视图（票/任务书/闸门/巡检 + 本体 M1–M7）",
+      "lastCommit": "4b721c675|2026-11-20|[XG] 中控台: 新增「总管」视图（票/任务书/闸门/巡检 + 本体 M1–M7）",
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/xg-console/contributions/browser.ts": {
@@ -6122,15 +6178,16 @@
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/xiangwo/browser/xiangwo-view.tsx": {
-      "markers": 7,
+      "markers": 8,
       "lines": [
         1,
         9,
-        14,
-        34,
-        64,
-        189,
-        228
+        15,
+        35,
+        65,
+        69,
+        195,
+        234
       ],
       "anchors": [
         "import { Fragment, useEffect, useRef, useState } from 'react';",
@@ -6138,10 +6195,11 @@
         "function splitUrls(text: string): { type: 'text' | 'url'; value: string }[] {",
         "function renderText(text: string) {",
         "const [working, setWorking] = useState<{ owner: string; age_s: number }[]>([]);",
+        "const dotBase = useXgDotBase();",
         "<div style={{ color: '#4a9', fontSize: 12, marginTop: 2 }}>",
         "<select"
       ],
-      "hash": "6a77bce604e9fce76b67a34fa6d63e112fb1e577",
+      "hash": "5ab4ca224f290dc2a626778a127e7a74cd1a6b89",
       "origin": "new",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -6697,6 +6755,48 @@
       "origin": "modified",
       "firstCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
+      "note": "renderer/main 侧定制"
+    },
+    "apps/emdash-desktop/src/core/services/xg-dot-base/api/dot-base.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "export const XG_DOT_OVERRIDE_LS_KEY = 'xg.dotBase';"
+      ],
+      "hash": "91e7fea333f7175286c18009bc33fa6b005a1362",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
+      "note": "renderer/main 侧定制"
+    },
+    "apps/emdash-desktop/src/core/services/xg-dot-base/browser/dot-base.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { useEffect, useState } from 'react';"
+      ],
+      "hash": "96bac032a0019c7dd4d2e6cd81e0939e0e90a50e",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
+      "note": "renderer/main 侧定制"
+    },
+    "apps/emdash-desktop/src/core/services/xg-dot-base/node/dot-base.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { pickDotBase, normalizeDotBase, XG_DOT_CANDIDATES } from '../api/dot-base';"
+      ],
+      "hash": "a7e099690ce7e530127e9f684c364f0007eb8fb9",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
       "note": "renderer/main 侧定制"
     },
     "apps/emdash-desktop/src/entry/main.ts": {

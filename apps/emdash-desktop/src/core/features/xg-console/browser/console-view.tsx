@@ -1,11 +1,11 @@
-// [XG 2026-11-19] 中控台在 Windows 客户端上用，localhost 指客户端自己 ⇒ 默认走服务端 LAN IP，
-// 可用 localStorage['xg.dotBase'] 覆盖（例如 http://192.168.1.5:8900）。
 const XG_DOT_BASE = (() => {
+  // [XG-CUSTOM 2026-11-27] 旧值 `http://192.168.15.195:8900` 是 WiFi 地址，Windows 走 4G 时不可达。
+  //   顺序：显式覆盖 → 解析器缓存（services/xg-dot-base 探到后写）→ ZeroTier 地址。
   try {
-    const o = localStorage.getItem('xg.dotBase');
+    const o = localStorage.getItem('xg.dotBase') || localStorage.getItem('xg.dotBase.resolved');
     if (o) return o.replace(/\/$/, '');
   } catch {}
-  return 'http://192.168.15.195:8900';
+  return 'http://10.239.5.174:8900';
 })();
 
 // [XG 2026-11-23] 三层清单（Pi / bot / 代理）走只读服务 :8916，不重启 8900 也能加。

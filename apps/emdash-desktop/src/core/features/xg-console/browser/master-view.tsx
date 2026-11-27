@@ -1,11 +1,13 @@
-// [XG 2026-11-20] 总管视图：把 dsh-master 的四件事（看板/派活/闸门/巡检）
+// [XG-CUSTOM 2026-11-20] 总管视图：把 dsh-master 的四件事（看板/派活/闸门/巡检）
 // 落到项我自己的票 + 本体 M1–M7 上；数据只读 8900 `/v1/dot/board`，不在渲染进程存副本。
 const XG_DOT_BASE = (() => {
+  // [XG-CUSTOM 2026-11-27] 旧值 `http://192.168.15.195:8900` 是 WiFi 地址，Windows 走 4G 时不可达。
+  //   顺序：显式覆盖 → 解析器缓存（services/xg-dot-base 探到后写）→ ZeroTier 地址。
   try {
-    const o = localStorage.getItem('xg.dotBase');
+    const o = localStorage.getItem('xg.dotBase') || localStorage.getItem('xg.dotBase.resolved');
     if (o) return o.replace(/\/$/, '');
-  } catch { /* 浏览器环境 */ }
-  return 'http://192.168.15.195:8900';
+  } catch {}
+  return 'http://10.239.5.174:8900';
 })();
 
 import { useCallback, useEffect, useState } from 'react';

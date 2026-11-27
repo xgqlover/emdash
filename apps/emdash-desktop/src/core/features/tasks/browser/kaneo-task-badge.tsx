@@ -2,14 +2,7 @@
 import { Badge } from '@emdash/ui/react/primitives';
 import { useEffect, useState } from 'react';
 import { openExternal } from '@core/primitives/desktop-host/browser/host-client';
-
-const XG_DOT_BASE = (() => {
-  try {
-    const o = localStorage.getItem('xg.dotBase');
-    if (o) return o.replace(/\/$/, '');
-  } catch {}
-  return 'http://192.168.15.195:8900';
-})();
+import { useXgDotBase } from '@core/services/xg-dot-base/browser/dot-base';
 
 type KaneoTaskInfo = {
   ok?: boolean;
@@ -37,10 +30,12 @@ type KaneoTaskInfo = {
 
 export function KaneoTaskBadge({ taskId }: { taskId: string }) {
   const [d, setD] = useState<KaneoTaskInfo | null>(null);
+  const dotBase = useXgDotBase(); // [XG-CUSTOM 2026-11-27] 不再写死旧 WiFi IP
   useEffect(() => {
     let alive = true;
     const load = () => {
-      fetch(`${XG_DOT_BASE}/v1/dot/kaneo/task?task_id=${encodeURIComponent(taskId)}`, {
+      if (!dotBase) return;
+      fetch(`${dotBase}/v1/dot/kaneo/task?task_id=${encodeURIComponent(taskId)}`, {
         cache: 'no-store',
       })
         .then((r) => r.json())
@@ -57,7 +52,7 @@ export function KaneoTaskBadge({ taskId }: { taskId: string }) {
       alive = false;
       clearInterval(t);
     };
-  }, [taskId]);
+  }, [taskId, dotBase]);
 
   if (!d?.ok) return null;
   const k = d.kaneo;

@@ -7,6 +7,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { defineViewRuntime } from '@core/primitives/views/react';
 import { xiangwoViewDef } from '../contributions/views';
 import { openExternal } from '@core/primitives/desktop-host/browser/host-client'; // [XG-CUSTOM] 已移除 openXiangwoFloating（浮窗按钮删除）
+import { resolveXgDotBase, useXgDotBase } from '@core/services/xg-dot-base/browser/dot-base';
 
 type DisplayMsg = { role: 'user' | 'assistant'; text: string; images: string[]; files: string[] };
 type HistoryMsg = { role: 'user' | 'assistant'; content: unknown };
@@ -65,6 +66,8 @@ export function XiangwoMainPanel() {
   //   （原来只有一个 "项我思考中..."，看不出谁在干、干了多久；进程挂了它也会一直转）
   const [working, setWorking] = useState<{ owner: string; age_s: number }[]>([]);
   const [route, setRoute] = useState<'R0' | 'R1' | 'R2'>('R0');
+  // [XG-CUSTOM 2026-11-27] 基址不再写死 localhost/旧 WiFi（见 services/xg-dot-base）
+  const dotBase = useXgDotBase();
   // [XG 2026-11-25] 行动 phase 是**手选**，不是自动判：勾了才走 PilotDeck AgentLoop。
   const [actionPhase, setActionPhase] = useState(false);
   useEffect(() => {
@@ -72,7 +75,8 @@ export function XiangwoMainPanel() {
     let stop = false;
     const tick = async () => {
       try {
-        const r = await fetch('http://localhost:8900/v1/dot/status');
+        if (!dotBase) return;
+        const r = await fetch(`${dotBase}/v1/dot/status`);
         const j = (await r.json()) as { working?: { owner?: string; age_s?: number }[] };
         if (!stop) setWorking((j.working || []).map((w) => ({ owner: w.owner || '?', age_s: w.age_s || 0 })));
       } catch { /* 状态接口不通不影响对话 */ }
@@ -80,7 +84,7 @@ export function XiangwoMainPanel() {
     void tick();
     const id = window.setInterval(tick, 3000);
     return () => { stop = true; window.clearInterval(id); };
-  }, [loading]);
+  }, [loading, dotBase]);
 
   const imgRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -126,7 +130,9 @@ export function XiangwoMainPanel() {
     setLoading(true);
     try {
       const newHistory: HistoryMsg[] = [...history, { role: 'user', content: userContent }];
-      const res = await fetch('http://localhost:8900/v1/chat/completions', {
+      const base = dotBase ?? (await resolveXgDotBase());
+      if (!base) throw new Error('8900 候选地址全不可达（项我服务没连上）');
+      const res = await fetch(`${base}/v1/chat/completions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

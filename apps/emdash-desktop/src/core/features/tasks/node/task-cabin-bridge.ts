@@ -1,13 +1,10 @@
-// [XG 2026-11-25] T5：task 创建即绑舱（emdash → 项我 Linux sidecar）。
+// [XG-CUSTOM 2026-11-25] T5：task 创建即绑舱（emdash → 项我 Linux sidecar）。
 import type { Task } from '@core/primitives/tasks/api';
 import type { TaskService } from '@core/features/tasks/api/node/task-service';
 import { log } from '@emdash/shared/logger';
 
-const DEFAULT_DOT_BASE = 'http://192.168.15.195:8900';
-
-function dotBase(): string {
-  return (process.env.XG_DOT_BASE || DEFAULT_DOT_BASE).replace(/\/+$/, '');
-}
+// [XG-CUSTOM 2026-11-27] 基址不再写死（原为旧 WiFi IP，换线后必 3 秒超时 ⇒ 每次都 cabin bind failed）
+import { resolveDotBaseNode } from '@core/services/xg-dot-base/node/dot-base';
 
 export type CabinBindResult = {
   ok: boolean;
@@ -28,7 +25,12 @@ export async function bindTaskCabin(task: Pick<Task, 'id' | 'projectId' | 'name'
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3000);
     try {
-      const res = await fetch(`${dotBase()}/v1/dot/cabins/bind`, {
+      const base = await resolveDotBaseNode();
+      if (!base) {
+        log.warn('T5 cabin bind skipped: dot base unreachable', { taskId: task.id });
+        return { ok: false, error: 'dot base unreachable（8900 候选全不可达）' };
+      }
+      const res = await fetch(`${base}/v1/dot/cabins/bind`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

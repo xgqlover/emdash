@@ -1,4 +1,4 @@
-// [XG 2026-11-26] 8900 基址解析：Windows 客户端可能不在 LAN，也可能走 Tailscale；
+// [XG-CUSTOM 2026-11-26] 8900 基址解析：Windows 客户端可能不在 LAN，也可能走 Tailscale；
 // `xg.dotBase` 优先，其次 Tailscale IP，最后 LAN IP。结果缓存 60s，避免每条请求都探测。
 const CANDIDATES = [
   (() => {
@@ -8,6 +8,10 @@ const CANDIDATES = [
       return '';
     }
   })(),
+  // [XG-CUSTOM 2026-11-27] ZeroTier / 光猫直连排前面：Windows 走 4G 时，
+  //   Tailscale(100.x) 与 WiFi(192.168.15.x) 都可能不可达，ZT 是唯一稳定路径。
+  'http://10.239.5.174:8900',
+  'http://192.168.1.6:8900',
   'http://100.125.4.119:8900',
   'http://192.168.15.195:8900',
 ].filter(Boolean);
