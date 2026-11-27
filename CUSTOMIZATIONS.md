@@ -2069,3 +2069,18 @@ b4e8de91a  ACP: reset native row map per turn
 - **L0.6**：提问卡仍写 `qcard#…`；选择结果后续补 `adopted`。
 - **判据**：agent 等待线程 + provider poller 双向探针通过（甲/乙 → 乙）。
 - **边界**：多问按顺序逐张弹；文本输入/多字段仍回文本卡。
+
+## §R0/R1/R2 药丸的真实语义（2026-11-27 实测，别再按"选了就生效"理解）
+
+`xiangwo-view` 与 ACP 聊天窗的路由药丸只发 `[XIANGWO_ROUTE=R0|R1|R2]` 标签。**球侧判定顺序**是
+
+```
+source=='sidebar' → R0 ；kind=='role' → R0 ；kind in ('sub','expert') → R2 ；其余才看 forced_route
+```
+
+⇒ **`@bot` 的对话一律走 R2 专家管道，选 R0 不会变成直答**（2026-11-27 用户拍板保持现状）。
+想让 bot 会话也吃 R0 直答，改的是球侧 `_route_pick`，不是客户端。
+
+另一条同日的修复：球侧命令解析（`/use`、`/R0-2`、`接手 N`）过去扫**整条 question**，
+会被注入块（并入卡片 / 灵魂头 / 图片预识）里复述历史的字面量劫持 ——
+体检判据与修法见 `emdash-运行经验-OPS.md`「2026-11-27 · 选 R0 却回出『已恢复自动匹配专家』」。
