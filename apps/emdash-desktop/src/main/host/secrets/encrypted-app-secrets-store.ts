@@ -35,8 +35,11 @@ export class EncryptedAppSecretsStore {
       // [XG-CUSTOM 2026-11-03] 密文解不开不应炸 boot：safeStorage 后端/钥匙环变化后旧密文必然解不开，
       // 旧行为直接抛 => services 阶段失败 => 打包版"打不开"。这里删掉坏密文自愈，返回 null 走"未登录"。
       const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`[XG-CUSTOM] app secret 解密失败，已清除该条自愈（key=${key}）: ${msg}`);
-      await this.deleteSecret(key);
+      // [XG-CUSTOM 2026-11-27] 解密失败**不许删除密文**。11-03 那版"删掉坏密文自愈"会在
+      // safeStorage/DPAPI 后端变化时把 OAuth token 直接抹掉（2026-11-27 实测：provider_accounts
+      // 还在、app_secrets 已是 0 行 ⇒ 拉取请求页 "Selected GitHub account … missing a saved token"）。
+      // 现在只当作"未登录"返回 null，密文留着；用户重新登录时 setSecret 会 onConflictDoUpdate 覆盖。
+      console.warn(`[XG-CUSTOM] app secret 解密失败，保留密文并视为未登录（key=${key}）: ${msg}`);
       return null;
     }
   }

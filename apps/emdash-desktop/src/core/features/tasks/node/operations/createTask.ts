@@ -3,6 +3,7 @@ import type { HostRef } from '@emdash/core/primitives/host/api';
 import type { CreateConversationInput } from '@emdash/core/runtimes/conversations/api';
 import { compileWorktreePayload } from '@emdash/core/runtimes/workspace-registry/api';
 import { err, ok, type Result } from '@emdash/shared';
+import { log as taskLog } from '@emdash/shared/logger';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { conversationWireEvents } from '@core/features/conversations/api/node';
 import {
@@ -357,6 +358,23 @@ export function commitCreateTask(
 ): { taskRow: TaskRow; convRow: ConversationRow | undefined } {
   const { params, initialStatus, workspaceId, newWorkspaceValues, convInsert } = prepared;
 
+  // [XG-CUSTOM 2026-11-27] 认领语义（对齐 conversationRegistry.register 的 onConflictDoUpdate）。
+  // 新建 task 的顺序是「先建 host 会话 → 本地事务」。1.2.152 起 host 会话的 config._xg 带 taskId，
+  // 会话同步会用 ensureTaskRow 抢先补一条同 id 的最小 task 行；这里再裸 insert 就撞
+  // `UNIQUE constraint failed: tasks.id`，整个事务回滚，于是「新建 task 永远建不成、老 task 还能用」。
+  // 认领时用本次请求的权威值覆盖镜像行（镜像行只是占位：name/title、workspace_id 均为空）。
+  const adopted = tx
+    .select({ id: tasks.id, projectId: tasks.projectId, name: tasks.name, createdAt: tasks.createdAt })
+    .from(tasks)
+    .where(eq(tasks.id, params.id))
+    .get();
+  if (adopted !== undefined) {
+    taskLog.warn('create task claims a pre-existing task row (sync mirror adopted first)', {
+      taskId: params.id,
+      adopted: adopted,
+      requested: { projectId: params.projectId, name: params.taskConfig.name, workspaceId },
+    });
+  }
   const [taskRow] = tx
     .insert(tasks)
     .values({
@@ -370,6 +388,21 @@ export function commitCreateTask(
       updatedAt: sql`CURRENT_TIMESTAMP`,
       statusChangedAt: sql`CURRENT_TIMESTAMP`,
       lastInteractedAt: sql`CURRENT_TIMESTAMP`,
+    })
+    .onConflictDoUpdate({
+      target: tasks.id,
+      set: {
+        projectId: params.projectId,
+        name: params.taskConfig.name,
+        status: initialStatus,
+        workspaceId,
+        linkedIssue: params.taskConfig.linkedIssue ?? null,
+        type: 'task',
+        deletedAt: null,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+        statusChangedAt: sql`CURRENT_TIMESTAMP`,
+        lastInteractedAt: sql`CURRENT_TIMESTAMP`,
+      },
     })
     .returning()
     .all();
