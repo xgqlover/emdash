@@ -7,9 +7,9 @@
     "base": "ccc6cce4a41627deb6888db6763f3de5ff0e4e08"
   },
   "stats": {
-    "files": 546,
-    "markers": 3278,
-    "newFiles": 175,
+    "files": 551,
+    "markers": 3283,
+    "newFiles": 180,
     "modifiedFiles": 371
   },
   "files": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "f5588a5ccc51a1d90d766849263cb35f1e638078",
+      "hash": "7b9ccaabd7ba829e1da8798e5ea4ef6b49edca0e",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -2315,6 +2315,62 @@
       "lastCommit": "a5e942b0a|2026-09-21|feat: 专家交接平台前端 UI（/use 切专家弹交接弹窗，host 桥接 + 原生 modal）",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
+    "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive-view-runtime.tsx": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { defineViewRuntime } from '@core/primitives/views/react';"
+      ],
+      "hash": "d37e65a75c57688b9e12e3784ccec2884713b8f2",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive-view.tsx": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { useEffect, useMemo, useRef, useState } from 'react';"
+      ],
+      "hash": "a4b6deee4fc3d2529777b3135c33a375113f1763",
+      "origin": "new",
+      "firstCommit": "4d5c3a3d9|2026-11-28|feat(spine-archive): 只读历史归档视图（WIP：store+视图+view def；接线与注册待续）",
+      "lastCommit": "4d5c3a3d9|2026-11-28|feat(spine-archive): 只读历史归档视图（WIP：store+视图+view def；接线与注册待续）",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive/spine-archive-store.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { makeAutoObservable, runInAction } from 'mobx';"
+      ],
+      "hash": "0a2ab01aa5addf62678e9c01dda1986694dab87b",
+      "origin": "new",
+      "firstCommit": "4d5c3a3d9|2026-11-28|feat(spine-archive): 只读历史归档视图（WIP：store+视图+view def；接线与注册待续）",
+      "lastCommit": "4d5c3a3d9|2026-11-28|feat(spine-archive): 只读历史归档视图（WIP：store+视图+view def；接线与注册待续）",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive/spine-archive-wiring.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { getFilesClient } from '@core/features/files/api/browser/client';"
+      ],
+      "hash": "debe785e8c1aa1cbd643e920959ee04718b7317b",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
     "apps/emdash-desktop/src/core/features/conversations/contributions/browser.ts": {
       "markers": 3,
       "lines": [
@@ -2373,6 +2429,20 @@
       "origin": "modified",
       "firstCommit": "645ebcb36|2026-10-11|fix(conversations): [XG-CUSTOM] 新建任务默认回到「聊天(acp)」—— 上游 v1.2.8 换存储时把默认写成 pty 且不迁移",
       "lastCommit": "645ebcb36|2026-10-11|fix(conversations): [XG-CUSTOM] 新建任务默认回到「聊天(acp)」—— 上游 v1.2.8 换存储时把默认写成 pty 且不迁移",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/contributions/views.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { z } from 'zod';"
+      ],
+      "hash": "2297f225d469ab9cac0cc05e11eb50c061e22f6c",
+      "origin": "new",
+      "firstCommit": "4d5c3a3d9|2026-11-28|feat(spine-archive): 只读历史归档视图（WIP：store+视图+view def；接线与注册待续）",
+      "lastCommit": "4d5c3a3d9|2026-11-28|feat(spine-archive): 只读历史归档视图（WIP：store+视图+view def；接线与注册待续）",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/node/createConversation.test.ts": {
