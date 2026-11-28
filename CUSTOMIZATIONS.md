@@ -2037,7 +2037,8 @@ b4e8de91a  ACP: reset native row map per turn
 - **P1a**：交接台 task 行本来就是**一个灯**：PD 活跃显示蓝、本机会话活跃显示绿、
   都空闲灰；不存在两个灯。
 - **仍未做**：P1b PD run → ACP subagent_update、P2 resume、P2 elicitation、
-  P3 fork+checkpoint、工具级 cancel。
+  P3 checkpoint、工具级 cancel。
+  （**P3 的 fork 已做**：2026-11-26 ACP 原生 `session/fork`，快捷键 `Mod+Shift+D`，见 OPS 2026-11-27 补记。）
 - **P1b 进展**：provider 读 `work/emdash-tasks/<sid>.json` 的 `pd_run_id`，
   在 ACP 回合开始发 `PilotDeck / PD <run>` 子代理行，回合结束 completed，
   异常 failed；稳定 `toolCallId=pd-<run_id>`，同 run 不重复。探针验证 open/close 各 1 条。
@@ -2057,7 +2058,8 @@ b4e8de91a  ACP: reset native row map per turn
 - **P2 内联选择卡**：`_xg_ask_choice()` 复用 ACP `session/request_permission`
   的原生聊天内联卡，返回选中序号；作为 `elicitation` 的过渡实现，不新造 UI。
 - **显示口径**：中控台「子代理」卡显示 `R0 无执行行 · R1 多行 · R2 一行`。
-- **未做**：ACP `elicitation/create` 多字段表单、P3 fork+checkpoint、工具级 cancel。
+- **未做**：ACP `elicitation/create` 多字段表单、P3 checkpoint、工具级 cancel。
+  （fork 已做：`session/fork` + `Mod+Shift+D`，2026-11-26；实测见 OPS 2026-11-27 补记。）
 
 ## 30. 提问卡 → ACP 原生内联卡（B 方案，1.2.168）
 
@@ -2070,17 +2072,41 @@ b4e8de91a  ACP: reset native row map per turn
 - **判据**：agent 等待线程 + provider poller 双向探针通过（甲/乙 → 乙）。
 - **边界**：多问按顺序逐张弹；文本输入/多字段仍回文本卡。
 
-## §R0/R1/R2 药丸的真实语义（2026-11-27 实测，别再按"选了就生效"理解）
+## §R0/R1/R2 药丸的真实语义（2026-11-27 晚 改口径：**手选优先**）
 
-`xiangwo-view` 与 ACP 聊天窗的路由药丸只发 `[XIANGWO_ROUTE=R0|R1|R2]` 标签。**球侧判定顺序**是
+`xiangwo-view` 与 ACP 聊天窗的路由药丸只发 `[XIANGWO_ROUTE=R0|R1|R2]` 标签。**球侧判定顺序**（现行）：
 
 ```
-source=='sidebar' → R0 ；kind=='role' → R0 ；kind in ('sub','expert') → R2 ；其余才看 forced_route
+source=='sidebar' → R0 ；kind=='role' → R0 ；**forced_route（手选，R0 也算）** ；
+没带手选标记时才 kind in ('sub','expert') → R2 ；其余 R0
 ```
 
-⇒ **`@bot` 的对话一律走 R2 专家管道，选 R0 不会变成直答**（2026-11-27 用户拍板保持现状）。
-想让 bot 会话也吃 R0 直答，改的是球侧 `_route_pick`，不是客户端。
+⇒ **手选什么就是什么**：选 R0 时消息里 `@专家` 也**不会**跳专家管道（R0 = 在本 task 的大仓
+worktree 里跟 bot 直接对话，`_XG_EXEC_CWD` 也绑到该 worktree）；
+只有**没带** `[XIANGWO_ROUTE=…]` 的调用方，`@专家` 才自动进 R2。
+
+旧口径（08:00~22:00 那版）是 `kind` 排在 `forced_route` 前面 ⇒ 选 R0 也走 R2 专家管道，
+真机 22:49 复现：`[XIANGWO_ROUTE=R0]` + `@sxsj_planning 在不在` 回出
+`【EXPERT_SPAWN:sxsj_planning】` 并在 `worktrees/sxsj-fallback/` 另建仓 —— 所以改了。
+判定表两处必须同步：`orb_agent/implementations/route` 与 `agent.py::_route_pick_local`（测试穷举比对）。
 
 另一条同日的修复：球侧命令解析（`/use`、`/R0-2`、`接手 N`）过去扫**整条 question**，
 会被注入块（并入卡片 / 灵魂头 / 图片预识）里复述历史的字面量劫持 ——
 体检判据与修法见 `emdash-运行经验-OPS.md`「2026-11-27 · 选 R0 却回出『已恢复自动匹配专家』」。
+
+### R2 的落点与专家接力（2026-11-27 23:26）
+
+- **仓**：R2 也落在**本 task 的 worktree**（有 `[XIANGWO_CWD=…]` 就用它，不再另建
+  `worktrees/<bot>-fallback/<专家>-<sid>`）；`expert_history` 置顶 `[工作目录] …`，
+  `w1x` 子进程 `cwd` 也显式设成该目录（它自己不 chdir）。
+- **接力**：`route=="R2"` 直连分支也挂树（带 `expert_id`，自动挑的专家记 `_r2_last_expert` 兜底）
+  ⇒ 下一位专家拿到「同 task 上一位专家的完整产出 + 接着做」。
+  验收：第 1 轮「记住暗号：梧桐九号」→ `/use language-translator` 问暗号 → 答「梧桐九号」，
+  日志 `[R2上下文] 接续上一位专家=sxsj_planning`。
+
+## [XG-CUSTOM 2026-11-28] 中控台系统图卡：视图硬开关
+
+- `SystemModelCard` 增 `view` 状态 + 4 个按钮（全图 / PD 合并 / R1 蜂群 / pi 小仓×T5），iframe 直接切
+  `#/view/<id>`，默认 `dot_full`；「新窗口打开」带当前视图。
+- 起因：LikeC4 新增 `pd_merge` / `r1_swarm` / `pi_t5`，中控台原来只能在图内切。
+- 验收：点「PD 合并」→ iframe 的 hash 变 `#/view/pd_merge`；四按钮 active 态跟随。
