@@ -29,12 +29,11 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
   // [XG 2026-11-26] 只认**本轮还活着**的 running：provider 被 kill/重启后旧会话的
   //   agents 不会自己发 completed，live model 会永远停在 running（中控台显示 8 个在跑）。
   //   这里按 startedAt 做 2h 兜底；真正该清的是进程退出事件，后续在 host 侧补。
-  // [XG-CUSTOM 2026-11-27] 子代理「在跑」的存活判据（纯客户端，不指望 provider 发 completed）：
-  //   桥被重启、或用户在球侧说「退出/让位」时，provider 不会给这些前台子代理补 completed，
-  //   host 侧 session.agents 会永远停在 running ⇒ 中控台一直显示「在跑」。
-  //   前台（本轮干活的）只给 5 分钟；后台（明确 long-running）给 15 分钟。
-  const AGENT_TTL_FG_MS = 5 * 60 * 1000;
-  const AGENT_TTL_BG_MS = 15 * 60 * 1000;
+  // [XG-CUSTOM 2026-11-28] 收口责任移回 host（reducer 在 turn_end 统一 settle 本轮仍 running
+  //   的前台子代理）之后，客户端**不再拿 5/15 分钟 TTL 判活**：R2 一轮跑十几分钟是常态，
+  //   TTL 会把真在跑的行藏掉（假阴性），比多显示一行更糟。这里只留 2h 兜底，专门对付
+  //   「provider 被 kill / 桥重启 ⇒ 没有 turn_end」的旧行。
+  const AGENT_STALE_MS = 2 * 60 * 60 * 1000;
   const now = Date.now();
   const agentRows = manager
     ? [...manager.acpAgents.entries()].flatMap(([conversationId, agents]) => {
@@ -42,12 +41,9 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
         const running = agents.filter(
           (agent) =>
             agent.status === 'running' &&
-            // [XG-CUSTOM 2026-11-27] **没有 startedAt 一律不算在跑**：
-            //   旧写法 `!agent.startedAt || ...` 会把缺时间戳的行永远当成在跑（真机：从昨天起一直在显示）。
-            //   宁可少显示一行，也不谎报「在跑」。
-            !!agent.startedAt &&
-            now - agent.startedAt <
-              (agent.background === true ? AGENT_TTL_BG_MS : AGENT_TTL_FG_MS)
+            // 缺 startedAt 的旧行不再一律判死（旧写法 `!!agent.startedAt &&` 会让真在跑的专家
+            // 直接消失）；有时间戳的走 2h 兜底，没时间戳的交给 host 侧 settle 收口。
+            (!agent.startedAt || now - agent.startedAt < AGENT_STALE_MS)
         );
         if (running.length === 0) return [];
         const title =
@@ -69,17 +65,31 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
     }
     let alive = true;
     const DOT = `${dotBase}/v1/dot/status`;
+    // [XG-CUSTOM 2026-11-28] 两个坑：① 接口慢时不设超时，3s 一拍会越堆越多（真机 /v1/dot/status
+    //   挂 25s 不返回，等于每 3s 往一个已经堵死的线程上再砸一个请求）；② 失败时仍显示「空闲」，
+    //   把「不知道」说成「没在跑」。⇒ 加 2.5s 超时 + 在途去重，失败态和空闲态分开。
+    let inflight = false;
     const tick = async () => {
+      if (inflight) return;
+      inflight = true;
       try {
-        const r = await fetch(DOT, { cache: 'no-store' });
+        const r = await fetch(DOT, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const j = (await r.json()) as Status;
-        if (alive) { setData(j); setErr(''); }
+        if (alive) {
+          setData(j);
+          setErr('');
+        }
       } catch (e) {
-        if (alive) setErr('状态接口不通（8900）');
+        if (!alive) return;
+        const timedOut = e instanceof Error && e.name === 'TimeoutError';
+        setErr(timedOut ? '状态接口超时（8900 2.5s 无响应）' : '状态接口不通（8900）');
+      } finally {
+        inflight = false;
       }
     };
     void tick();
-    const id = setInterval(tick, 3000);
+    const id = setInterval(() => void tick(), 3000);
     return () => { alive = false; clearInterval(id); };
   }, [open, dotBase]);
 
@@ -99,10 +109,15 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
         <span
           className={cn(
             'rounded px-1.5 py-0.5 text-xs',
-            working.length ? 'bg-success-subtle text-success' : 'bg-surface-subtle text-fg-muted',
+            err
+              ? 'bg-surface-subtle text-warning'
+              : working.length
+                ? 'bg-success-subtle text-success'
+                : 'bg-surface-subtle text-fg-muted',
           )}
         >
-          {working.length ? `在跑 ${working.length}` : '空闲'}
+          {/* [XG-CUSTOM 2026-11-28] 「不知道」不能说成「空闲」：接口挂了就是状态未知 */}
+          {err ? '状态未知' : working.length ? `在跑 ${working.length}` : '空闲'}
         </span>
         {runningAgents > 0 && (
           <span className="rounded bg-success-subtle px-1.5 py-0.5 text-xs text-success">

@@ -869,6 +869,58 @@ describe('AcpTranscriptParser', () => {
     });
   });
 
+  // [XG-CUSTOM 2026-11-28] turn 结束必须把本轮的前台子代理行一并收口。
+  //   现场：provider 完成态只发 tool_call_update（聊天行翻成 done），但 `agents`
+  //   切片没收到任何终态 ⇒ 会话已经 quiesced，中控台还数着「子代理 6 在跑」。
+  it('turn end settles foreground agents launched by that turn', () => {
+    const p = new AcpTranscriptParser(deps());
+    p.pushEvent(
+      {
+        kind: 'subagent',
+        toolCallId: 'toolu_fg',
+        title: '品牌策略规划师',
+        status: 'in_progress',
+        parentToolCallId: null,
+        background: false,
+        agentId: 'agent-fg',
+      },
+      100
+    );
+    expect(p.agents[0]).toMatchObject({ status: 'running' });
+
+    p.endTurn(200);
+
+    expect(p.agents[0]).toMatchObject({
+      agentId: 'agent-fg',
+      launchTurnId: makeTurnId(CID, 0),
+      status: 'completed',
+      completedAt: 200,
+    });
+  });
+
+  it('turn end marks foreground agents failed when the turn errored', () => {
+    const p = new AcpTranscriptParser(deps());
+    p.pushEvent(
+      {
+        kind: 'subagent',
+        toolCallId: 'toolu_fg',
+        title: '品牌策略规划师',
+        status: 'in_progress',
+        parentToolCallId: null,
+        background: false,
+        agentId: 'agent-fg',
+      },
+      100
+    );
+
+    p.settleTurn({ kind: 'error', reason: 'prompt_failed' }, 300);
+
+    expect(p.agents[0]).toMatchObject({
+      status: 'failed',
+      completedAt: 300,
+    });
+  });
+
   it('subagent_update completes a background agent without opening a turn', () => {
     const p = new AcpTranscriptParser(deps());
     p.pushEvent(

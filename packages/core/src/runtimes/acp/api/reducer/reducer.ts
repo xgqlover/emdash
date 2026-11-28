@@ -243,6 +243,32 @@ function updateAgentSlice(
   return idx >= 0 ? agents.map((agent, i) => (i === idx ? next : agent)) : [...agents, next];
 }
 
+/**
+ * [XG-CUSTOM 2026-11-28] turn 结束兜底：把本轮起的前台子代理行一起结掉。
+ *
+ * 认两类行：本轮起的（`launchTurnId === turnId`）和孤儿行（`launchTurnId === null`，
+ * 启动事件没被观测到 —— 前台子代理本来就是 turn 作用域，跟着收口是对的）。
+ * 别的轮起的行不动；`background === true` 的行按设计可以跨轮继续跑，也不动。
+ * 出错收尾（outcome.kind === 'error'）记 `failed`，其余记 `completed`。
+ */
+function settleAgentsForTurn(
+  agents: AgentState[],
+  turnId: string,
+  outcome: TranscriptTurnOutcome | undefined,
+  at: number
+): AgentState[] {
+  const status: AgentStatus = outcome?.kind === 'error' ? 'failed' : 'completed';
+  let changed = false;
+  const next = agents.map((agent) => {
+    if (agent.status !== 'running') return agent;
+    if (agent.background === true) return agent;
+    if (agent.launchTurnId !== turnId && agent.launchTurnId !== null) return agent;
+    changed = true;
+    return { ...agent, status, completedAt: at };
+  });
+  return changed ? next : agents;
+}
+
 function updatePlanSlice(
   plan: PlanState | null,
   event: NormalizedEvent,
@@ -344,10 +370,19 @@ function reduceInput(s: ParserState, input: ReducerInput, deps: ReducerDeps): Pa
   }
 
   if (input.kind === 'turn_end') {
+    const closingTurnId = s.transcript.active?.id ?? null;
     const transcript = closeActive(s.transcript, input.at, input.outcome);
-    return transcript === s.transcript
-      ? { ...s, segment: initialSegment() }
-      : { ...s, transcript, segment: initialSegment() };
+    if (transcript === s.transcript) return { ...s, segment: initialSegment() };
+    // [XG-CUSTOM 2026-11-28] turn 结束统一收口：把**本轮**起的、还在 running 的前台
+    //   子代理行一起结掉。provider 的完成态常常只发 `tool_call_update`（聊天行能翻），
+    //   而 `agents` 切片只认 `subagent` / `subagent_update` ⇒ 不收口就永远 running，
+    //   中控台据此数「子代理 N 在跑」（真机 sxsj 永康医院：turn 已 quiesced，仍挂 6 行）。
+    //   后台子代理（background===true）按设计跨轮存活，不动；别的轮起的行也不动。
+    const agents =
+      closingTurnId === null
+        ? s.agents
+        : settleAgentsForTurn(s.agents, closingTurnId, input.outcome, input.at);
+    return { ...s, transcript, agents, segment: initialSegment() };
   }
 
   const event =
