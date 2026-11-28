@@ -42,8 +42,12 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
         const running = agents.filter(
           (agent) =>
             agent.status === 'running' &&
-            (!agent.startedAt ||
-              now - agent.startedAt < (agent.background === true ? AGENT_TTL_BG_MS : AGENT_TTL_FG_MS))
+            // [XG-CUSTOM 2026-11-27] **没有 startedAt 一律不算在跑**：
+            //   旧写法 `!agent.startedAt || ...` 会把缺时间戳的行永远当成在跑（真机：从昨天起一直在显示）。
+            //   宁可少显示一行，也不谎报「在跑」。
+            !!agent.startedAt &&
+            now - agent.startedAt <
+              (agent.background === true ? AGENT_TTL_BG_MS : AGENT_TTL_FG_MS)
         );
         if (running.length === 0) return [];
         const title =

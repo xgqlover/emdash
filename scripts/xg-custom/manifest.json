@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 551,
-    "markers": 3283,
+    "markers": 3284,
     "newFiles": 180,
     "modifiedFiles": 371
   },
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "7b9ccaabd7ba829e1da8798e5ea4ef6b49edca0e",
+      "hash": "9e1663b5249f7badd2ccebc611e9644594f4656c",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -2325,8 +2325,8 @@
       ],
       "hash": "d37e65a75c57688b9e12e3784ccec2884713b8f2",
       "origin": "new",
-      "firstCommit": "",
-      "lastCommit": "",
+      "firstCommit": "c3361c6d4|2026-11-28|feat(spine-archive): 接线 + 视图运行时注册（防御式 listing 探测；入口待挂）",
+      "lastCommit": "c3361c6d4|2026-11-28|feat(spine-archive): 接线 + 视图运行时注册（防御式 listing 探测；入口待挂）",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive-view.tsx": {
@@ -2367,8 +2367,8 @@
       ],
       "hash": "debe785e8c1aa1cbd643e920959ee04718b7317b",
       "origin": "new",
-      "firstCommit": "",
-      "lastCommit": "",
+      "firstCommit": "c3361c6d4|2026-11-28|feat(spine-archive): 接线 + 视图运行时注册（防御式 listing 探测；入口待挂）",
+      "lastCommit": "c3361c6d4|2026-11-28|feat(spine-archive): 接线 + 视图运行时注册（防御式 listing 探测；入口待挂）",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/contributions/browser.ts": {
@@ -6136,18 +6136,20 @@
       "note": "workspace detail 定制（原生化）"
     },
     "apps/emdash-desktop/src/core/features/xg-console/browser/console-section.tsx": {
-      "markers": 3,
+      "markers": 4,
       "lines": [
         1,
         19,
-        32
+        32,
+        45
       ],
       "anchors": [
         "import { useEffect, useState } from 'react';",
         "const dotBase = useXgDotBase();",
-        "const AGENT_TTL_FG_MS = 5 * 60 * 1000;"
+        "const AGENT_TTL_FG_MS = 5 * 60 * 1000;",
+        "if (running.length === 0) return [];"
       ],
-      "hash": "743d1a4cf9a8e6bb855f049d0a73d9a00055c025",
+      "hash": "6c01fcec9bbb767045a56697ff238a4333853cbd",
       "origin": "new",
       "firstCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
       "lastCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
