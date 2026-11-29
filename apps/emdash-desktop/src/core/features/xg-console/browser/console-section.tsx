@@ -158,16 +158,18 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
                 {runningBackground > 0 && <span className="text-[11px]">后台 {runningBackground}</span>}
               </div>
               {agentRows.length === 0 && (
-                <div className="mt-1 text-[11px] opacity-60">没有运行中的子代理</div>
-                <div className="mt-1">
-                  <button
-                    type="button"
-                    className="text-[11px] underline opacity-70 hover:opacity-100"
-                    onClick={() => navigate(xgSpineArchiveViewDef({}))}
-                  >
-                    查看历史归档（只读）
-                  </button>
-                </div>
+                <>
+                  <div className="mt-1 text-[11px] opacity-60">没有运行中的子代理</div>
+                  <div className="mt-1">
+                    <button
+                      type="button"
+                      className="text-[11px] underline opacity-70 hover:opacity-100"
+                      onClick={() => navigate(xgSpineArchiveViewDef({}))}
+                    >
+                      查看历史归档（只读）
+                    </button>
+                  </div>
+                </>
               )}
               {agentRows.slice(0, 4).map(({ conversationId, title, running }) => (
                 <div key={conversationId} className="mt-1">
