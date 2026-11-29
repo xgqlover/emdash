@@ -14,6 +14,7 @@
 #
 # 用法: bash scripts/xg-package-linux.sh            # 打完**校验通过**才替换到 release/
 #       XG_ALLOW_DIRTY=1 bash scripts/xg-package-linux.sh   # 明知有别人的 WIP 也要打（会编进包）
+#       XG_ALLOW_AHEAD=1 bash scripts/xg-package-linux.sh   # 本地落后/分叉镜像时也打（只放宽 pre-check ①，② 脏树仍会拦）
 # 退出码: 0 = 已打出并校验通过的包；非 0 = 没打成 / 校验没过（**不会**动 release/ 里在用的包）
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1

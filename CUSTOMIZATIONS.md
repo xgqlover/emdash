@@ -2166,3 +2166,29 @@ better-sqlite3 12→13.2.0、drizzle-orm 0.32→0.45.4；`@agentclientprotocol/s
   `--upstream-diff` 重叠 0（基线即当前上游）。`pre-merge-commit` 现在 rc=0。
 
 **以后合上游的固定顺序**：`--upstream-diff`（看重放清单）→ merge → 手解冲突 → `--record` → `--check` 绿。
+
+## [XG-CUSTOM 2026-11-29] 打包前检查：本地领先不再拦（① 改口径 + `XG_ALLOW_AHEAD`）
+
+**病根**：`xg-pre-package.sh` ① 原来是「本地 HEAD ≠ 镜像 main ⇒ 失败」。但我们是**本地打包**，fork 镜像
+本来就该落后——于是每次正常出包都得先 `XG_ALLOW_DIRTY=1`。而那个开关在 wrapper 里是 `--force`，
+**会连 ② 脏树闸一起绕过** ⇒「领先打包」和「带 WIP 打包」被绑成同一个开关。11-28 那 13 个未提交文件
+能进包，通道就是这里。
+
+**改法**（`scripts/xg-pre-package.sh` ①）：
+- 领先（`ahead>0, behind=0`）→ ⚠️ 警告，**不拦**；本地打包常态；
+- 落后（`behind>0`）/ 分叉 → ❌ 失败（先 pull/变基对齐）；
+- 确实要跨越落后/分叉 → 独立的 `XG_ALLOW_AHEAD=1`，**只放宽 ①，② 照查**；
+- 远端 commit 不在本地对象库时先补一次 `git fetch xgqlover main`，仍拿不到就只警告。
+
+**判据（2026-11-29 实测）**：
+
+| 场景 | 结果 |
+|---|---|
+| 真仓：领先镜像 69 提交 | ⚠️ 不拦，rc=0（②干净、版本放行时） |
+| 沙盒：落后 1 提交 | ❌ rc=1 |
+| 沙盒：分叉（领先 1 / 落后 1） | ❌ rc=1 |
+| 沙盒：落后 1 + `XG_ALLOW_AHEAD=1` | ⚠️ rc=0 |
+| 沙盒：落后 1 + `XG_ALLOW_AHEAD=1` + 脏树 | ❌ rc=1（② 仍拦，证明两个开关已解耦） |
+
+**用法**：正常本地打包**不需要任何开关**；只有落后/分叉镜像时用 `XG_ALLOW_AHEAD=1`；
+`XG_ALLOW_DIRTY=1` 只留给「明知有 WIP 也要打」，它仍然是 `--force`。
