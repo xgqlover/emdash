@@ -1,6 +1,6 @@
 {
- "upstream_base": "ccc6cce4a41627deb6888db6763f3de5ff0e4e08",
- "head": "8635269bfd76066bb6ad8dbacbcb0b510406389c",
+ "upstream_base": "e8bd371a632f1c5013b203beaef6fe8f3c15a5bd",
+ "head": "aad5a5b754645e934ea94a3320bb8a084ed4b19b",
  "customizations": "/persistent/home/xgqlover/天天项上/五层四维记忆系统/emdash/CUSTOMIZATIONS.md",
  "files": {
   ".githooks/post-merge": {
@@ -1848,16 +1848,24 @@
    "marker": 0
   },
   ".github/workflows/release-prod.yml": {
-   "sha": "84075eb347819618",
+   "sha": "85bba60e01c663d6",
    "marker": 4
   },
   ".gitignore": {
-   "sha": "004ea0aade0d7eee",
+   "sha": "a9e4b0589c420586",
    "marker": 2
   },
+  "CUSTOMIZATIONS-LEDGER.json": {
+   "sha": "b075f008951bb74d",
+   "marker": 498
+  },
+  "CUSTOMIZATIONS-LEDGER.md": {
+   "sha": "c036e60a4028b596",
+   "marker": 498
+  },
   "CUSTOMIZATIONS.md": {
-   "sha": "142dbeabfecf6205",
-   "marker": 54
+   "sha": "bc1763d837217128",
+   "marker": 58
   },
   "apps/emdash-desktop/electron-builder.config.ts": {
    "sha": "9e52cd2ca7eae2cb",
@@ -1868,7 +1876,7 @@
    "marker": 3
   },
   "apps/emdash-desktop/package.json": {
-   "sha": "d02b725a5152ffda",
+   "sha": "4c6b38b21f9d58ea",
    "marker": 1
   },
   "apps/emdash-desktop/scripts/release/lib/config.ts": {
@@ -1924,8 +1932,8 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/automations/browser/builtin-catalog.ts": {
-   "sha": "0edd1bb06746748e",
-   "marker": 0
+   "sha": "d7c47f7c7fb11f21",
+   "marker": 1
   },
   "apps/emdash-desktop/src/core/features/automations/browser/components/AutomationDetailView.tsx": {
    "sha": "b463bc67c0bdf8d9",
@@ -2099,8 +2107,36 @@
    "sha": "7dd0f66160b91f59",
    "marker": 2
   },
+  "apps/emdash-desktop/src/core/features/conversations/api/browser/conversation-manager.ts": {
+   "sha": "0c38c34869359a0a",
+   "marker": 0
+  },
+  "apps/emdash-desktop/src/core/features/conversations/api/browser/conversation-title-utils.ts": {
+   "sha": "b88e96b94c00e6d3",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/api/browser/fork-conversation.test.ts": {
+   "sha": "bbc7a1f1c521ab0e",
+   "marker": 0
+  },
+  "apps/emdash-desktop/src/core/features/conversations/api/browser/fork-conversation.ts": {
+   "sha": "e20ae6cebeb03dc0",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/api/contract.ts": {
+   "sha": "3ceee11c7ea91039",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/api/node/host-index.ts": {
+   "sha": "3eb4ef4f8696336c",
+   "marker": 0
+  },
+  "apps/emdash-desktop/src/core/features/conversations/api/node/registry/conversation-registry.ts": {
+   "sha": "913f140b9badf045",
+   "marker": 0
+  },
   "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx": {
-   "sha": "7c6122572390a94b",
+   "sha": "23c180b78fd991c2",
    "marker": 45
   },
   "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-registry.ts": {
@@ -2112,8 +2148,8 @@
    "marker": 2
   },
   "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-store.ts": {
-   "sha": "eb107b4412e8af5b",
-   "marker": 3
+   "sha": "99d903deffb54114",
+   "marker": 6
   },
   "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-live-session.ts": {
    "sha": "1759ea258130faf5",
@@ -2148,11 +2184,27 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/conversations/browser/create-conversation-modal.tsx": {
-   "sha": "76d0dd9398243d0d",
-   "marker": 4
+   "sha": "b227da606b4ad776",
+   "marker": 5
   },
   "apps/emdash-desktop/src/core/features/conversations/browser/expert-handoff-modal.tsx": {
    "sha": "3d9f646a275b1647",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive-view-runtime.tsx": {
+   "sha": "21cadcff49ff963c",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive-view.tsx": {
+   "sha": "b8f38a4830cd8222",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive/spine-archive-store.ts": {
+   "sha": "562a68f8530c0c4f",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive/spine-archive-wiring.ts": {
+   "sha": "3476e1516ae3f3ab",
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/conversations/contributions/browser.ts": {
@@ -2169,6 +2221,42 @@
   },
   "apps/emdash-desktop/src/core/features/conversations/contributions/settings.ts": {
    "sha": "b486311f68b94ebf",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/contributions/views.ts": {
+   "sha": "78ae1bb9311f6049",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/node/createConversation.test.ts": {
+   "sha": "6eb635651c6c61b5",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/node/createConversation.ts": {
+   "sha": "f255f2f2d4b406d6",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/node/sync/apply-conversation-snapshot.db.test.ts": {
+   "sha": "9776cd0acc62c4d9",
+   "marker": 0
+  },
+  "apps/emdash-desktop/src/core/features/conversations/node/sync/apply-conversation-snapshot.ts": {
+   "sha": "017c0a8ca1e2270f",
+   "marker": 0
+  },
+  "apps/emdash-desktop/src/core/features/conversations/node/sync/conversation-backfill.ts": {
+   "sha": "75b2ab9a4128ec08",
+   "marker": 0
+  },
+  "apps/emdash-desktop/src/core/features/conversations/node/sync/conversation-backfill.xg.test.ts": {
+   "sha": "d445c7cce0b61ba1",
+   "marker": 0
+  },
+  "apps/emdash-desktop/src/core/features/conversations/node/sync/conversation-sync-service.ts": {
+   "sha": "546f0932355fee88",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/conversations/node/wire-controller.ts": {
+   "sha": "6f75e91271c6aaee",
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/dev-perf/browser/DevProcessPanelModal.tsx": {
@@ -2208,7 +2296,7 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/expert-roster/browser/expert-roster-view.tsx": {
-   "sha": "1bba2b483191759f",
+   "sha": "3860f3fbece9a8a8",
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/expert-roster/contributions/browser.ts": {
@@ -2228,8 +2316,8 @@
    "marker": 2
   },
   "apps/emdash-desktop/src/core/features/handoff/browser/handoff-view.tsx": {
-   "sha": "e290f78ff948eb76",
-   "marker": 6
+   "sha": "ad00314f9fcf25cd",
+   "marker": 8
   },
   "apps/emdash-desktop/src/core/features/handoff/contributions/browser.ts": {
    "sha": "77e18e68d36577bd",
@@ -2355,6 +2443,22 @@
    "sha": "cb92226f0478318a",
    "marker": 5
   },
+  "apps/emdash-desktop/src/core/features/mcp-app/browser/mcp-app-rpc.ts": {
+   "sha": "a4192c439805c3eb",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/mcp-app/browser/mcp-app-view.tsx": {
+   "sha": "947a1baa01704f39",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/mcp-app/contributions/browser.ts": {
+   "sha": "2980bf4edc96008e",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/mcp-app/contributions/views.ts": {
+   "sha": "584f423bff66642c",
+   "marker": 1
+  },
   "apps/emdash-desktop/src/core/features/mcp/browser/components/McpCard.tsx": {
    "sha": "56e523e9ff1c8dcd",
    "marker": 1
@@ -2432,7 +2536,7 @@
    "marker": 5
   },
   "apps/emdash-desktop/src/core/features/projects/browser/components/pr-view/pr-view.tsx": {
-   "sha": "b32453fc6e546445",
+   "sha": "ce777ee4e90ab64b",
    "marker": 3
   },
   "apps/emdash-desktop/src/core/features/projects/browser/components/project-error-details.tsx": {
@@ -2732,7 +2836,7 @@
    "marker": 2
   },
   "apps/emdash-desktop/src/core/features/source-control/browser/diff-view/changes-panel/pr-section.tsx": {
-   "sha": "27aa2daedbd03b3b",
+   "sha": "c1dff17a0575faf2",
    "marker": 4
   },
   "apps/emdash-desktop/src/core/features/source-control/browser/diff-view/changes-panel/staged-section.tsx": {
@@ -2776,8 +2880,8 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/source-control/contributions/browser/changes-panel.tsx": {
-   "sha": "6da0a5bc0a679399",
-   "marker": 1
+   "sha": "8a25c716cb6bceae",
+   "marker": 2
   },
   "apps/emdash-desktop/src/core/features/tasks/api/browser/create-task-modal/use-task-name.ts": {
    "sha": "c7e848e7d8c753e0",
@@ -2839,6 +2943,10 @@
    "sha": "50a269d8add68dde",
    "marker": 3
   },
+  "apps/emdash-desktop/src/core/features/tasks/browser/kaneo-task-badge.tsx": {
+   "sha": "14bff3a99c993369",
+   "marker": 2
+  },
   "apps/emdash-desktop/src/core/features/tasks/browser/main-panel.tsx": {
    "sha": "e213794c49fa2526",
    "marker": 1
@@ -2876,11 +2984,11 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/tasks/browser/task-scope.tsx": {
-   "sha": "cd0f0dc34779bc78",
-   "marker": 6
+   "sha": "b364e06de7d6b973",
+   "marker": 9
   },
   "apps/emdash-desktop/src/core/features/tasks/browser/task-titlebar.tsx": {
-   "sha": "c785bb0352a7f0d3",
+   "sha": "fe698d7b06bf6214",
    "marker": 5
   },
   "apps/emdash-desktop/src/core/features/tasks/contributions/browser/project-selector.tsx": {
@@ -2899,8 +3007,24 @@
    "sha": "7cb91554dabea941",
    "marker": 1
   },
+  "apps/emdash-desktop/src/core/features/tasks/contributions/commands.ts": {
+   "sha": "ea510383c863c2ea",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/tasks/contributions/palette.ts": {
+   "sha": "f01465395bc7d1f2",
+   "marker": 0
+  },
   "apps/emdash-desktop/src/core/features/tasks/contributions/scopes.ts": {
    "sha": "7c8393784e32d3c9",
+   "marker": 2
+  },
+  "apps/emdash-desktop/src/core/features/tasks/node/operations/createTask.ts": {
+   "sha": "7a8ca53909696d1d",
+   "marker": 2
+  },
+  "apps/emdash-desktop/src/core/features/tasks/node/task-cabin-bridge.ts": {
+   "sha": "a321cd39bd3d83b4",
    "marker": 2
   },
   "apps/emdash-desktop/src/core/features/terminals/browser/task-terminal/terminal-drawer-tab-bar.tsx": {
@@ -2992,8 +3116,8 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/core/features/workbench/browser/sidebar/left-sidebar.tsx": {
-   "sha": "4a85a7db8459691a",
-   "marker": 10
+   "sha": "de8c8d2f001fea3d",
+   "marker": 12
   },
   "apps/emdash-desktop/src/core/features/workbench/browser/sidebar/project-item.tsx": {
    "sha": "1866bd632a5ec1fe",
@@ -3035,9 +3159,33 @@
    "sha": "11cb8c38c68f5dfb",
    "marker": 1
   },
-  "apps/emdash-desktop/src/core/features/xiangwo/browser/xiangwo-view.tsx": {
-   "sha": "4b1bd46aeeb8a322",
+  "apps/emdash-desktop/src/core/features/xg-console/browser/console-section.tsx": {
+   "sha": "0f9ad2c8b444c932",
    "marker": 6
+  },
+  "apps/emdash-desktop/src/core/features/xg-console/browser/console-view.tsx": {
+   "sha": "73f6c210d3ed9f8f",
+   "marker": 11
+  },
+  "apps/emdash-desktop/src/core/features/xg-console/browser/dot-base.ts": {
+   "sha": "e87dc0c1da283900",
+   "marker": 2
+  },
+  "apps/emdash-desktop/src/core/features/xg-console/browser/master-view.tsx": {
+   "sha": "4adf9915a132914b",
+   "marker": 2
+  },
+  "apps/emdash-desktop/src/core/features/xg-console/contributions/browser.ts": {
+   "sha": "698025c3ba5d9d37",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/xg-console/contributions/views.ts": {
+   "sha": "31da4f05c1953e7b",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/features/xiangwo/browser/xiangwo-view.tsx": {
+   "sha": "62b74661ce6d52c9",
+   "marker": 8
   },
   "apps/emdash-desktop/src/core/features/xiangwo/contributions/browser.ts": {
    "sha": "ebe51640469ac4e2",
@@ -3048,8 +3196,8 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/core/manifests/browser/browser-contributions.ts": {
-   "sha": "e3742d0c209673f7",
-   "marker": 5
+   "sha": "c686408319131f73",
+   "marker": 6
   },
   "apps/emdash-desktop/src/core/manifests/browser/view-catalog.ts": {
    "sha": "0c90204e6294b69a",
@@ -3095,12 +3243,16 @@
    "sha": "af8915a306e5816f",
    "marker": 8
   },
+  "apps/emdash-desktop/src/core/primitives/conversations/api/conversations.ts": {
+   "sha": "59e6c58458f4dfc8",
+   "marker": 2
+  },
   "apps/emdash-desktop/src/core/primitives/desktop-host/api/host-contract.ts": {
-   "sha": "502a503502a873ac",
+   "sha": "d2a63268dfcefdce",
    "marker": 25
   },
   "apps/emdash-desktop/src/core/primitives/desktop-host/browser/host-client.ts": {
-   "sha": "ac767c5fe44d71e7",
+   "sha": "bf9b1742d158ad24",
    "marker": 13
   },
   "apps/emdash-desktop/src/core/primitives/telemetry/api/telemetry.ts": {
@@ -3128,8 +3280,8 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/core/services/hosts/node/connection-supervisor.ts": {
-   "sha": "c3dae689ee828638",
-   "marker": 12
+   "sha": "c0b2ba80d24267b4",
+   "marker": 14
   },
   "apps/emdash-desktop/src/core/services/hosts/node/host-runtime-connection.test.ts": {
    "sha": "7e563d8bac63afd8",
@@ -3145,6 +3297,18 @@
   },
   "apps/emdash-desktop/src/core/services/pull-requests/browser/pull-request-list-view.ts": {
    "sha": "d3adf0c5f824a197",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/services/xg-dot-base/api/dot-base.ts": {
+   "sha": "fca30141ab0ce113",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/services/xg-dot-base/browser/dot-base.ts": {
+   "sha": "7f95fae90976b908",
+   "marker": 1
+  },
+  "apps/emdash-desktop/src/core/services/xg-dot-base/node/dot-base.ts": {
+   "sha": "07353cff9cc539a0",
    "marker": 1
   },
   "apps/emdash-desktop/src/entry/main.ts": {
@@ -3164,15 +3328,15 @@
    "marker": 3
   },
   "apps/emdash-desktop/src/main/bootstrap/boot/phases/services.ts": {
-   "sha": "20e333576700535a",
-   "marker": 15
+   "sha": "b0e3cd74d804d470",
+   "marker": 16
   },
   "apps/emdash-desktop/src/main/bootstrap/boot/wiring.ts": {
-   "sha": "0760f8aa4e3c7d15",
+   "sha": "15f2c695b0502806",
    "marker": 51
   },
   "apps/emdash-desktop/src/main/core/app/service.ts": {
-   "sha": "a50cebafe26b2200",
+   "sha": "907dfe5a73a5f219",
    "marker": 1
   },
   "apps/emdash-desktop/src/main/gateway/runtime-broker.ts": {
@@ -3188,7 +3352,7 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/main/host/browser/browser-webcontents-registry.ts": {
-   "sha": "4224f36d526e13b2",
+   "sha": "a5212706d8baabbb",
    "marker": 2
   },
   "apps/emdash-desktop/src/main/host/browser/controller.ts": {
@@ -3280,8 +3444,12 @@
    "marker": 1
   },
   "apps/emdash-desktop/src/main/host/secrets/encrypted-app-secrets-store.ts": {
-   "sha": "c7db5e1bc1b35cef",
-   "marker": 2
+   "sha": "4ef5e9736382bb09",
+   "marker": 3
+  },
+  "apps/emdash-desktop/src/main/host/task-api-server.ts": {
+   "sha": "67c90d69377763a9",
+   "marker": 0
   },
   "apps/emdash-desktop/src/main/host/updates/update-service.test.ts": {
    "sha": "1ac70be62ecff52f",
@@ -3292,7 +3460,7 @@
    "marker": 2
   },
   "apps/emdash-desktop/src/main/host/window.ts": {
-   "sha": "81b25c8032c11a97",
+   "sha": "e0fadc01ca13e53f",
    "marker": 30
   },
   "apps/emdash-desktop/src/main/host/xiangwo-chat-target.test.ts": {
@@ -3468,7 +3636,7 @@
    "marker": 3
   },
   "apps/emdash-desktop/src/renderer/tests/browser/modal-catalog.test.ts": {
-   "sha": "80599c46fbeb0a9d",
+   "sha": "a15c5b7eb2f1b856",
    "marker": 3
   },
   "apps/emdash-desktop/tsconfig.node.json": {
@@ -3495,9 +3663,61 @@
    "sha": "6799d481013c3249",
    "marker": 2
   },
+  "apps/workspace-server/src/wire/xg_ws_create_worktree.ts": {
+   "sha": "225852de00a3d00a",
+   "marker": 3
+  },
   "docs/xg-custom-baselines/manifest-pre-update-20261026-143911.json": {
    "sha": "b73b3bc9e28657ff",
    "marker": 479
+  },
+  "packages/chat-ui/src/ChatRoot.tsx": {
+   "sha": "e52171be8ab4baab",
+   "marker": 0
+  },
+  "packages/chat-ui/src/chat-view.contract.test.tsx": {
+   "sha": "388170678bdbfdf5",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/engine/block-frame.css.ts": {
+   "sha": "eef41ac37c928d31",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/primitives/BlockStackView.tsx": {
+   "sha": "5f09a4c124feaae9",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/rows/markdown/code/Code.tsx": {
+   "sha": "d70c4cba0439ed31",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/rows/markdown/code/code.def.tsx": {
+   "sha": "e7b1b7678f638dd5",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/rows/markdown/mermaid/mermaid.def.tsx": {
+   "sha": "806e7a568d9e3d2c",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/rows/markdown/prose/Prose.tsx": {
+   "sha": "dface855234d6c15",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/rows/markdown/prose/layout.ts": {
+   "sha": "54abbac956507174",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/rows/markdown/prose/prose.css.ts": {
+   "sha": "cf9296056465c2ea",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/rows/markdown/prose/prose.def.tsx": {
+   "sha": "f7083c5fafa7425e",
+   "marker": 0
+  },
+  "packages/chat-ui/src/components/rows/message/assistant-ask.tsx": {
+   "sha": "d3aa94d7e69e89ec",
+   "marker": 1
   },
   "packages/chat-ui/src/components/rows/message/assistant-images.css.ts": {
    "sha": "859cc9ee56756371",
@@ -3511,21 +3731,33 @@
    "sha": "d4191d5a8202b076",
    "marker": 11
   },
+  "packages/chat-ui/src/components/rows/message/assistant-run.tsx": {
+   "sha": "1cccdfeb5ae16fc4",
+   "marker": 1
+  },
   "packages/chat-ui/src/components/rows/message/message.css.ts": {
    "sha": "bce94831f0b9167b",
    "marker": 1
   },
   "packages/chat-ui/src/components/rows/message/message.def.tsx": {
-   "sha": "b7a9129d5de191a0",
+   "sha": "7e104e279c196489",
    "marker": 14
   },
   "packages/chat-ui/src/components/rows/resource-link/ResourceLink.tsx": {
    "sha": "bbe2bddb417f964d",
    "marker": 3
   },
+  "packages/chat-ui/src/core/layout/layout-types.ts": {
+   "sha": "dcf508365ac63afd",
+   "marker": 0
+  },
   "packages/chat-ui/src/model.ts": {
    "sha": "9dd48b9d372c5b42",
    "marker": 5
+  },
+  "packages/core/package.json": {
+   "sha": "c2a1e3d118b91852",
+   "marker": 0
   },
   "packages/core/src/primitives/acp-transcript/api/normalized-event.ts": {
    "sha": "8f679d1a460cca51",
@@ -3542,6 +3774,14 @@
   "packages/core/src/primitives/skills/api/types.ts": {
    "sha": "9a26d33632bddc4b",
    "marker": 2
+  },
+  "packages/core/src/runtimes/acp/api/contract.ts": {
+   "sha": "2275de7a1fd8cab2",
+   "marker": 1
+  },
+  "packages/core/src/runtimes/acp/api/errors.ts": {
+   "sha": "12ad39a7f8a97ca5",
+   "marker": 3
   },
   "packages/core/src/runtimes/acp/api/models/turns/index.ts": {
    "sha": "6ea4ab447809d6da",
@@ -3567,13 +3807,17 @@
    "sha": "0b2b2a9e1e24140d",
    "marker": 2
   },
+  "packages/core/src/runtimes/acp/api/reducer/acp-transcript-parser.test.ts": {
+   "sha": "56348d6e4fb2d6c6",
+   "marker": 1
+  },
   "packages/core/src/runtimes/acp/api/reducer/decode.test.ts": {
-   "sha": "999b3cecc4476a52",
-   "marker": 5
+   "sha": "477c95488619a376",
+   "marker": 6
   },
   "packages/core/src/runtimes/acp/api/reducer/decode.ts": {
-   "sha": "6c55239059e76e62",
-   "marker": 6
+   "sha": "217d077806966fbf",
+   "marker": 7
   },
   "packages/core/src/runtimes/acp/api/reducer/event-routing.ts": {
    "sha": "099b19a66ff7cb13",
@@ -3584,15 +3828,31 @@
    "marker": 1
   },
   "packages/core/src/runtimes/acp/api/reducer/item-fold.ts": {
-   "sha": "a4e0f4959bfd04a1",
+   "sha": "8ec8bd04dc4a75e7",
    "marker": 6
+  },
+  "packages/core/src/runtimes/acp/api/reducer/reducer.ts": {
+   "sha": "bae0061fa4828a19",
+   "marker": 2
+  },
+  "packages/core/src/runtimes/acp/api/schemas.ts": {
+   "sha": "f161d5498d703cf0",
+   "marker": 1
   },
   "packages/core/src/runtimes/acp/api/transport.ts": {
    "sha": "705b7f50ea358a7a",
    "marker": 2
   },
   "packages/core/src/runtimes/acp/node/acp-test-support.ts": {
-   "sha": "afa67de4d72a3ab7",
+   "sha": "494ff645f9113fe5",
+   "marker": 2
+  },
+  "packages/core/src/runtimes/acp/node/agent-ports/agent-client.ts": {
+   "sha": "cd739fddc8f18dae",
+   "marker": 0
+  },
+  "packages/core/src/runtimes/acp/node/api/procedures.ts": {
+   "sha": "d63c107d8b24c2b4",
    "marker": 1
   },
   "packages/core/src/runtimes/acp/node/connection/acp-agent-connection.test.ts": {
@@ -3600,8 +3860,16 @@
    "marker": 1
   },
   "packages/core/src/runtimes/acp/node/connection/acp-agent-connection.ts": {
-   "sha": "a5d535a80b823ba0",
+   "sha": "eec732e1e64fdf28",
    "marker": 3
+  },
+  "packages/core/src/runtimes/acp/node/connection/source.test.ts": {
+   "sha": "7b1c932bcdc21166",
+   "marker": 0
+  },
+  "packages/core/src/runtimes/acp/node/connection/source.ts": {
+   "sha": "407f26582620875e",
+   "marker": 0
   },
   "packages/core/src/runtimes/acp/node/node/child-process-host.ts": {
    "sha": "77f970ad72c60ce2",
@@ -3611,21 +3879,37 @@
    "sha": "a0835bc65cce1159",
    "marker": 1
   },
-  "packages/core/src/runtimes/acp/node/runtime/session-manager.test.ts": {
-   "sha": "fc97ecf277e11e67",
+  "packages/core/src/runtimes/acp/node/runtime/mcp-servers.ts": {
+   "sha": "7b09f1dd39225be2",
    "marker": 0
   },
+  "packages/core/src/runtimes/acp/node/runtime/runtime.ts": {
+   "sha": "7cc6afc16de9869e",
+   "marker": 1
+  },
+  "packages/core/src/runtimes/acp/node/runtime/session-manager.test.ts": {
+   "sha": "ab633500e12b67a3",
+   "marker": 1
+  },
   "packages/core/src/runtimes/acp/node/runtime/session-manager.ts": {
-   "sha": "806b904ff4d62363",
-   "marker": 3
+   "sha": "663ddd31786b7525",
+   "marker": 4
+  },
+  "packages/core/src/runtimes/acp/node/runtime/session-materializer.ts": {
+   "sha": "d647ad0c17e6f090",
+   "marker": 2
   },
   "packages/core/src/runtimes/acp/node/runtime/types.ts": {
    "sha": "fe4a9ddb5ffe8c0c",
    "marker": 0
   },
-  "packages/core/src/runtimes/acp/node/session/cell.ts": {
-   "sha": "b21965c337e9018c",
+  "packages/core/src/runtimes/acp/node/session/cell-deps.ts": {
+   "sha": "61a8ac085f709885",
    "marker": 0
+  },
+  "packages/core/src/runtimes/acp/node/session/cell.ts": {
+   "sha": "9218f61816a66e62",
+   "marker": 1
   },
   "packages/core/src/runtimes/acp/node/session/ocr-bridge.ts": {
    "sha": "ff2bd64bde04a689",
@@ -3679,13 +3963,37 @@
    "sha": "d344a20753442b53",
    "marker": 1
   },
+  "packages/core/src/runtimes/conversations/api/schemas.ts": {
+   "sha": "eea3ab2f5aba166e",
+   "marker": 1
+  },
+  "packages/core/src/runtimes/conversations/node/runtime.ts": {
+   "sha": "8c7abe2506a1b7fa",
+   "marker": 0
+  },
   "packages/core/src/runtimes/files/node/allocation/allocation-graph.ts": {
    "sha": "f15cb2103ddf02fa",
    "marker": 3
   },
+  "packages/core/src/runtimes/files/node/fs/file-system.ts": {
+   "sha": "e4967b6029465979",
+   "marker": 3
+  },
+  "packages/core/src/runtimes/files/node/fs/read-budget.ts": {
+   "sha": "cf154763681a3d3f",
+   "marker": 1
+  },
   "packages/core/src/runtimes/workspace-registry/node/persistence/payload-codecs.ts": {
    "sha": "2afa12c601acafbc",
    "marker": 2
+  },
+  "packages/core/src/services/agent-plugins/api/plugins/capabilities/acp.ts": {
+   "sha": "e626a91d94d47d4c",
+   "marker": 2
+  },
+  "packages/core/src/services/agent-plugins/api/plugins/index.ts": {
+   "sha": "bf0db15b223e664c",
+   "marker": 0
   },
   "packages/core/src/services/runtime-broker/api/runtime-client-binding.ts": {
    "sha": "e1f0c88700f3de22",
@@ -3695,6 +4003,22 @@
    "sha": "fc44a768457a56d3",
    "marker": 1
   },
+  "packages/plugins/package.json": {
+   "sha": "400eeda1da2e07c6",
+   "marker": 0
+  },
+  "packages/plugins/src/agents/helpers/acp-stdio.test.ts": {
+   "sha": "4496b6f304ff8def",
+   "marker": 5
+  },
+  "packages/plugins/src/agents/helpers/acp-stdio.ts": {
+   "sha": "868a093a2f6bbc2e",
+   "marker": 1
+  },
+  "packages/plugins/src/agents/impl/codex/acp.test.ts": {
+   "sha": "a7466275e41aedb9",
+   "marker": 0
+  },
   "packages/plugins/src/agents/impl/deepseek/icon.ts": {
    "sha": "59a31eeaf58c597e",
    "marker": 1
@@ -3703,8 +4027,16 @@
    "sha": "c1642020b2230ead",
    "marker": 2
   },
+  "packages/plugins/src/agents/impl/kb/icon.ts": {
+   "sha": "eacacf7332a6ddec",
+   "marker": 1
+  },
+  "packages/plugins/src/agents/impl/kb/index.ts": {
+   "sha": "0c92f7b2dba95c4a",
+   "marker": 2
+  },
   "packages/plugins/src/agents/impl/native-acp.test.ts": {
-   "sha": "a060341d3667c465",
+   "sha": "e2a9470124ffa79e",
    "marker": 1
   },
   "packages/plugins/src/agents/impl/xiangwo-babado/index.ts": {
@@ -3760,8 +4092,8 @@
    "marker": 4
   },
   "packages/plugins/src/agents/registry.ts": {
-   "sha": "cd8d5f30a00222cc",
-   "marker": 4
+   "sha": "bf9c27d231d96ebd",
+   "marker": 6
   },
   "packages/plugins/src/skills/README.md": {
    "sha": "0017befcd6149c5c",
@@ -3791,12 +4123,20 @@
    "sha": "bf812c8ca32818ba",
    "marker": 1
   },
+  "packages/plugins/tooling/fixtures/acp/recording-client.ts": {
+   "sha": "06dc71164172a97e",
+   "marker": 0
+  },
   "packages/shared/src/index.ts": {
-   "sha": "2f4ce553c93fc80d",
+   "sha": "0c23aee0710b4d9f",
    "marker": 1
   },
   "packages/shared/src/lifecycle.ts": {
    "sha": "d6f3b5b004d915b4",
+   "marker": 1
+  },
+  "packages/shared/src/xiangwo-ask.ts": {
+   "sha": "83ae0476bdf5eee8",
    "marker": 1
   },
   "packages/shared/src/xiangwo-images.test.ts": {
@@ -3807,12 +4147,16 @@
    "sha": "51b7d5b7040bff86",
    "marker": 5
   },
+  "packages/shared/src/xiangwo-run.ts": {
+   "sha": "2905c58f18a990b7",
+   "marker": 1
+  },
   "packages/wire/src/api/client.ts": {
    "sha": "78457f3b86897c54",
    "marker": 4
   },
   "packages/wire/src/api/connect.ts": {
-   "sha": "da08905c0a7959a7",
+   "sha": "b315bf3739e9fc04",
    "marker": 8
   },
   "packages/wire/src/api/connection-robustness.test.ts": {
@@ -3872,7 +4216,7 @@
    "marker": 3
   },
   "pnpm-lock.yaml": {
-   "sha": "720802430b398085",
+   "sha": "7b3aa6e181f4f57a",
    "marker": 0
   },
   "scripts/xg-custom/README.md": {
@@ -3884,8 +4228,16 @@
    "marker": 13
   },
   "scripts/xg-custom/manifest.json": {
-   "sha": "04a5de2ada8eb0d3",
-   "marker": 503
+   "sha": "22d7dd226ef5f5b4",
+   "marker": 525
+  },
+  "scripts/xg-fork-ledger.py": {
+   "sha": "ef0d2f6f692a3aa3",
+   "marker": 0
+  },
+  "scripts/xg-fork-snapshot.py": {
+   "sha": "228ccd3fa00a2b31",
+   "marker": 0
   },
   "scripts/xg-i18n/README.md": {
    "sha": "1781f47fb05ff903",
@@ -3900,16 +4252,16 @@
    "marker": 1
   },
   "scripts/xg-package-linux.sh": {
-   "sha": "55928fce01bb29b7",
-   "marker": 7
+   "sha": "50c0accc83511bad",
+   "marker": 10
   },
   "scripts/xg-package-win.sh": {
-   "sha": "712dbab94566a635",
+   "sha": "4f0ca93d11aa7e31",
    "marker": 18
   },
   "scripts/xg-pre-package.sh": {
-   "sha": "bf4464f8d934325b",
-   "marker": 2
+   "sha": "c3a9144dce61878f",
+   "marker": 3
   },
   "scripts/xg-verify-win-exe.sh": {
    "sha": "443122721231e718",

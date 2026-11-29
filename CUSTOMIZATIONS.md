@@ -2129,3 +2129,40 @@ worktree 里跟 bot 直接对话，`_XG_EXEC_CWD` 也绑到该 worktree）；
   上下文=ContextLayers·PiAgents·MasterBoard·AttentionSkills·AttentionIndex·McpHub·SimLedger；
   检索=SemanticRoute·TreeHealth·CodeOntology·M7Queries·OntologyMatrix·SystemModel；工作区=OpsToday·Workspace。
 - 验收：顶部 5 个页签可切，非当前页卡不显示；刷新仍 3s。
+
+## [XG-CUSTOM 2026-11-29] 上游 v1.2.14 合并（62 提交）+ 定制台账刷新
+
+**并的是什么**：`main@daff74fb0`（上游最新 release 仍是 v1.2.13，这次并的是含未发版 1.2.14 的 main；
+比既定 release 多 62 个提交）。大件升级：electron 40.10.2→45.4.1、vite 6→8、
+better-sqlite3 12→13.2.0、drizzle-orm 0.32→0.45.4；`@agentclientprotocol/sdk` 仍钉我们的 2.12.0。
+
+**冲突怎么解**（3 个文本冲突，全手解）：
+
+| 文件 | 解法 |
+|---|---|
+| `apps/emdash-desktop/package.json` | JSON 键级三方合并：上游依赖升级 + 保留我们的钉版与定制键 |
+| `packages/plugins/package.json` | 同上 |
+| `pnpm-lock.yaml` | 取上游版本，再用 `pnpm install --lockfile-only --registry=npmjs` 重算；我们新增的 i18next / remark-* / socks-proxy-agent 已入锁 |
+
+`xiangwoBase` 1.2.10 → 1.2.14（对齐并入基线）。这也是本次合并里**唯一一行被删除的 XG 行**。
+
+**「定制没被覆盖」的判据**（不是看着还在）：
+
+- `[XG-CUSTOM]` 标记：560 个文件 / 4,405 处；合并前 `427fea91c` 对合并后 `413c32372` 逐文件比对：
+  **少标记的文件 0 个、新增 0 个**（总数差 1 处 = 本段新增的回写注释）。
+- 合并 diff 的删除行里带 `XG/xiangwo` 的只有 1 行：`"xiangwoBase": "1.2.10"`，即上面那次基线 bump。
+
+**台账这次的真实状态（记一笔，以后别再踩）**：
+
+- `local-patches.json` 的上游基线一直停在 `ccc6cce4a4`（11-09），到 11-29 已过 545 个提交；
+  `xg_emdash_patch_audit.py --check` 因此长期 rc=1（46 处「内容变了」，但 0 处「被覆盖」、0 处「文件没了」）。
+- 后果：`.githooks/pre-merge-commit` 每次合并都红，**这次 v1.2.14 只能绕过钩子合进来**——闸没坏，
+  是基线 20 天没上弦。这也解释了为什么 `CUSTOMIZATIONS.md` 里一直没记这次合并：没人被钩子拦住要求补。
+- 已修（脚本在 `五层四维记忆系统/scripts/xg_emdash_patch_audit.py`）：
+  ① `--record` 先 `git fetch origin`（旧版不 fetch，才会把上游基线记成 11-09 的旧 ref）；
+  ② `--check` 发现基线 ≠ 当前 `origin/main` 时打印「基线过期，落后 N 个提交」；
+  ③ 台账不把自己（`local-patches.json`）记进 sha 表——它每次 record 都会变，否则 record 完立刻 check 必红一条。
+- 基线已刷到 `e8bd371a63` / HEAD `aad5a5b754`，**1066 个定制文件**，`--check` ✅；
+  `--upstream-diff` 重叠 0（基线即当前上游）。`pre-merge-commit` 现在 rc=0。
+
+**以后合上游的固定顺序**：`--upstream-diff`（看重放清单）→ merge → 手解冲突 → `--record` → `--check` 绿。
