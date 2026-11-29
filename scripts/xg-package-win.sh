@@ -337,8 +337,20 @@ echo "   ✅ win32 可选依赖在位"
 echo "=== ⑤ ★ 原生件平台判据 + 自动换 win32（今天那个致命坑的正解）==="
 # 判据 = 「这份 `.node` 是不是 win32 的 PE」——**只有它能防住 ELF 混进 win 包**；
 #   「asar 里有没有这个文件 / 顶层包够不够」永远发现不了。
-BS="$CLONE/node_modules/better-sqlite3/build/Release/better_sqlite3.node"
-[ -f "$BS" ] || { echo "❌ 克隆里没有 $BS"; exit 1; }
+BS_DIR="$CLONE/node_modules/better-sqlite3"
+BS_PRE="$BS_DIR/prebuilds/win32-x64.node"                 # better-sqlite3 13.x：prebuildify，按平台分文件
+BS_BUILD="$BS_DIR/build/Release/better_sqlite3.node"      # better-sqlite3 12.x：node-gyp 单文件
+if [ -f "$BS_PRE" ]; then
+  BS="$BS_PRE"; BS_LAYOUT="prebuildify"
+elif [ -f "$BS_BUILD" ]; then
+  BS="$BS_BUILD"; BS_LAYOUT="node-gyp"
+else
+  echo "❌ 克隆里既没有 $BS_PRE 也没有 $BS_BUILD"; exit 1
+fi
+# [XG-CUSTOM 2026-11-29] 合上游 v1.2.14 后 better-sqlite3 12→13.2.0，改 prebuildify 布局
+#   （win32 二进制 = prebuilds/win32-x64.node，NAPI）。旧脚本只认 build/Release ⇒ 一进 ⑤ 就 exit 1；
+#   打包链本身没问题，是判据路径过期。这里两种布局都认，判据 ③ 也按 NAPI / nan 分开。
+echo "   布局: $BS_LAYOUT（better-sqlite3 $(node -p "require('$BS_DIR/package.json').version" 2>/dev/null)）"
 # electron 版本**从仓里读**（克隆里 `pnpm install` 装的那份 = 真正会被打进包的 Electron），别写死。
 ELEC_VER="$(node -p "require('$CLONE/node_modules/electron/package.json').version" 2>/dev/null)"
 ELEC_BIN="$CLONE/node_modules/electron/dist/electron"
@@ -355,18 +367,23 @@ if [ "$(plat "$BS")" != "MZ" ]; then
         --runtime=electron --target="$ELEC_VER" --platform=win32 --arch=x64 -d ); then
     echo "❌ 换 win32 原生件失败（无网且无缓存？缓存路径 = \${npm_config_cache:-~/.npm}/_prebuilds）"; exit 1
   fi
+  BS="$BS_BUILD"   # prebuild-install 的落点
+  [ -f "$BS" ] || { echo "❌ prebuild-install 跑完仍没有 $BS"; exit 1; }
 fi
 # 三条判据，任一条不过就**拒绝打包**（宁可不打，也不出"装到 Windows 就崩"的包）：
 #   ① 头两字节 `MZ`（PE 魔数，比 `file` 更底层） ② `file` 说 PE32+（Windows x64 的 DLL 形状）
-#   ③ 导出 `node_register_module_v<ABI>`（回答"是不是给**这个** Electron 编的"，`file` 回答不了）
+#   ③ 模块注册符号：NAPI 版查 `napi_register_module_v1`（ABI 无关）；老 nan 版才查 `node_register_module_v<ABI>`
 BS_PLAT="$(plat "$BS")"; BS_FILE="$(file -b "$BS")"
 echo "   换后: $BS_PLAT / $BS_FILE"
 [ "$BS_PLAT" = "MZ" ] || { echo "❌ better_sqlite3.node 头两字节不是 MZ（还是宿主平台的 ELF？）"; exit 1; }
 case "$BS_FILE" in *PE32+*) ;; *) echo "❌ better_sqlite3.node 不是 PE32+：$BS_FILE"; exit 1;; esac
-if [ -n "$ABI" ]; then
+BS_MD5="$(md5sum "$BS" | cut -d' ' -f1)"
+if grep -a -q -F -- "napi_register_module_v1" "$BS"; then
+  echo "   ✅ 判据通过：MZ + PE32+ + NAPI（napi_register_module_v1，ABI 无关；md5 $BS_MD5）"
+elif [ -n "$ABI" ]; then
   grep -a -q -F -- "node_register_module_v$ABI" "$BS" \
     || { echo "❌ 没有导出 node_register_module_v$ABI ⇒ ABI 不对（真机症状 NODE_MODULE_VERSION）"; exit 1; }
-  echo "   ✅ 判据通过：MZ + PE32+ + node_register_module_v$ABI（md5 $(md5sum "$BS" | cut -d' ' -f1)）"
+  echo "   ✅ 判据通过：MZ + PE32+ + node_register_module_v$ABI（md5 $BS_MD5）"
 else
   echo "   ⚠️ 问不到 electron 的 ABI（$ELEC_BIN 不可执行）⇒ 只验 MZ + PE32+"
 fi

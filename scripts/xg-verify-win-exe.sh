@@ -68,10 +68,13 @@ echo "   app-64.7z: ${APP7Z#"$WORK/nsis/"}$(printf ' (%s 字节)' "$(stat -c %s 
 ASAR="$WORK/app/resources/app.asar"
 [ -f "$ASAR" ] || fail "解出来没有 resources/app.asar（app-64.7z 的形状变了？）"
 
-echo "--- ② ★ better_sqlite3.node 的平台（**唯一能防住「ELF 混进 win 包」的判据**）---"
+echo "--- ② ★ better_sqlite3 原生件的平台（**唯一能防住「ELF 混进 win 包」的判据**）---"
 BS="$(find "$WORK/app" -name 'better_sqlite3.node' 2>/dev/null | head -1)"
+# [XG-CUSTOM 2026-11-29] better-sqlite3 13.x 改 prebuildify 布局：包内文件名是
+#   node_modules/better-sqlite3/prebuilds/win32-x64.node（NAPI），不再有 better_sqlite3.node。
+[ -z "${BS:-}" ] && BS="$(find "$WORK/app" -path '*better-sqlite3/prebuilds/win32-x64.node' 2>/dev/null | head -1)"
 if [ -z "${BS:-}" ]; then
-  fail "包里没有 better_sqlite3.node（数据库层起不来）"
+  fail "包里没有 better_sqlite3.node / prebuilds/win32-x64.node（数据库层起不来）"
 else
   BS_REL="${BS#"$WORK/app/"}"
   BS_FILE="$(file -b "$BS")"
@@ -80,29 +83,32 @@ else
   echo "   file : $BS_FILE"
   echo "   头两字节: $BS_HEAD   （$(stat -c %s "$BS") 字节）"
   # 判据 A：PE32+（Windows x64 的 DLL 就是这个形状；Linux 那份是 `ELF 64-bit LSB shared object`）
-  case "$BS_FILE" in *PE32+*) ;; *) fail "better_sqlite3.node 不是 PE32+（Linux ELF 被原样打进包了？）";; esac
+  case "$BS_FILE" in *PE32+*) ;; *) fail "better_sqlite3 原生件不是 PE32+（Linux ELF 被原样打进包了？）";; esac
   # 判据 B：DOS/PE 魔数 `MZ`（比 `file` 更底层，不依赖 libmagic 的措辞）
-  [ "$BS_HEAD" = "MZ" ] || fail "better_sqlite3.node 头两字节不是 MZ（不是 PE 可执行映像）"
-  # 判据 C：导出的 ABI 注册符号 `node_register_module_v<ABI>`。
-  #   `file` 说 PE32+ **不能**回答"是不是给这个 Electron 编的"（ABI 错的 PE 一样是 PE32+，
-  #   真机症状是 `NODE_MODULE_VERSION 137 vs 143` 恢复界面）。ABI 号从**仓里的 electron** 现问，不写死。
+  [ "$BS_HEAD" = "MZ" ] || fail "better_sqlite3 原生件头两字节不是 MZ（不是 PE 可执行映像）"
+  # 判据 C：注册符号。NAPI 版是 `napi_register_module_v1`（ABI 稳定，不绑 Electron 的 modules 号）；
+  #   老 nan 版才是 `node_register_module_v<ABI>`。
   ELEC="$ROOT/node_modules/electron/dist/electron"
   ABI=""
   if [ -x "$ELEC" ]; then
     ABI="$(ELECTRON_RUN_AS_NODE=1 "$ELEC" -p 'process.versions.modules' 2>/dev/null | tr -d '[:space:]')"
   fi
-  WANT_SYM="node_register_module_v${ABI:-?}"
-  HAZ_SYM="$(grep -a -o 'node_register_module_v[0-9]*' "$BS" 2>/dev/null | sort -u | tr '\n' ' ')"
-  if [ -n "$ABI" ]; then
-    echo "   期望 ABI: $ABI（$ROOT/node_modules/electron → process.versions.modules）"
-    echo "   实际导出: ${HAZ_SYM:-（一个都没找到）}"
-    if grep -a -q -F -- "$WANT_SYM" "$BS"; then
-      echo "   ✅ 导出里含 $WANT_SYM（ABI 对得上）"
-    else
-      fail "导出里没有 $WANT_SYM ⇒ 这份原生件不是给当前 Electron($ABI) 编的"
-    fi
+  if grep -a -q -F -- "napi_register_module_v1" "$BS"; then
+    echo "   ✅ 导出 napi_register_module_v1（NAPI，ABI 无关）"
   else
-    echo "   ⚠️ 问不到 electron 的 ABI（$ELEC 不可执行）⇒ 只列它导出了什么，**不判死**：${HAZ_SYM:-（无）}"
+    WANT_SYM="node_register_module_v${ABI:-?}"
+    HAZ_SYM="$(grep -a -o 'node_register_module_v[0-9]*' "$BS" 2>/dev/null | sort -u | tr '\n' ' ')"
+    if [ -n "$ABI" ]; then
+      echo "   期望 ABI: $ABI（$ROOT/node_modules/electron → process.versions.modules）"
+      echo "   实际导出: ${HAZ_SYM:-（一个都没找到）}"
+      if grep -a -q -F -- "$WANT_SYM" "$BS"; then
+        echo "   ✅ 导出里含 $WANT_SYM（ABI 对得上）"
+      else
+        fail "导出里没有 $WANT_SYM ⇒ 这份原生件不是给当前 Electron($ABI) 编的"
+      fi
+    else
+      echo "   ⚠️ 问不到 electron 的 ABI（$ELEC 不可执行）⇒ 只列它导出了什么，**不判死**：${HAZ_SYM:-（无）}"
+    fi
   fi
 fi
 
