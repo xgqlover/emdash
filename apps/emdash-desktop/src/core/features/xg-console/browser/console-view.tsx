@@ -885,6 +885,8 @@ export function XgConsoleMainPanel() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sel, setSel] = useState<{ kind: 'ticket' | 'route' | 'af' | 'port' | 'flow' | 'wiki' | 'layers' | 'lane' | 'sroute' | 'kaneo'; item?: unknown } | null>(null);
+  // [XG 2026-11-28] 中控台按主题分页：一页一主题，不再一张长页
+  const [tab, setTab] = useState<'overview' | 'run' | 'ctx' | 'mem' | 'work'>('overview');
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -941,7 +943,7 @@ export function XgConsoleMainPanel() {
       <PageLayout.Content maxWidth="4xl">
           <PageLayout.Header
             title="中控台"
-            description="Dot 运行状态 · 派工票 · 最近决策 · 中控台流 · 端口健康（只读 /v1/dot/status）"
+            description="按主题分页：总览 / PilotDeck / 上下文·智能体 / 检索·本体 / 工作区（只读 /v1/dot/status）"
             sticky
             actions={
               <div className="flex items-center gap-2">
@@ -953,6 +955,31 @@ export function XgConsoleMainPanel() {
 
           {err && <div className="py-2 text-xs text-foreground-danger">状态接口不通：{err}</div>}
 
+          {/* [XG 2026-11-28] 主题分页导航 */}
+          <div className="mt-3 flex flex-wrap items-center gap-1 border-b border-border-subtle pb-2">
+            {([
+              ['overview', '总览'],
+              ['run', 'PilotDeck'],
+              ['ctx', '上下文/智能体'],
+              ['mem', '检索/本体'],
+              ['work', '工作区'],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                className={
+                  tab === id
+                    ? 'rounded-md bg-surface-active px-3 py-1 text-xs font-medium'
+                    : 'rounded-md px-3 py-1 text-xs text-foreground-muted hover:bg-surface-hover'
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className={tab === 'overview' ? '' : 'hidden'}>
           {/* [XG 2026-11-19] L0.6 触口 → M 层覆盖率（防退化看得见） */}
           <div className="mt-3 flex items-center gap-2 text-xs">
             <MicroLabel>M 层覆盖</MicroLabel>
@@ -968,32 +995,82 @@ export function XgConsoleMainPanel() {
             方法论来自 @人月聊IT v9 / Apache-2.0（sharptoolbox/ontology_modeling_framework @eed15dc）
           </div>
 
+          </div>
           {/* [XG 2026-11-20] 总管看板入口：票 / 任务书 / 闸门 / 巡检，一屏摘要；详情点开独立看板 */}
-          <ModelLanesCard onPick={(l) => setSel({ kind: 'lane', item: l })} />
-          <McpHubCard />
-          <KaneoBoardCard onPick={(c) => setSel({ kind: 'kaneo', item: c })} />
-          <CabinCard />
-          <PdBridgeCard />
-          <AttentionGateCard />
-          <ContextLayersCard />
-          <PiAgentsCard />
-          <SemanticRouteCard onPick={(r) => setSel({ kind: 'sroute', item: r })} />
-          <MasterBoardStrip />
-          <AttentionAndSkills />
-          <TreeHealthCard />
-          <CodeOntologyCard />
-          <OpsTodayCard />
-          <WorkspaceCard />
-          <PdDreamCard />
-          <PdPermissionCard />
-          <M7QueriesCard />
-          <DotAlwaysOnCard />
-          <AttentionIndexCard />
-          <HumanQueueCard />
-          <SimLedgerCard />
-          <OntologyMatrixCard />
-          <SystemModelCard />
+          <div className={tab === 'overview' ? '' : 'hidden'}>
+            <ModelLanesCard onPick={(l) => setSel({ kind: 'lane', item: l })} />
+          </div>
+          <div className={tab === 'ctx' ? '' : 'hidden'}>
+            <McpHubCard />
+          </div>
+          <div className={tab === 'overview' ? '' : 'hidden'}>
+            <KaneoBoardCard onPick={(c) => setSel({ kind: 'kaneo', item: c })} />
+          </div>
+          <div className={tab === 'run' ? '' : 'hidden'}>
+            <CabinCard />
+          </div>
+          <div className={tab === 'run' ? '' : 'hidden'}>
+            <PdBridgeCard />
+          </div>
+          <div className={tab === 'run' ? '' : 'hidden'}>
+            <AttentionGateCard />
+          </div>
+          <div className={tab === 'ctx' ? '' : 'hidden'}>
+            <ContextLayersCard />
+          </div>
+          <div className={tab === 'ctx' ? '' : 'hidden'}>
+            <PiAgentsCard />
+          </div>
+          <div className={tab === 'mem' ? '' : 'hidden'}>
+            <SemanticRouteCard onPick={(r) => setSel({ kind: 'sroute', item: r })} />
+          </div>
+          <div className={tab === 'ctx' ? '' : 'hidden'}>
+            <MasterBoardStrip />
+          </div>
+          <div className={tab === 'ctx' ? '' : 'hidden'}>
+            <AttentionAndSkills />
+          </div>
+          <div className={tab === 'mem' ? '' : 'hidden'}>
+            <TreeHealthCard />
+          </div>
+          <div className={tab === 'mem' ? '' : 'hidden'}>
+            <CodeOntologyCard />
+          </div>
+          <div className={tab === 'work' ? '' : 'hidden'}>
+            <OpsTodayCard />
+          </div>
+          <div className={tab === 'work' ? '' : 'hidden'}>
+            <WorkspaceCard />
+          </div>
+          <div className={tab === 'run' ? '' : 'hidden'}>
+            <PdDreamCard />
+          </div>
+          <div className={tab === 'run' ? '' : 'hidden'}>
+            <PdPermissionCard />
+          </div>
+          <div className={tab === 'mem' ? '' : 'hidden'}>
+            <M7QueriesCard />
+          </div>
+          <div className={tab === 'run' ? '' : 'hidden'}>
+            <DotAlwaysOnCard />
+          </div>
+          <div className={tab === 'ctx' ? '' : 'hidden'}>
+            <AttentionIndexCard />
+          </div>
+          <div className={tab === 'run' ? '' : 'hidden'}>
+            <HumanQueueCard />
+          </div>
+          <div className={tab === 'ctx' ? '' : 'hidden'}>
+            <SimLedgerCard />
+          </div>
+          <div className={tab === 'mem' ? '' : 'hidden'}>
+            <OntologyMatrixCard />
+          </div>
+          <div className={tab === 'mem' ? '' : 'hidden'}>
+            <SystemModelCard />
+          </div>
 
+          <div className={tab === 'overview' ? '' : 'hidden'}>
           {/* [XG 2026-11-18] 配方区：/v1/dot/status 的 recipes（automation-everything 等） */}
           <div className="mt-4 rounded-lg border border-border-subtle p-3">
             <MicroLabel>配方（可跑，不进端口）</MicroLabel>
@@ -1195,6 +1272,7 @@ export function XgConsoleMainPanel() {
                 </div>
               ) : null}
             </Section>
+          </div>
           </div>
       </PageLayout.Content>
 
@@ -1581,26 +1659,46 @@ function CodeOntologyCard() {
 function SystemModelCard() {
   // 中控台在 Windows 客户端跑：不能拿 window.location.hostname（那是客户端自己）。
   // 跟 XG_DOT_BASE 同一台服务器，只换 8900 → 8096。
-  const url = (() => {
+  const [view, setView] = useState('dot_full');
+  const base = (() => {
     try {
       const u = new URL(XG_DOT_BASE);
       u.port = '8096';
       u.pathname = '/diagrams/likec4/';
       u.search = '';
-      u.hash = '/view/dot_full'; // LikeC4 hash history：直接打开“Dot 完整态（全图）”
+      u.hash = '';
       return u.toString();
     } catch {
       return 'http://127.0.0.1:8096/diagrams/likec4/';
     }
   })();
+  const url = `${base}#/view/${view}`;
+  const views: Array<[string, string]> = [
+    ['dot_full', '全图'],
+    ['pd_merge', 'PD 合并'],
+    ['r1_swarm', 'R1 蜂群'],
+    ['pi_t5', 'pi 小仓×T5'],
+  ];
   return (
     <div className="rounded-lg border border-white/10 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="text-sm font-medium">系统图（唯一 LikeC4 模型）</div>
-        <Badge tone="neutral" variant="outline">
-          全图
-        </Badge>
-        <span className="text-[11px] opacity-60">model.c4 单模型多视图 · 模型变才重建</span>
+        <div className="flex flex-wrap items-center gap-1">
+          {views.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setView(id)}
+              className={
+                view === id
+                  ? 'rounded bg-white/20 px-2 py-0.5 text-[11px]'
+                  : 'rounded bg-white/5 px-2 py-0.5 text-[11px] opacity-60 hover:opacity-100'
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <a
           className="ml-auto text-[11px] underline opacity-70"
           href={url}
@@ -1619,7 +1717,7 @@ function SystemModelCard() {
         />
       </div>
       <div className="mt-1.5 text-[11px] opacity-60">
-        项我 MetaHarness / 共享中心 / 代码管理 · 可在图内切换视图（全图 / 共享中心 / 代码闭环）
+        项我 MetaHarness / 共享中心 / 代码管理 / pi 小仓×T5 · 硬开关切视图 · 新图只进 model.c4，archify 仅历史
       </div>
     </div>
   );

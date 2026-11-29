@@ -7,10 +7,10 @@
     "base": "ccc6cce4a41627deb6888db6763f3de5ff0e4e08"
   },
   "stats": {
-    "files": 551,
-    "markers": 3284,
+    "files": 553,
+    "markers": 3289,
     "newFiles": 180,
-    "modifiedFiles": 371
+    "modifiedFiles": 373
   },
   "files": {
     ".githooks/post-merge": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "9e1663b5249f7badd2ccebc611e9644594f4656c",
+      "hash": "28c1b133fea96c2874ff1336741b2637bb3884d1",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -6136,20 +6136,24 @@
       "note": "workspace detail 定制（原生化）"
     },
     "apps/emdash-desktop/src/core/features/xg-console/browser/console-section.tsx": {
-      "markers": 4,
+      "markers": 6,
       "lines": [
         1,
-        19,
-        32,
-        45
+        5,
+        22,
+        36,
+        72,
+        123
       ],
       "anchors": [
         "import { useEffect, useState } from 'react';",
+        "import { useNavigate } from '@core/primitives/navigation/browser/navigation-hooks';",
         "const dotBase = useXgDotBase();",
-        "const AGENT_TTL_FG_MS = 5 * 60 * 1000;",
-        "if (running.length === 0) return [];"
+        "const AGENT_STALE_MS = 2 * 60 * 60 * 1000;",
+        "let inflight = false;",
+        "{err ? '状态未知' : working.length ? `在跑 ${working.length}` : '空闲'} ⏎ </span>"
       ],
-      "hash": "6c01fcec9bbb767045a56697ff238a4333853cbd",
+      "hash": "44aca7d25a641f9892684813a7d48e7ef7483553",
       "origin": "new",
       "firstCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
       "lastCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
@@ -6166,9 +6170,9 @@
         248,
         463,
         800,
-        919,
-        1788,
-        2021
+        921,
+        1886,
+        2119
       ],
       "anchors": [
         "// 顺序：显式覆盖 → 解析器缓存（services/xg-dot-base 探到后写）→ ZeroTier 地址。 ⏎ try {",
@@ -6183,7 +6187,7 @@
         "function WorkspaceCard() {",
         "function CardsPanel() {"
       ],
-      "hash": "162d6b160fcf03c6e2121a32bd2a58ab878d5862",
+      "hash": "2a88069e73f16a4ee11036f2880b5c83c920e9a7",
       "origin": "new",
       "firstCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
       "lastCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
@@ -10923,6 +10927,20 @@
       "lastCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
       "note": "packages 定制"
     },
+    "packages/core/src/runtimes/acp/api/reducer/acp-transcript-parser.test.ts": {
+      "markers": 1,
+      "lines": [
+        872
+      ],
+      "anchors": [
+        "it('turn end settles foreground agents launched by that turn', () => {"
+      ],
+      "hash": "6252d185571560a40eeb50db381a7240bb758a38",
+      "origin": "modified",
+      "firstCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
+      "lastCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
+      "note": "packages 定制"
+    },
     "packages/core/src/runtimes/acp/api/reducer/decode.test.ts": {
       "markers": 6,
       "lines": [
@@ -11021,6 +11039,22 @@
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/api/reducer/reducer.ts": {
+      "markers": 2,
+      "lines": [
+        247,
+        376
+      ],
+      "anchors": [
+        "function settleAgentsForTurn(",
+        "const agents ="
+      ],
+      "hash": "1a0d5856478c142b1660c30e90c443354438e844",
+      "origin": "modified",
+      "firstCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
+      "lastCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/schemas.ts": {

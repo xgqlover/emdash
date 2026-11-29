@@ -2,6 +2,9 @@
 // 数据只读 /v1/dot/status（单源，不存副本）；折叠时不轮询。
 import { useEffect, useState } from 'react';
 import { useXgDotBase } from '@core/services/xg-dot-base/browser/dot-base';
+// [XG-CUSTOM 2026-11-28] 历史归档入口（DeepSeek 是 stateless，重启丢正文 ⇒ 只能只读翻原文）
+import { useNavigate } from '@core/primitives/navigation/browser/navigation-hooks';
+import { xgSpineArchiveViewDef } from '@core/features/conversations/contributions/views';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
@@ -18,6 +21,7 @@ type Status = {
 export const XgConsoleSection = observer(function XgConsoleSection() {
   // [XG-CUSTOM 2026-11-27] 基址不再写死（见 services/xg-dot-base）
   const dotBase = useXgDotBase();
+  const { navigate } = useNavigate();
   const [open, setOpen] = useState(true);
   const [data, setData] = useState<Status | null>(null);
   const [err, setErr] = useState('');
@@ -155,6 +159,15 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
               </div>
               {agentRows.length === 0 && (
                 <div className="mt-1 text-[11px] opacity-60">没有运行中的子代理</div>
+                <div className="mt-1">
+                  <button
+                    type="button"
+                    className="text-[11px] underline opacity-70 hover:opacity-100"
+                    onClick={() => navigate(xgSpineArchiveViewDef({}))}
+                  >
+                    查看历史归档（只读）
+                  </button>
+                </div>
               )}
               {agentRows.slice(0, 4).map(({ conversationId, title, running }) => (
                 <div key={conversationId} className="mt-1">
