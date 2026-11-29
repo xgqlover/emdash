@@ -2252,3 +2252,9 @@ better-sqlite3 12→13.2.0、drizzle-orm 0.32→0.45.4；`@agentclientprotocol/s
 264,974,640 B / md5 `33edc9d52ee9cea4489d1103d8b62390`；asar 顶层 610 / core 1544 / native 23；
 包内三串`本体 M1–M7（声明 / 已绑 / 跑过）`、`PD General 已绑`、`1.2.184-xiangwo`×3 均命中。
 生效仍需用户点桌面图标。
+
+**Windows 1.2.184**：`XG_ALLOW_SAME_VERSION=1 XG_WIN_OUT_DIR=~/Desktop bash scripts/xg-package-win.sh`
+（HEAD `7a01ef9d5`，领先镜像 77 提交只警告），241,541,226 B / md5 `a3355b629a6d738f221eb62549172552`。
+解包 `app.asar` 实查：`PD General 已绑`×1、`声明 / 已绑 / 跑过`×1、`1.2.184-xiangwo`×3；
+`better_sqlite3 prebuilds/win32-x64.node` = PE32+ / MZ / NAPI；`xg-verify-win-exe.sh` gate_rc=0；
+manifest `~/Desktop/emdash-1.2.184-xiangwo-x64.exe.manifest.txt`。拷到 Windows 覆盖安装即可。
