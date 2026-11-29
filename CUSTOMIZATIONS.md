@@ -2220,3 +2220,35 @@ better-sqlite3 12→13.2.0、drizzle-orm 0.32→0.45.4；`@agentclientprotocol/s
 | manifest | 产物旁 `.manifest.txt`（script_md5 `53271f61…`、git `ed5a72a06`） |
 
 **注意**：这次是**同版本跨平台**打包（Linux 1.2.183 已上弦 `.last-shipped-version`），所以 win 侧显式用了 `XG_ALLOW_SAME_VERSION=1`。版本闸目前只按「版本号」记、不分平台；下次若先出 win 再出 Linux 同版本，也会遇到同样的提示，属于预期。
+
+## [XG-CUSTOM 2026-11-29] 中控本体卡：声明 / 已绑 / 跑过（1.2.184）
+
+**病象**：卡上 M1 显示 `3 / 74`，看着像“PD×项我 只接了 3 条”；实际 `pd-general-m1-m7.yaml` 有 18 条显式绑定、本仓 8 条 `impl` 没被读。
+
+**三个取数断点**：
+1. `pd-general-m1-m7.yaml` 不在 `m*.yaml` 的 glob 里，`_on2()` 没读；
+2. `xg_ontology_wired.py` 查 `tree.db:nodes`，实际表叫 `tree_entries`，树侧证据被吞；
+3. `_meta/.state/ontology-wired.json` 停在 11-24 12:56。
+
+**改法**：
+- `_on2()` 透传 `bound` 与 `pd_general`；同层多个 `m*.yaml` 的 `declared` 改为求和（M3 53→57、M5 8→12、M6 31→32）；
+- `xg_ontology_wired.py` 改 `tree_entries`，`bound` = **PD 族**（PD/TICKET/CABIN/WORKSPACE/WAKE/DISPATCH/GENERAL，按层去重，总 45），`pd_general` 单独保留 General 18 / 本仓 impl 8；
+- 卡改三列「声明 / 已绑 / 跑过」（已绑 = PD 族条目；General 18 单独放底部），底部 `PD General 18 · 本仓 impl 8 · 分层 2/6/1/3/3/3`。
+
+**现场判据（2026-11-29 21:2x）**：
+
+| 层 | 声明 | PD 族已绑 | 跑过 |
+|---|---:|---:|---:|
+| M1 | 74 | 10 | 4 |
+| M2 | 119 | 15 | 3 |
+| M3 | 57 | 3 | 2 |
+| M5 | 12 | 1 | 3 |
+| M6 | 32 | 5 | 19 |
+| M7 | 47 | 7 | 19 |
+
+`pd_general = {bound:18, impl:8, family:45, by_layer: 2/6/1/3/3/3}`；`/v1/dot/overview` 实读。
+
+**1.2.184**：`bash scripts/xg-package-linux.sh` 裸打（领先镜像 76 提交只警告），
+264,974,640 B / md5 `33edc9d52ee9cea4489d1103d8b62390`；asar 顶层 610 / core 1544 / native 23；
+包内三串`本体 M1–M7（声明 / 已绑 / 跑过）`、`PD General 已绑`、`1.2.184-xiangwo`×3 均命中。
+生效仍需用户点桌面图标。
