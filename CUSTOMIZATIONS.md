@@ -2192,3 +2192,31 @@ better-sqlite3 12→13.2.0、drizzle-orm 0.32→0.45.4；`@agentclientprotocol/s
 
 **用法**：正常本地打包**不需要任何开关**；只有落后/分叉镜像时用 `XG_ALLOW_AHEAD=1`；
 `XG_ALLOW_DIRTY=1` 只留给「明知有 WIP 也要打」，它仍然是 `--force`。
+
+## [XG-CUSTOM 2026-11-29] win 打包适配 better-sqlite3 13（prebuildify 布局）
+
+**病象**：`bash scripts/xg-package-win.sh` 在 ⑤ 直接 `❌ 克隆里没有 …/better-sqlite3/build/Release/better_sqlite3.node` 退出；1.2.181/182/183 的 Windows 包因此都停在 1.2.180 之后没再出。
+
+**真因**：合上游 v1.2.14 时 `better-sqlite3 12 → 13.2.0`，它从 node-gyp 单文件改成 **prebuildify**：
+- 二进制位置 `node_modules/better-sqlite3/prebuilds/<platform>-<arch>.node`（win32 是 `prebuilds/win32-x64.node`）；
+- 模块注册符是 `napi_register_module_v1`（**NAPI，ABI 无关**），不再是 `node_register_module_v<ABI>`。
+脚本的路径和 ABI 判据都是 v12 时代的 ⇒ **打包链本身没坏，是判据过期**。
+
+**改法**：
+- `xg-package-win.sh` ⑤：两种布局都认（prebuildify 优先，退回 `build/Release`）；判据 ③ 改成「有 `napi_register_module_v1` ⇒ NAPI 通过」，老 nan 布局才查 ABI；`prebuild-install` 仍留作兜底。
+- `xg-verify-win-exe.sh` ②：包内先找 `better_sqlite3.node`，找不到再找 `better-sqlite3/prebuilds/win32-x64.node`；同样按 NAPI / ABI 分流。
+- 其余判据不变：**MZ + PE32+** 仍然是唯一能防住"Linux ELF 混进 win 包"的闸门。
+
+**端到端（2026-11-29 16:21–16:26，改脚本后必须重跑）**：
+
+| 项 | 值 |
+|---|---|
+| 产物 | `~/Desktop/emdash-1.2.183-xiangwo-x64.exe` |
+| bytes / md5 | 241,542,478 / `849d5fe276f1aa63a01ddc18da89d6f3` |
+| 包内原生件 | `resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/win32-x64.node` = PE32+ / MZ / `napi_register_module_v1` ✅ |
+| 版本串 | `1.2.183-xiangwo` ×3（包内 package.json 一致） |
+| 结构 | 顶层 615 · 直接依赖 44 · 缺失 0 · out 1874 · 原生 .node 22 ✅ |
+| 验收 | `xg-verify-win-exe.sh` 结论 ✅（gate_rc=0，关键串 2/2） |
+| manifest | 产物旁 `.manifest.txt`（script_md5 `53271f61…`、git `ed5a72a06`） |
+
+**注意**：这次是**同版本跨平台**打包（Linux 1.2.183 已上弦 `.last-shipped-version`），所以 win 侧显式用了 `XG_ALLOW_SAME_VERSION=1`。版本闸目前只按「版本号」记、不分平台；下次若先出 win 再出 Linux 同版本，也会遇到同样的提示，属于预期。
