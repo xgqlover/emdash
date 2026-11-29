@@ -1731,20 +1731,38 @@ function OntologyMatrixCard() {
       .then((r) => r.json()).then(setOv).catch(() => setOv({ ok: false }));
   }, []);
   const o = ov?.ontology ?? {};
+  const pg = o?.pd_general ?? {};
   const rows = ["M1", "M2", "M3", "M5", "M6", "M7"];
   return (
     <div className="rounded-lg border border-white/10 p-3">
       <div className="flex items-center justify-between">
-        <div className="text-sm font-medium">本体 M1–M7（接线 / 声明）</div>
-        <span className="rounded bg-white/10 px-2 py-0.5 text-[11px]">wired = 运行证据命中</span>
+        <div className="text-sm font-medium">本体 M1–M7（声明 / 已绑 / 跑过）</div>
+        <span className="rounded bg-white/10 px-2 py-0.5 text-[11px]">跑过 = 运行证据命中</span>
       </div>
       <div className="mt-2 grid grid-cols-2 gap-1 text-xs opacity-70">
         {rows.map((k) => (
           <div key={k} className="flex justify-between rounded bg-white/5 px-2 py-1">
             <span>{k}</span>
-            <span>{o?.[k]?.wired ?? "—"} / {o?.[k]?.declared ?? "—"}</span>
+            <span className="tabular-nums">
+              <span title="声明">{o?.[k]?.declared ?? "—"}</span>
+              <span className="px-1 opacity-40">/</span>
+              <span className="text-emerald-300" title="已绑">{o?.[k]?.bound ?? "—"}</span>
+              <span className="px-1 opacity-40">/</span>
+              <span className="text-sky-300" title="跑过">{o?.[k]?.wired ?? "—"}</span>
+            </span>
           </div>
         ))}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] opacity-70">
+        <span>
+          PD General 已绑 <b className="text-emerald-300">{pg?.bound ?? "—"}</b>
+        </span>
+        <span>
+          本仓 impl <b className="text-emerald-300">{pg?.impl ?? "—"}</b>
+        </span>
+        <span className="opacity-70">
+          分层 {["M1", "M2", "M3", "M5", "M6", "M7"].map((k) => `${k} ${pg?.by_layer?.[k] ?? "—"}`).join(" · ")}
+        </span>
       </div>
     </div>
   );
