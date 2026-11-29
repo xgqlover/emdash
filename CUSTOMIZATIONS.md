@@ -2110,3 +2110,17 @@ worktree 里跟 bot 直接对话，`_XG_EXEC_CWD` 也绑到该 worktree）；
   `#/view/<id>`，默认 `dot_full`；「新窗口打开」带当前视图。
 - 起因：LikeC4 新增 `pd_merge` / `r1_swarm` / `pi_t5`，中控台原来只能在图内切。
 - 验收：点「PD 合并」→ iframe 的 hash 变 `#/view/pd_merge`；四按钮 active 态跟随。
+
+## [XG-CUSTOM 2026-11-28] 1.2.180
+
+- 合并两条线的改动重打：中控台系统图四视图开关 + 15:26 那条线的 emdash 改动。
+- 起因：13:34 与 15:32 两次都叫 1.2.179，产物互相覆盖；按 OPS 必须 bump。
+
+## [XG-CUSTOM 2026-11-28] 中控台按主题分页
+
+- 一张长页拆成 5 页（顶部分页导航）：总览 / PilotDeck / 上下文·智能体 / 检索·本体 / 工作区。
+- 每页只显示该主题的卡；卡仍挂载（数据照常刷新），只是 `hidden`，避免拆组件带来的副作用。
+- 归属：总览=ModelLanes·Kaneo·指标/票/决策/流；PD=PdBridge·Cabin·PdDream·PdPermission·DotAlwaysOn·HumanQueue·AttentionGate；
+  上下文=ContextLayers·PiAgents·MasterBoard·AttentionSkills·AttentionIndex·McpHub·SimLedger；
+  检索=SemanticRoute·TreeHealth·CodeOntology·M7Queries·OntologyMatrix·SystemModel；工作区=OpsToday·Workspace。
+- 验收：顶部 5 个页签可切，非当前页卡不显示；刷新仍 3s。
