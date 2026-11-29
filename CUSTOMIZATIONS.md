@@ -1568,6 +1568,11 @@ apps/emdash-desktop/release/.last-shipped-version   记录上一次产出给用�
 
 规则一句话：**要给用户装的包，version 必须比 .last-shipped-version 大。**
 
+**写回时机（2026-11-29 补）**：`scripts/xg-package-linux.sh` 在 ⑤ 原子替换成功后把当前版本
+写回 `.last-shipped-version`；替换失败不写，`XG_ALLOW_SAME_VERSION=1` 例外不变。此前只有
+pre-check 读它、没有任何代码写它，文件从 2026-11-15 起停在 `1.2.83-xiangwo` ⇒ 闸从 `1.2.84`
+到 `1.2.181` 一次没拦过（`1.2.181` 连打两次就是这么过的）。
+
 ## 8. 视图运行时必须 import 才存在（2026-11-16 · 1.2.94/95/96 三连白屏）
 
 - **病象**：启动后主窗口全白（1.2.95 表现为卡 splash 进不去）。`netstat` 里没有一条到 host 的连接、服务端 `xgwire` 一条握手都没有

@@ -167,6 +167,15 @@ if [ -f "$REL/emdash-x86_64.AppImage" ]; then
   cp -p "$REL/emdash-x86_64.AppImage" "$BAK" && echo "   旧包备份 → $BAK"
 fi
 mv -f "$PKG" "$REL/emdash-x86_64.AppImage" || { echo "❌ 替换失败"; exit 1; }
+# [XG-CUSTOM 2026-11-29] 闸门回写：pre-check 读 .last-shipped-version 判「版本必须 +1」，
+#   但此前全仓只有「读」没有「写」——文件自 2026-11-15 起一直是 1.2.83，闸从 1.2.84
+#   到 1.2.181 一路放行（同号两产物就是这么来的）。这里在替换成功之后写回；
+#   替换失败已在上一行 exit，不会写脏。XG_ALLOW_SAME_VERSION=1 的例外保留。
+if printf '%s\n' "$VER" > "$REL/.last-shipped-version"; then
+  echo "   版本闸上弦 → .last-shipped-version = $VER"
+else
+  echo "   ⚠️ 版本闸回写失败（$REL/.last-shipped-version）—— 下次同号重打仍会被放行"
+fi
 rm -rf "$APP_ABS/release-new"          # 收走解包目录（~1GB），别堆在仓库里
 # 备份只留最近 KEEP_BAK 份（按 mtime；`ls -t` 不认 `--time-style`，这里只用路径）
 ls -t "$REL"/emdash-x86_64.AppImage.bak-* 2>/dev/null | tail -n "+$((KEEP_BAK + 1))" | while read -r old; do
