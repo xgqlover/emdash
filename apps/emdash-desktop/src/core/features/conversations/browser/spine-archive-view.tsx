@@ -8,7 +8,7 @@ import {
   SpineArchiveStore,
   formatSpineTime,
   type SpineCut,
-} from './spine-archive-store';
+} from './spine-archive/spine-archive-store';
 
 export type SpineArchiveDeps = {
   /** 列出 shadow 下所有会话目录及其 cut 文件（接线注入，用 files 的 live listing）。 */
