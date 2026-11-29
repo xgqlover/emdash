@@ -1,6 +1,6 @@
 {
  "upstream_base": "e8bd371a632f1c5013b203beaef6fe8f3c15a5bd",
- "head": "aad5a5b754645e934ea94a3320bb8a084ed4b19b",
+ "head": "12d96428dcc5e5d9fd77d09910855b09f6ca607e",
  "customizations": "/persistent/home/xgqlover/天天项上/五层四维记忆系统/emdash/CUSTOMIZATIONS.md",
  "files": {
   ".githooks/post-merge": {
@@ -1864,8 +1864,8 @@
    "marker": 498
   },
   "CUSTOMIZATIONS.md": {
-   "sha": "bc1763d837217128",
-   "marker": 58
+   "sha": "4b842f25045e936e",
+   "marker": 60
   },
   "apps/emdash-desktop/electron-builder.config.ts": {
    "sha": "9e52cd2ca7eae2cb",
