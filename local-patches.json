@@ -1,6 +1,6 @@
 {
  "upstream_base": "e8bd371a632f1c5013b203beaef6fe8f3c15a5bd",
- "head": "fbdda82ea337d1ff4aefbccaf022d430f0e5e2a4",
+ "head": "317ec3e9c13eb895a9ce1a720332908ca85f7924",
  "customizations": "/persistent/home/xgqlover/天天项上/五层四维记忆系统/emdash/CUSTOMIZATIONS.md",
  "files": {
   ".githooks/post-merge": {
@@ -1864,8 +1864,8 @@
    "marker": 498
   },
   "CUSTOMIZATIONS.md": {
-   "sha": "2cc003d71c9a8261",
-   "marker": 61
+   "sha": "22140160cd7fa97e",
+   "marker": 62
   },
   "apps/emdash-desktop/electron-builder.config.ts": {
    "sha": "9e52cd2ca7eae2cb",
@@ -1876,7 +1876,7 @@
    "marker": 3
   },
   "apps/emdash-desktop/package.json": {
-   "sha": "4c6b38b21f9d58ea",
+   "sha": "ea0c808dcf5bdfe5",
    "marker": 1
   },
   "apps/emdash-desktop/scripts/release/lib/config.ts": {
@@ -4256,16 +4256,16 @@
    "marker": 10
   },
   "scripts/xg-package-win.sh": {
-   "sha": "4f0ca93d11aa7e31",
-   "marker": 18
+   "sha": "8c1c564d67e1917e",
+   "marker": 19
   },
   "scripts/xg-pre-package.sh": {
    "sha": "0709e2bb79786009",
    "marker": 4
   },
   "scripts/xg-verify-win-exe.sh": {
-   "sha": "443122721231e718",
-   "marker": 5
+   "sha": "c51864f360d41673",
+   "marker": 6
   }
  }
 }
