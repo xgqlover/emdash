@@ -1071,6 +1071,26 @@ export function XgConsoleMainPanel() {
           </div>
 
           <div className={tab === 'overview' ? '' : 'hidden'}>
+          {/* [XG 2026-11-30] 记忆健康：数据来自 /v1/dot/status 的 memory.phase（provider 在 src/xg/ops/memory_health.py） */}
+          {(() => {
+            const mh = (d as any)?.memory?.phase;
+            if (!mh) return null;
+            const ok = Boolean((d as any)?.memory?.ok);
+            return (
+              <div className="mt-4 rounded-lg border border-border-subtle p-3">
+                <div className="flex items-center gap-2">
+                  <MicroLabel>记忆健康（Dot 失败 / 待看 / 归档）</MicroLabel>
+                  <Badge tone={ok ? 'success' : 'danger'} variant="outline">{ok ? '正常' : '异常'}</Badge>
+                </div>
+                <div className="flex flex-col gap-1 pt-1">
+                  {String(mh.now ?? '').split('·').filter(Boolean).map((x: string, i: number) => (
+                    <div key={i} className="text-xs text-foreground-muted">· {x.trim()}</div>
+                  ))}
+                </div>
+                <div className="pt-1 text-[10px] text-foreground-muted">判据：{mh.want}</div>
+              </div>
+            );
+          })()}
           {/* [XG 2026-11-18] 配方区：/v1/dot/status 的 recipes（automation-everything 等） */}
           <div className="mt-4 rounded-lg border border-border-subtle p-3">
             <MicroLabel>配方（可跑，不进端口）</MicroLabel>
