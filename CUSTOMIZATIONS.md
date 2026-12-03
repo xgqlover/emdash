@@ -2268,3 +2268,51 @@ manifest `~/Desktop/emdash-1.2.184-xiangwo-x64.exe.manifest.txt`。拷到 Window
   asar 内 `M2 发布台`×1 / `PublishDeskCard`×2 / `1.2.185-xiangwo`×3。
 - 打包：`bash scripts/xg-package-linux.sh`（2m05s；打包前 /home 清到 8.3G，AppImage 峰值约 2.5G）。
 - 生效仍需用户点桌面图标；**AI 不要 restart/kill emdash**。
+
+## [XG-CUSTOM 2026-12-03] 话题/主题 ↔ emdash 原生件：接线清单与已接项
+
+**口径**：一个**话题 = 一个 task**（原生路线，见 `专家交接台-OPS.md:551`）。task 的 `name` 是**标题**，
+`initialConversation.initialPrompt/initialQueue` 是**内容**；项我只补原生缺的三件（主题正文 / 客户维度 / PR 登记）。
+命令 `话题` / `补话题` / `看话题` / `归档主题` / `拉回主题` / `主题列表` / `归位` 全在
+`xiangwo-agent/agent.py::_xgs_run_commands`，主题包落 `<task worktree>/experts/_主题/`。
+
+### 今天接上的（项我侧，无需重打 exe）
+
+| # | 改动 | 位置 | 判据 |
+|---|---|---|---|
+| 1 | **R0 主路径注入**「本次话题·背景」 | `_xg_system_tail()` 末尾 + 新 `_xg_topic_system_block()` | log `[共用话题] 已注入 … ·R0主路径`；R0 直答答对 PKELLE 主题 |
+| 2 | **短问直答（qwen3.5-4b 快车道）也注入** | `agent.py` 38190 段 `_prompt_d` | 30 字问「这次主题是什么」答 PKELLE，不再编 |
+| 3 | **话题命令不被 4B 短答吞** | 快车道条件加 `_xg_is_topic_cmd(_qk)` | `话题 …` 真落盘并回「已开新主题，写 N 处」 |
+| 4 | **会话→主题绑定**（`conversations.config` 的项我侧等价物） | 新 `xiangwo-agent/topic_bind.py` + 写侧 `_xgs_run_commands` + 读侧 `_xg_topic_now`/`_xg_topic_system_block` | 无 cwd 的追问也能答出绑定主题；索引 `_meta/.state/topic-bind.json` |
+| 5 | bot 从 ACP cwd 反推、MCP App 注入块不进主题包 | `_xgs_run_commands` 话题分支 | 包落 `<worktree>/experts/_主题/`，`bot=` 不再是 `xiangwo` |
+
+> 读侧优先级：**绑定 → ACP `[XIANGWO_CWD]` → `session→task` 反查 → 该 bot 最新 task**。
+> 绑定只写项我自己的小索引，**不写 emdash 库**（沿用"只读 emdash"纪律）。
+
+### 原生件清单（已接 / 未接）
+
+| # | 原生件（出处） | 能解决什么 | 现状 |
+|---|---|---|---|
+| 1 | `tasks.name` | 主题标题 | ✅ 已接（`看话题` 标题、舱 `topic`） |
+| 2 | `conversations.task_id` + `provider_session_id` | 定位 task/worktree | ✅ 已接（`_xg_task_ws_by_session`），今日加绑定优先 |
+| 3 | `tasks.project_id` | bot（project=sxsj…） | ✅ 已接 |
+| 4 | `initialConversation.initialPrompt/initialQueue` | 话题正文（**内容**） | ❌ 未接：建 task 时只绑了 `name`，content 停在 `task-api-server.ts:188` |
+| 5 | `tasks.archivedAt` + `archiveTask`(teardown) | 归档同步（`归档主题` ↔ task 归档） | ❌ 未接（我们的 `归档主题` 只搬目录，不写 `archivedAt`） |
+| 6 | `tasks.linkedIssue` | 主题挂 issue | ❌ 未摸 |
+| 7 | `pullRequests.mergeStateStatus` | PR→主题自动 `归位` | ❌ 未接（现在手写 `归位.md`） |
+| 8 | `.emdash.json` scripts(prepare/setup/run/teardown) | 开题/归档跑项目脚本 | ❌ 未摸 |
+| 9 | `tasks.isPinned` / `status` / `lastInteractedAt` | 主题优先级 / 看板 | ❌ 没用 |
+| 10 | `automations.adoptRun` | 定时产物升格正式话题 | ❌ 未摸 |
+| 11 | `conversations.config` | 主题 id 写进对话（定位不查库） | ⚠️ 项我侧等价物已落（#4 绑定）；原生字段未写（要改 emdash 写路径） |
+
+### 下一步（要动 emdash 的）
+
+1. **#4 内容进舱**：`taskService.createTask` 成功后把 `initialPrompt` 作 `content` 发给 `/v1/dot/cabins/bind`；
+   项我侧收到即 `new_topic`（正文用 content，标题取首行）。→ 解决"建 task 时有内容、话题包却是标题"。
+2. **#5 归档双向**：`归档主题` 调 emdash `archiveTask`（或反写 `archivedAt`）；task 归档时把主题移进 `_归档/`。
+3. **#7 PR 回链**：`归位` 直接读 `pull_requests.merge_state_status`（已有 `_xg_pr_by_branch` 雏形）。
+4. **#11 原生 config**：开题时把 `{topic_pkg}` 写进 `conversations.config`，读侧可彻底去掉 DB 反查。
+
+**验证**（2026-12-03 17:0x，真机 8900）：短问 / 长问各一次，主题包取
+`…/worktrees/sxsj-c5a80744/emdash-------pdz31/experts/_主题/2026-10-27-客户产品=除螨粘尘器包PKELLE除螨粘`，
+答「PKELLE 除螨粘尘器 / MDRWLAT-EC」；绑定路径用临时会话验过（无 cwd 追问仍答对绑定主题），测试产物已清理。
