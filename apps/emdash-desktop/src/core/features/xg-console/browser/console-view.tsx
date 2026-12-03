@@ -11,6 +11,9 @@ const XG_DOT_BASE = (() => {
 // [XG 2026-11-23] 三层清单（Pi / bot / 代理）走只读服务 :8916，不重启 8900 也能加。
 const XG_LAYERS_BASE = XG_DOT_BASE.replace(/:\d+$/, ':8916');
 
+// [XG 2026-12-03] M2 发布台：8096 只读读门（self-changes 的 publish/retract 状态）。
+const XG_KB_BASE = XG_DOT_BASE.replace(/:\d+$/, ':8096');
+
 // [XG-CUSTOM 2026-11-25] Kaneo 卡/看板：默认与 8900 同主机、5180 端口；可用 localStorage['xg.kaneoBase'] 覆盖。
 const XG_KANEO_BASE = (() => {
   try {
@@ -544,6 +547,59 @@ function ContextLayersCard() {
 }
 
 
+function PublishDeskCard() {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_KB_BASE}/api/changes?domain=wiki&action=publish,retract&limit=30`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch((e) => { if (alive) setD({ ok: false, error: String(e), rows: [] }); });
+    };
+    load();
+    const t = setInterval(load, 15000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const rows = (d?.rows ?? []) as Array<any>;
+  const latest = new Map<string, string>();
+  for (const r of rows) latest.set(String(r.target || ''), String(r.action || ''));
+  const pub = Array.from(latest.values()).filter((a) => a === 'publish').length;
+  const ret = Array.from(latest.values()).filter((a) => a === 'retract').length;
+  return (
+    <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>M2 发布台</MicroLabel>
+        <Badge tone={d?.ok ? 'success' : 'warning'} variant="outline">
+          {d?.ok ? `${pub} 已发布 · ${ret} 已撤回` : '不可用'}
+        </Badge>
+        <span className="ml-auto text-[11px] text-foreground-muted">self-changes · 读时按最后状态过滤</span>
+      </div>
+      {rows.length === 0 && (
+        <div className="pt-2 text-xs text-foreground-muted">
+          {d?.error ? `接口不通：${d.error}` : '暂无发布/撤回事件'}
+        </div>
+      )}
+      <div className="mt-2 space-y-1">
+        {rows.slice().reverse().slice(0, 6).map((r, i) => (
+          <div key={`${r.id}-${i}`} className="flex min-w-0 items-center gap-2 text-xs">
+            <Badge tone={r.action === 'publish' ? 'success' : 'warning'} variant="outline">
+              {r.action === 'publish' ? '发布' : '撤回'}
+            </Badge>
+            <span className="min-w-0 flex-1 truncate" title={String(r.target || '')}>
+              {String(r.target || '')}
+              {r.why ? <span className="text-foreground-muted"> · {String(r.why)}</span> : null}
+            </span>
+            <span className="shrink-0 text-[11px] text-foreground-muted">{String(r.from || '—')}→{String(r.to || '—')}</span>
+            <span className="shrink-0 text-[11px] text-foreground-muted">{String(r.at || '').slice(11, 16)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
 function AttentionGateCard() {
   const [d, setD] = useState<any>(null);
   useEffect(() => {
@@ -1032,6 +1088,9 @@ export function XgConsoleMainPanel() {
           </div>
           <div className={tab === 'mem' ? '' : 'hidden'}>
             <TreeHealthCard />
+          </div>
+          <div className={tab === 'mem' ? '' : 'hidden'}>
+            <PublishDeskCard />
           </div>
           <div className={tab === 'mem' ? '' : 'hidden'}>
             <CodeOntologyCard />
