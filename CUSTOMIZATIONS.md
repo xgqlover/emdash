@@ -2258,3 +2258,13 @@ better-sqlite3 12→13.2.0、drizzle-orm 0.32→0.45.4；`@agentclientprotocol/s
 解包 `app.asar` 实查：`PD General 已绑`×1、`声明 / 已绑 / 跑过`×1、`1.2.184-xiangwo`×3；
 `better_sqlite3 prebuilds/win32-x64.node` = PE32+ / MZ / NAPI；`xg-verify-win-exe.sh` gate_rc=0；
 manifest `~/Desktop/emdash-1.2.184-xiangwo-x64.exe.manifest.txt`。拷到 Windows 覆盖安装即可。
+
+## [XG-CUSTOM 2026-12-03] M2 发布台卡（1.2.185）
+
+- 中控台 mem 页签新增 `PublishDeskCard`：读 8096 `/api/changes?domain=wiki&action=publish,retract`，
+  显示「已发布 / 已撤回」计数 + 最近 6 条（target · why · from→to · 时间）。
+- 8096 补 `Access-Control-Allow-Origin: *`，Electron 渲染进程可直读只读门。
+- 1.2.185 AppImage：264,978,774 B · md5 `69e2fa22dff4722bd1ccddefd51f6705`；
+  asar 内 `M2 发布台`×1 / `PublishDeskCard`×2 / `1.2.185-xiangwo`×3。
+- 打包：`bash scripts/xg-package-linux.sh`（2m05s；打包前 /home 清到 8.3G，AppImage 峰值约 2.5G）。
+- 生效仍需用户点桌面图标；**AI 不要 restart/kill emdash**。
