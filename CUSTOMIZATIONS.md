@@ -2317,3 +2317,12 @@ manifest `~/Desktop/emdash-1.2.184-xiangwo-x64.exe.manifest.txt`。拷到 Window
 **验证**（2026-12-03 17:0x，真机 8900）：短问 / 长问各一次，主题包取
 `…/worktrees/sxsj-c5a80744/emdash-------pdz31/experts/_主题/2026-10-27-客户产品=除螨粘尘器包PKELLE除螨粘`，
 答「PKELLE 除螨粘尘器 / MDRWLAT-EC」；绑定路径用临时会话验过（无 cwd 追问仍答对绑定主题），测试产物已清理。
+
+**Windows 1.2.187**（T5 内容进舱）：`XG_WIN_OUT_DIR=~/Desktop bash scripts/xg-package-win.sh`
+（HEAD `5e53f7805` + 版本号 `ef34d80e6`），241,542,873 B / md5 `8a69d83637111c9c05d9a139d4532b1f` /
+sha256 `81be6991e907b13470afaf5854e413cbdbd96a1049de766ed08601b7d70f23a9`；`xg-verify-win-exe.sh` gate_rc=0。
+解 `app-64.7z` + `app.asar` 实查 `out/main/chunks/boot-9-Ghry7z.js`：`taskContentFromParams(params)` 存在、
+`task:created` 第二参已传入、bind payload 有 `...task.content ? { content: task.content } : {}`；
+asar `package.json` = `1.2.187-xiangwo`。
+⚠️ `xg-console/console-view.tsx` 的 pi-tasks WIP 属别人，打包前 `git stash`、打完 `stash pop` 还原，**未进包**。
+manifest：`~/Desktop/emdash-1.2.187-xiangwo-x64.exe.manifest.txt`。拷到 Windows 覆盖安装即可。
