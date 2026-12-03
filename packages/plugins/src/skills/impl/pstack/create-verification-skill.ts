@@ -1,3 +1,5 @@
+// 上游: cursor/plugins @ 8377190 harness/pstack/claude-code/skills/create-verification-skill/SKILL.md
+// 许可: MIT · 旁注: vendor/pstack/SOURCE.json + VENDOR.md
 import { skillDescriptorSchema, type SkillProvider } from '../../types';
 
 /**
