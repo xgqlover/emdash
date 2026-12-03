@@ -1119,6 +1119,9 @@ export function XgConsoleMainPanel() {
           <div className={tab === 'run' ? '' : 'hidden'}>
             <HumanQueueCard />
           </div>
+          <div className={tab === 'run' ? '' : 'hidden'}>
+            <TaskDispatchCard />
+          </div>
           <div className={tab === 'ctx' ? '' : 'hidden'}>
             <SimLedgerCard />
           </div>
@@ -2092,6 +2095,89 @@ function PdPermissionCard() {
         ))}
         {!total && <div className="opacity-50">还没有 shadow 记录：跑一次 bash/write/edit 后出现</div>}
         {!d.ok && <div className="text-foreground-danger">读不到权限账：{String(d.error || "接口不通")}</div>}
+      </div>
+    </div>
+  );
+}
+
+function TaskDispatchCard() {
+  const [d, setD] = useState<any>(null);
+  const [title, setTitle] = useState('');
+  const [prompt, setPrompt] = useState('');
+  const [fanout, setFanout] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const load = async () => {
+    try {
+      const r = await fetch(`${XG_DOT_BASE}/v1/dot/tasks`, { cache: 'no-store' });
+      if (r.ok) setD(await r.json());
+    } catch { /* 8900 不通不影响其它卡 */ }
+  };
+  useEffect(() => {
+    void load();
+    const h = window.setInterval(() => void load(), 5000);
+    return () => window.clearInterval(h);
+  }, []);
+  const submit = async () => {
+    setBusy(true); setMsg('');
+    try {
+      const r = await fetch(`${XG_DOT_BASE}/v1/dot/tasks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title.trim(), prompt: prompt.trim(), role: 'worker', fanout }),
+      });
+      const j = await r.json();
+      if (j.ok) { setTitle(''); setPrompt(''); setMsg(`已接收 ${j.id}`); void load(); }
+      else setMsg(j.why || '发任务失败');
+    } catch (e) { setMsg(String(e)); }
+    setBusy(false);
+  };
+  const rows = (d?.items ?? []).slice(0, 8);
+  return (
+    <div className="mt-4 rounded-lg border border-border-subtle p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <MicroLabel>任务 · Dot</MicroLabel>
+        <Badge tone={d?.restart_request ? 'warning' : 'neutral'} variant="outline">
+          {d?.restart_request ? '等待宿主重启 8086' : '8086 无重启请求'}
+        </Badge>
+        <span className="text-[11px] text-foreground-muted">
+          任务 {d?.tasks ?? 0} · 待批 {d?.pending ?? 0} · 被拒 {d?.denied ?? 0}
+        </span>
+        <span className="ml-auto text-[11px] text-foreground-muted">M7 QY-TASK-TREE</span>
+      </div>
+      <div className="mt-2 grid gap-2 sm:grid-cols-[1fr,auto]">
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="任务标题（如：审 Dot OPS 前 30 行）" className="h-7 text-xs" />
+        <label className="flex items-center gap-1 text-[11px] text-foreground-muted">
+          <input type="checkbox" checked={fanout} onChange={(e) => setFanout(e.target.checked)} />
+          fanout（父 worker 可派子代理）
+        </label>
+      </div>
+      <textarea
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        placeholder="任务正文 / 判据；fanout 时写清 scout/reviewer 要做什么"
+        className="mt-2 min-h-16 w-full rounded-md border border-border-subtle bg-surface px-2 py-1.5 text-xs outline-none focus:border-border-strong"
+      />
+      <div className="mt-2 flex items-center gap-2">
+        <Button size="sm" variant="secondary" disabled={busy || !title.trim() || !prompt.trim()} onClick={() => void submit()}>
+          {busy ? '派发中…' : '发任务'}
+        </Button>
+        <span className="text-[11px] text-foreground-muted">{msg || '走 8900 /v1/dot/tasks；后台跑，不阻塞界面'}</span>
+      </div>
+      <div className="mt-2 space-y-1 text-xs">
+        {rows.map((t: any) => (
+          <div key={t.id} className="flex items-center justify-between gap-2 border-t border-border-subtle pt-1">
+            <span className="min-w-0 truncate">
+              <span className="text-foreground-muted">{t.source === 'task' ? '任务' : t.source === 'proact' ? '主动' : '派单'}</span>{' '}
+              {t.title || t.id}
+              {t.fanout ? ' · fanout' : ''}
+            </span>
+            <Badge tone={t.status === 'done' ? 'success' : t.status === 'denied' || t.status === 'failed' ? 'warning' : 'neutral'} variant="outline">
+              {t.status || '—'}
+            </Badge>
+          </div>
+        ))}
+        {!rows.length && <div className="opacity-50">还没有任务；上面发一条会走 Dot handoff。</div>}
       </div>
     </div>
   );
