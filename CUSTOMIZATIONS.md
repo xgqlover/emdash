@@ -2296,7 +2296,7 @@ manifest `~/Desktop/emdash-1.2.184-xiangwo-x64.exe.manifest.txt`。拷到 Window
 | 1 | `tasks.name` | 主题标题 | ✅ 已接（`看话题` 标题、舱 `topic`） |
 | 2 | `conversations.task_id` + `provider_session_id` | 定位 task/worktree | ✅ 已接（`_xg_task_ws_by_session`），今日加绑定优先 |
 | 3 | `tasks.project_id` | bot（project=sxsj…） | ✅ 已接 |
-| 4 | `initialConversation.initialPrompt/initialQueue` | 话题正文（**内容**） | ❌ 未接：建 task 时只绑了 `name`，content 停在 `task-api-server.ts:188` |
+| 4 | `initialConversation.initialPrompt/initialQueue` | 话题正文（**内容**） | ✅ **2026-12-03 已接**：`task:created` 带 params → `taskContentFromParams()` → bind payload 的 `content`；项我收到存舱，首次干活（有 cwd）时自动开题 |
 | 5 | `tasks.archivedAt` + `archiveTask`(teardown) | 归档同步（`归档主题` ↔ task 归档） | ❌ 未接（我们的 `归档主题` 只搬目录，不写 `archivedAt`） |
 | 6 | `tasks.linkedIssue` | 主题挂 issue | ❌ 未摸 |
 | 7 | `pullRequests.mergeStateStatus` | PR→主题自动 `归位` | ❌ 未接（现在手写 `归位.md`） |
@@ -2307,8 +2307,9 @@ manifest `~/Desktop/emdash-1.2.184-xiangwo-x64.exe.manifest.txt`。拷到 Window
 
 ### 下一步（要动 emdash 的）
 
-1. **#4 内容进舱**：`taskService.createTask` 成功后把 `initialPrompt` 作 `content` 发给 `/v1/dot/cabins/bind`；
-   项我侧收到即 `new_topic`（正文用 content，标题取首行）。→ 解决"建 task 时有内容、话题包却是标题"。
+1. ~~**#4 内容进舱**~~ ✅ 已做：`task-cabin-bridge.ts` 的 `task:created` 第二参取 `initialPrompt`/`initialQueue[0]`，
+   随 bind 发 `content`；`cabin.py` 存 `meta.content`，`agent.py::_xg_topic_seed()` 在该 task 首次拿到 cwd 时
+   用 content 开主题包（`客户=` 仍按老规则剥出、不占目录名）。**要重打 Windows exe 才到桌面。**
 2. **#5 归档双向**：`归档主题` 调 emdash `archiveTask`（或反写 `archivedAt`）；task 归档时把主题移进 `_归档/`。
 3. **#7 PR 回链**：`归位` 直接读 `pull_requests.merge_state_status`（已有 `_xg_pr_by_branch` 雏形）。
 4. **#11 原生 config**：开题时把 `{topic_pkg}` 写进 `conversations.config`，读侧可彻底去掉 DB 反查。
