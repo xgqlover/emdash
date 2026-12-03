@@ -1,5 +1,6 @@
 // [XG-CUSTOM 2026-11-25] T5：task 创建即绑舱（emdash → 项我 Linux sidecar）。
 import type { Task } from '@core/primitives/tasks/api';
+import type { CreateTaskParams } from '@core/features/tasks/api';
 import type { TaskService } from '@core/features/tasks/api/node/task-service';
 import { log } from '@emdash/shared/logger';
 
@@ -18,7 +19,9 @@ export type CabinBindResult = {
  * 失败必须 fail-open：Windows 离线、Linux agent 重启、T5 关闭，都不能挡 task 创建。
  * task 的正式 owner 仍是 emdash；这里只把同一个 task_id 绑到同一个舱。
  */
-export async function bindTaskCabin(task: Pick<Task, 'id' | 'projectId' | 'name'>): Promise<CabinBindResult> {
+export async function bindTaskCabin(
+  task: Pick<Task, 'id' | 'projectId' | 'name'> & { content?: string }
+): Promise<CabinBindResult> {
   if (process.env.XG_T5_BIND === '0') return { ok: false, error: 'disabled by XG_T5_BIND=0' };
   if (!task.id || !task.projectId) return { ok: false, error: 'task id/projectId missing' };
   try {
@@ -37,6 +40,9 @@ export async function bindTaskCabin(task: Pick<Task, 'id' | 'projectId' | 'name'
           task_id: task.id,
           bot: task.projectId,
           topic: task.name || '',
+          // [XG 2026-12-03] 建 task 的**内容**（原生 initialPrompt/initialQueue）→ 舱 meta。
+          // 项我在这个 task 第一次干活（拿到 worktree cwd）时用它开主题包；标题仍走 topic。
+          ...(task.content ? { content: task.content } : {}),
         }),
         signal: controller.signal,
       });
@@ -63,9 +69,19 @@ export async function bindTaskCabin(task: Pick<Task, 'id' | 'projectId' | 'name'
   }
 }
 
-/** 装在 TaskService 上；`task:created` 是已提交事务后触发。 */
+/**
+ * 从建 task 参数里取「内容」：`initialPrompt` 优先，其次 `initialQueue[0].text`。
+ * 两者都是 emdash 原生字段（`task-config.ts`），不新增设定。
+ */
+export function taskContentFromParams(params: CreateTaskParams | undefined): string {
+  const ic = params?.taskConfig?.initialConversation;
+  const first = ic?.initialQueue?.[0]?.text;
+  return String(ic?.initialPrompt || first || '').trim();
+}
+
+/** 装在 TaskService 上；`task:created` 是已提交事务后触发（第二参就是建 task 的 params）。 */
 export function installTaskCabinBridge(taskService: TaskService): void {
-  taskService.on('task:created', (task) => {
-    void bindTaskCabin(task);
+  taskService.on('task:created', (task, params) => {
+    void bindTaskCabin({ ...task, content: taskContentFromParams(params) });
   });
 }
