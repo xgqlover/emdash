@@ -821,7 +821,7 @@ function SemanticRouteCard({ onPick }: { onPick: (r: SemanticRoute) => void }) {
 /** [XG 2026-11-23] 分层卡：Pi 1 / bot 10 / 代理 72 + 各自上下文根与卡数。只读 :8916/layers。 */
 /** [XG 2026-12-04] 网络执行块：读 8916 /v1/dot/egress（registry 注册数 + 活体探针）。 */
 function EgressBlockCard() {
-  type Unit = { id: string; name: string; kind: string; mode?: string; state: string; detail?: string; changes?: number };
+  type Unit = { id: string; name: string; kind: string; mode?: string; state: string; detail?: string; since?: number; changes?: number };
   type PmFlow = {
     id: string; title: string; scene?: string; worker: string; engine?: string;
     members: string[]; accept?: Record<string, unknown>;
@@ -856,6 +856,21 @@ function EgressBlockCard() {
   }, []);
   const units = d?.units ?? [];
   const flow = (pm?.flows ?? []).find((f) => f.id === sel) ?? null;
+  // [XG 2026-12-04] 表 = registry 注册表本身：按状态排序，列显示 kind/状态/持续/翻转。
+  const kindLabel = (k: string) =>
+    k === 'service' ? '服务' : k === 'backend' ? '后端' : k === 'capture' ? '采集' : k === 'worker' ? 'worker' : k;
+  const fmtHold = (since?: number) => {
+    if (!since) return '—';
+    const s = Math.max(0, Date.now() / 1000 - since);
+    if (s < 60) return `${Math.round(s)}s`;
+    if (s < 3600) return `${Math.floor(s / 60)}m`;
+    return `${(s / 3600).toFixed(1)}h`;
+  };
+  const stateRank = (s: string) => (s === 'running' ? 0 : s === 'off' ? 1 : s === 'unknown' ? 2 : 3);
+  const uniq = (rows: Unit[]) =>
+    [...rows].sort(
+      (a, b) => stateRank(a.state) - stateRank(b.state) || a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)
+    );
   const dot = (state: string) =>
     state === 'running' ? 'text-emerald-500'
       : state === 'off' ? 'text-rose-500'
@@ -876,15 +891,30 @@ function EgressBlockCard() {
           闭环 {d?.loop ? (d.loop.ok ? '✓' : `✗ 缺 ${(d.loop.missing?.length ?? 0) + (d.loop.dangling?.length ?? 0)}`) : '—'}
         </span>
       </div>
-      <div className="mt-1 max-h-28 overflow-auto rounded border border-border-subtle bg-surface-subtle/30 px-1.5 py-1">
-        {units.length === 0 && <div className="text-[10px] text-foreground-muted">8916 /v1/dot/egress 读取中…</div>}
-        {units.map((u) => (
-          <div key={u.id} className="flex items-center gap-1.5 py-0.5 text-[10px]" title={`${u.name} · ${u.state} · ${u.detail ?? ''}`}>
-            <span className={dot(u.state)}>●</span>
-            <span className={cn('truncate', u.state === 'running' ? 'text-foreground' : 'text-foreground-muted')}>{u.name}</span>
-            <span className="ml-auto shrink-0 text-foreground-muted/60">
-              {u.state === 'off' ? '缺' : u.state === 'running' ? '在跑' : u.state === 'ready' ? '就绪' : u.state}
+      <div className="mt-1 max-h-32 overflow-auto rounded border border-border-subtle bg-surface-subtle/30">
+        <div className="sticky top-0 z-[1] grid grid-cols-[1fr_38px_34px_28px] gap-1 border-b border-border-subtle bg-surface-subtle px-1.5 py-0.5 text-[9px] text-foreground-muted/70">
+          <span>注册单元（{units.length}）</span>
+          <span className="text-right">状态</span>
+          <span className="text-right">持续</span>
+          <span className="text-right">翻转</span>
+        </div>
+        {units.length === 0 && <div className="px-1.5 py-1 text-[10px] text-foreground-muted">8916 /v1/dot/egress 读取中…</div>}
+        {uniq(units).map((u) => (
+          <div
+            key={u.id}
+            className="grid grid-cols-[1fr_38px_34px_28px] items-center gap-1 px-1.5 py-0.5 text-[10px] hover:bg-surface-hover"
+            title={`${u.id} · ${u.kind} · ${u.mode ?? ''} · ${u.state} · ${u.detail ?? ''} · 持续 ${fmtHold(u.since)} · 翻转 ${u.changes ?? 0}`}
+          >
+            <span className="flex min-w-0 items-center gap-1">
+              <span className={dot(u.state)}>●</span>
+              <span className={cn('truncate', u.state === 'running' ? 'text-foreground' : 'text-foreground-muted')}>{u.name}</span>
+              <span className="shrink-0 rounded bg-surface-subtle px-0.5 text-[8px] text-foreground-muted/60">{kindLabel(u.kind)}</span>
             </span>
+            <span className={cn('text-right text-[9px]', u.state === 'off' ? 'text-rose-500' : u.state === 'running' ? 'text-emerald-500' : 'text-foreground-muted/60')}>
+              {u.state === 'off' ? '缺' : u.state === 'running' ? '在跑' : u.state === 'ready' ? '就绪' : '未知'}
+            </span>
+            <span className="text-right text-[9px] tabular-nums text-foreground-muted/60">{fmtHold(u.since)}</span>
+            <span className="text-right text-[9px] tabular-nums text-foreground-muted/60">{u.changes ?? 0}</span>
           </div>
         ))}
       </div>
