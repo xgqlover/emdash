@@ -116,9 +116,11 @@ function McpAppPanel() {
       const context = buildContext(next);
       frameRef.current?.contentWindow?.postMessage(
         {
+          // [XG-CUSTOM 2026-12-04] 官方通知是 JSON-RPC：App 侧先判 message.jsonrpc === "2.0"。
+          jsonrpc: "2.0",
           type: "ui/notifications/host-context-changed",
           method: "ui/notifications/host-context-changed",
-          params: { context },
+          params: context,
           context,
         },
         origin || "*",
@@ -159,6 +161,7 @@ function McpAppPanel() {
             return (await r.json()) as {
               ok: boolean;
               result?: unknown;
+              structured?: unknown;
               error?: string;
             };
           },
@@ -279,12 +282,25 @@ function McpAppPanel() {
             sinceRef.current,
             parseInt(String(ev.id).split("-")[0], 10) || 0,
           );
+          const payload =
+            ev.structured !== undefined && ev.structured !== null
+              ? {
+                  content: [{ type: "text", text: String(ev.result ?? "") }],
+                  structuredContent: ev.structured,
+                }
+              : ev.result;
           frameRef.current?.contentWindow?.postMessage(
             {
+              // [XG-CUSTOM 2026-12-04] 官方通知是 JSON-RPC（App 先判 message.jsonrpc==="2.0"），
+              //   结构是 method + params.result.structuredContent；只发 type/result
+              //   open-design 的 brief-resource 会静默丢弃。
+              jsonrpc: "2.0",
               type: "ui/notifications/tool-result",
+              method: "ui/notifications/tool-result",
+              params: { result: payload },
+              result: payload, // 兼容只读 message.result 的老 App
               tool: ev.tool,
               ok: ev.ok,
-              result: ev.result,
             },
             origin || "*",
           );

@@ -7,7 +7,7 @@
 export type RpcCtx = {
   appId: string;
   /** 工具调用：走 agent /v1/dot/mcp-app/invoke */
-  callTool: (tool: string, args: Record<string, unknown>) => Promise<{ ok: boolean; result?: unknown; error?: string }>;
+  callTool: (tool: string, args: Record<string, unknown>) => Promise<{ ok: boolean; result?: unknown; structured?: unknown; error?: string }>;
   sendMessage: (text: string) => Promise<{ ok: boolean; error?: string }>;
   patchCtx: (patch: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }>;
   openLink: (url: string) => boolean;
@@ -66,7 +66,11 @@ export async function handleRpc(
           });
         }
         const text = typeof r.result === 'string' ? r.result : JSON.stringify(r.result ?? null);
-        return reply({ content: [{ type: 'text', text }], isError: false });
+        // [XG-CUSTOM 2026-12-04] 官方 tools/call 要带 structuredContent；open-design 的
+        //   confirm_brief 在 App 侧读 result.structuredContent，只回 text 会被判 invalid。
+        const out: Record<string, unknown> = { content: [{ type: 'text', text }], isError: false };
+        if (r.structured !== undefined && r.structured !== null) out.structuredContent = r.structured;
+        return reply(out);
       }
 
       case 'ui/message': {

@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 557,
-    "markers": 3310,
+    "markers": 3313,
     "newFiles": 183,
     "modifiedFiles": 374
   },
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "488ad177bf2c195592dd0c56ab117ef1ca3cc660",
+      "hash": "b131069b355574672e1152892baf8a7f8e8a3ffa",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -3209,28 +3209,34 @@
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/mcp-app/browser/mcp-app-rpc.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        1
+        1,
+        69
       ],
       "anchors": [
-        "export type RpcCtx = {"
+        "export type RpcCtx = {",
+        "const out: Record<string, unknown> = { content: [{ type: 'text', text }], isError: false };"
       ],
-      "hash": "5b6be86c14097ca1f6f1a3cc8cddaf8fa080a587",
+      "hash": "5546e2d56e4e6bc8f22c93ce0275b1bd729531b8",
       "origin": "new",
       "firstCommit": "e44dd48e4|2026-11-26|feat(mcp-app): JSON-RPC 2.0 兼容（ui/initialize + tools/call）",
       "lastCommit": "e44dd48e4|2026-11-26|feat(mcp-app): JSON-RPC 2.0 兼容（ui/initialize + tools/call）",
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/mcp-app/browser/mcp-app-view.tsx": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        119,
+        294
       ],
       "anchors": [
-        "import { PageLayout } from \"@emdash/ui/react/patterns\";"
+        "import { PageLayout } from \"@emdash/ui/react/patterns\";",
+        "// [XG-CUSTOM 2026-12-04] 官方通知是 JSON-RPC：App 侧先判 message.jsonrpc === \"2.0\"。 ⏎ jsonrpc: \"2.0\",",
+        "// open-design 的 brief-resource 会静默丢弃。 ⏎ jsonrpc: \"2.0\","
       ],
-      "hash": "e1f9a2540dd340a9e0bbe06908c5b2d558a81ece",
+      "hash": "d84e546c6dc9f079ee568cb91121bcf4e917750a",
       "origin": "new",
       "firstCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
       "lastCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
@@ -11790,8 +11796,8 @@
       ],
       "hash": "1b5b82be79822e267f131e448d49977422e66124",
       "origin": "new",
-      "firstCommit": "",
-      "lastCommit": "",
+      "firstCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
+      "lastCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pi-sxsj/index.ts": {
