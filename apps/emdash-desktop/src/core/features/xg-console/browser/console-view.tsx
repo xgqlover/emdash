@@ -818,6 +818,47 @@ function SemanticRouteCard({ onPick }: { onPick: (r: SemanticRoute) => void }) {
   );
 }
 
+/** [XG 2026-12-04] 闭环注册表（只读）：读 8916 /v1/dot/loops，每次现读 YAML ⇒ 新增条目刷新即见。 */
+function LoopsCard() {
+  type L = { id: string; title?: string; owner?: string; cadence?: string; run?: boolean; artifacts?: number; needles?: number; has_check?: boolean };
+  const [d, setD] = useState<{ ok?: boolean; loops?: L[]; counts?: { loops?: number; tables?: number }; at?: string } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_LAYERS_BASE}/v1/dot/loops`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch(() => { /* 保留上一次 */ });
+    };
+    load();
+    const t = setInterval(load, 30000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const loops = d?.loops ?? [];
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <MicroLabel>闭环注册表（只读）</MicroLabel>
+      <div className="text-2xl font-semibold">{d?.counts?.loops ?? '—'}</div>
+      <div className="truncate text-xs text-foreground-muted">
+        表 {d?.counts?.tables ?? '—'} 张 · 产物 {loops.reduce((a, l) => a + (l.artifacts ?? 0), 0)} · 契约 {loops.reduce((a, l) => a + (l.needles ?? 0), 0)}
+      </div>
+      <div className="mt-1 max-h-32 overflow-auto rounded border border-border-subtle bg-surface-subtle/30">
+        <div className="sticky top-0 z-[1] grid grid-cols-[1fr_52px_40px] gap-1 border-b border-border-subtle bg-surface-subtle px-1.5 py-0.5 text-[9px] text-foreground-muted/70">
+          <span>id</span><span>owner</span><span className="text-right">产物</span>
+        </div>
+        {loops.map((l) => (
+          <div key={l.id} className="grid grid-cols-[1fr_52px_40px] gap-1 border-b border-border-subtle/50 px-1.5 py-0.5 text-[10px]">
+            <span className="truncate" title={l.title || l.id}>{l.id}</span>
+            <span className="truncate text-foreground-muted">{l.owner || '—'}</span>
+            <span className="text-right text-foreground-muted">{l.artifacts ?? 0}</span>
+          </div>
+        ))}
+      </div>
+      <div className="text-[9px] text-foreground-muted/60">只读；改 docs/系统图/闭环注册表.yaml 即增量生效</div>
+    </div>
+  );
+}
+
 /** [XG 2026-11-23] 分层卡：Pi 1 / bot 10 / 代理 72 + 各自上下文根与卡数。只读 :8916/layers。 */
 /** [XG 2026-12-04] 网络执行块：读 8916 /v1/dot/egress（registry 注册数 + 活体探针）。 */
 function EgressBlockCard() {
@@ -1379,6 +1420,7 @@ export function XgConsoleMainPanel() {
             </CardGridItem>
             <CardGridItem>
               <EgressBlockCard />
+              <LoopsCard />
             </CardGridItem>
             <CardGridItem>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
