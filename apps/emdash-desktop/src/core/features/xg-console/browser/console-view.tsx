@@ -822,7 +822,8 @@ function SemanticRouteCard({ onPick }: { onPick: (r: SemanticRoute) => void }) {
 /** [XG 2026-12-04] 网络执行块：读 8916 /v1/dot/egress（registry 注册数 + 活体探针）。 */
 function EgressBlockCard() {
   const [d, setD] = useState<{
-    layer?: number; registered?: number; running?: number; ready?: number; off?: number; unknown?: number;
+    layer?: number; registered?: number; running?: number; ready?: number; off?: number;
+    groups?: Record<string, number>; unknown?: number;
     units?: { id: string; name: string; kind: string; mode?: string; state: string; detail?: string }[];
   } | null>(null);
   useEffect(() => {
@@ -850,7 +851,7 @@ function EgressBlockCard() {
         {d ? `${d.running ?? 0}/${d.registered ?? 0}` : '—'}
       </div>
       <div className="truncate text-xs text-foreground-muted">
-        在跑 {d?.running ?? '—'} · 就绪 {d?.ready ?? '—'} · 缺 {d?.off ?? '—'} · 未知 {d?.unknown ?? '—'} · L{d?.layer ?? 5}
+        在跑 {d?.running ?? '—'} · 服务 {d?.groups?.service ?? 0} · 后端 {d?.groups?.backend ?? 0} · 采集 {d?.groups?.capture ?? 0} · worker {d?.groups?.worker ?? 0} · 缺 {d?.off ?? '—'}
       </div>
       <div className="mt-1 max-h-32 overflow-auto rounded border border-border-subtle bg-surface-subtle/30 px-1.5 py-1">
         {units.length === 0 && <div className="text-[10px] text-foreground-muted">8916 /v1/dot/egress 读取中…</div>}
