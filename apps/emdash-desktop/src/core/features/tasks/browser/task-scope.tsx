@@ -84,17 +84,20 @@ async function createConversation(params: TaskScopeParams, target?: 'right'): Pr
 
 // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）：
 // 当前激活会话 → agent 侧 fork 出新 provider session → 同 task 建新 conversation 并打开。
-async function forkActiveConversation(params: TaskScopeParams): Promise<void> {
-  const taskView = getTaskComposition(params.projectId, params.taskId);
-  const activeTab = taskView?.activePane?.resolvedTabs.find((candidate) => candidate.isActive);
-  const conversationId = conversationIdFromTabResource(activeTab?.resource);
-  if (!taskView || !conversationId) {
+// [XG-CUSTOM 2026-12-04] 抽出可复用的 fork 执行体：命令面板/快捷键和聊天窗消息尾都用它。
+export async function forkConversationInTask(
+  projectId: string,
+  taskId: string,
+  conversationId: string
+): Promise<void> {
+  const taskView = getTaskComposition(projectId, taskId);
+  const manager = conversationRegistry.get(taskId);
+  const source = manager?.conversations.get(conversationId)?.data;
+  if (!taskView || !manager || !source) {
     toast.error('Fork 失败', { description: '先切到一条 ACP 会话' });
     return;
   }
-  const manager = conversationRegistry.get(params.taskId);
-  const source = manager?.conversations.get(conversationId)?.data;
-  if (!source || source.type !== 'acp') {
+  if (source.type !== 'acp') {
     toast.error('Fork 失败', { description: '只有 ACP 会话可以 fork' });
     return;
   }
@@ -125,6 +128,17 @@ async function forkActiveConversation(params: TaskScopeParams): Promise<void> {
       description: error instanceof Error ? error.message : String(error),
     });
   }
+}
+
+async function forkActiveConversation(params: TaskScopeParams): Promise<void> {
+  const taskView = getTaskComposition(params.projectId, params.taskId);
+  const activeTab = taskView?.activePane?.resolvedTabs.find((candidate) => candidate.isActive);
+  const conversationId = conversationIdFromTabResource(activeTab?.resource);
+  if (!taskView || !conversationId) {
+    toast.error('Fork 失败', { description: '先切到一条 ACP 会话' });
+    return;
+  }
+  await forkConversationInTask(params.projectId, params.taskId, conversationId);
 }
 
 /**

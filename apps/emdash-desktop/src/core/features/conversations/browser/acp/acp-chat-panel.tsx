@@ -36,6 +36,8 @@ import {
 } from '@core/features/conversations/api/browser/chat/diff-comments-mention';
 import { useProviderSettings } from '@core/features/conversations/api/browser/provider-preferences';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
+// [XG-CUSTOM 2026-12-04] 聊天窗消息尾的 fork 按钮 → 同一 task 新会话
+import { forkConversationInTask } from '@core/features/tasks/browser/task-scope';
 import {
   providerComposerOptions,
   selectCachedProviderOptions,
@@ -1115,6 +1117,11 @@ export const AcpChatPanel = observer(function AcpChatPanel() {
       ? createTranscriptFileCommands({ projectId: store.projectId, taskId: store.taskId })
       : null;
     return {
+      // [XG-CUSTOM 2026-12-04] 消息尾的分叉按钮：v1 从当前会话末分叉（锚点后续接 durable fork(at)）
+      onForkMessage: () => {
+        if (!store) return;
+        void forkConversationInTask(store.projectId, store.taskId, store.conversationId);
+      },
       onViewImage: (arg) => {
         if (arg.attachment.dataUrl || !store) {
           handleViewerOpen(arg.attachment.dataUrl, arg.attachment.name);

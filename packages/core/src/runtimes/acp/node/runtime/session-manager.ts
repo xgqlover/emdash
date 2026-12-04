@@ -232,14 +232,19 @@ export class SessionManager {
     const record = this.readyRecord(conversationId);
     if (!record) return acpErr.conversationNotFound(conversationId);
     const agent = record.cell.agent;
-    if (!agent.forkSession) {
+    // [XG-CUSTOM 2026-12-04] SDK 2.12 暴露的是 `unstable_forkSession`；原来只认 `forkSession`，
+    //   于是永远 false、直接报 "provider does not support session/fork"，请求根本没发出去。
+    const fork = (agent as unknown as Record<string, unknown>).forkSession
+      ?? (agent as unknown as Record<string, unknown>).unstable_forkSession;
+    if (typeof fork !== 'function') {
       return acpErr.forkUnsupported();
     }
     try {
-      const response = await agent.forkSession({
-        sessionId: record.cell.acpSessionId,
-        cwd: record.input.cwd,
-      });
+      const response = await (fork as (input: { sessionId: string; cwd: string }) => Promise<{ sessionId: string }>)
+        .call(agent, {
+          sessionId: record.cell.acpSessionId,
+          cwd: record.input.cwd,
+        });
       return ok({ sessionId: response.sessionId });
     } catch (error) {
       // JSON-RPC method not found => the agent does not implement session/fork.

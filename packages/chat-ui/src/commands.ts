@@ -47,6 +47,13 @@ export type ChatCommands = {
   }) => void;
 
   /**
+   * [XG-CUSTOM 2026-12-04] Called when the user clicks the fork/branch action on
+   * a transcript message. Host decides what "fork" means (new conversation,
+   * same task) — chat-ui only reports which message was clicked.
+   */
+  onForkMessage?: (arg: { itemId: string; role: string }) => void;
+
+  /**
    * Called when the user clicks an image attachment thumbnail inside a user
    * message bubble.
    */
