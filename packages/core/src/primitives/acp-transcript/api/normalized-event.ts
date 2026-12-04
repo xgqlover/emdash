@@ -114,6 +114,10 @@ export type NormalizedEvent =
       background?: boolean;
       agentId?: string;
       outputFile?: string;
+      /** [XG-PORT 2026-12-04] Provider-reported model / token count (upstream WorkflowAgent). */
+      model?: string;
+      tokenCount?: number;
+      nodeType?: 'agent' | 'agent_session' | 'agent_session_fork' | 'human' | 'human_session';
     }
   | {
       kind: 'subagent_update';
@@ -122,6 +126,8 @@ export type NormalizedEvent =
       status: NormalizedToolStatus;
       summary?: string;
       outputFile?: string;
+      /** Provider-reported token count for this update. */
+      tokenCount?: number;
     }
   | {
       kind: 'search';
@@ -181,6 +187,10 @@ export type NormalizedEvent =
   | {
       kind: 'usage';
       usage: SessionUsage;
+      /** [XG-PORT 2026-12-04] 这颗 usage 属于哪个子代理（_meta.xiangwo.usage.agentId）。 */
+      agentId?: string;
+      /** 该子代理实际用的模型（provider 报才有）。 */
+      model?: string;
     }
   | {
       kind: 'title';

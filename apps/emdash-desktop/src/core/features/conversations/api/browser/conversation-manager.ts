@@ -1,8 +1,10 @@
 import type { SerializedHostRef } from '@emdash/core/primitives/host/api';
 import {
   agentStateSchema,
+  sessionUsageSchema,
   type AgentState,
   type SessionSummary,
+  type SessionUsage,
 } from '@emdash/core/runtimes/acp/api/client';
 import type { TuiSessionList } from '@emdash/core/runtimes/tui-agents/api';
 import { createScope, type Disposable } from '@emdash/shared/concurrency';
@@ -69,7 +71,11 @@ export class ConversationManagerStore implements Disposable {
   // [XG 2026-11-26] 每条活着的 ACP 会话的 `session.agents` 快照（含前台子代理的 name/status）。
   // 中控台「子代理」卡只读这里；订阅只跟着 activeAcpSessionIds 增减，不 materialize 会话。
   acpAgents = observable.map<string, AgentState[]>();
+  // [XG-PORT 2026-12-04] 同一条会话的 usage（上下文占用/成本）；中控台树用它显示
+  //   run 级 token，不再只依赖聊天顶部那条会话上下文。
+  acpUsage = observable.map<string, SessionUsage>();
   private readonly agentReplicas = new Map<string, ReplicaState<AgentState[] | undefined>>();
+  private readonly usageReplicas = new Map<string, ReplicaState<SessionUsage | null | undefined>>();
 
   constructor(
     private readonly projectId: string,
@@ -86,6 +92,7 @@ export class ConversationManagerStore implements Disposable {
         activeTuiSessionIds: observable,
         activeAcpSessionIds: observable,
         acpAgents: observable,
+        acpUsage: observable,
         _hasObservedTuiSessions: observable,
         _hasObservedAcpSessions: observable,
         activeSessionIds: computed,
@@ -318,7 +325,14 @@ export class ConversationManagerStore implements Disposable {
       void replica.dispose();
     }
     this.agentReplicas.clear();
-    runInAction(() => this.acpAgents.clear());
+    for (const replica of this.usageReplicas.values()) {
+      void replica.dispose();
+    }
+    this.usageReplicas.clear();
+    runInAction(() => {
+      this.acpAgents.clear();
+      this.acpUsage.clear();
+    });
   }
 
   /**
@@ -333,6 +347,12 @@ export class ConversationManagerStore implements Disposable {
       if (this.activeAcpSessionIds.has(conversationId)) continue;
       this.agentReplicas.delete(conversationId);
       runInAction(() => this.acpAgents.delete(conversationId));
+      void replica.dispose();
+    }
+    for (const [conversationId, replica] of this.usageReplicas) {
+      if (this.activeAcpSessionIds.has(conversationId)) continue;
+      this.usageReplicas.delete(conversationId);
+      runInAction(() => this.acpUsage.delete(conversationId));
       void replica.dispose();
     }
     for (const conversationId of this.activeAcpSessionIds) {
@@ -358,6 +378,28 @@ export class ConversationManagerStore implements Disposable {
         })
         .catch(() => {
           // 会话可能已关闭；列表下一轮会清掉这个副本。
+        });
+
+      const usageReplica = new ReplicaState<SessionUsage | null | undefined>(
+        client.session.state({ conversationId }, 'usage'),
+        {
+          schema: sessionUsageSchema.nullable().optional(),
+          onChange: (usage) => {
+            if (!usage) return;
+            runInAction(() => this.acpUsage.set(conversationId, usage));
+          },
+        }
+      );
+      this.usageReplicas.set(conversationId, usageReplica);
+      void usageReplica.ready
+        .then(() => {
+          if (this.usageReplicas.get(conversationId) !== usageReplica) return;
+          const usage = usageReplica.current();
+          if (!usage) return;
+          runInAction(() => this.acpUsage.set(conversationId, usage));
+        })
+        .catch(() => {
+          // 同上：会话关闭后由下一轮列表清掉。
         });
     }
   }

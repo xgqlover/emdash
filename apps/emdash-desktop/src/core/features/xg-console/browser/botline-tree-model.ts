@@ -40,6 +40,12 @@ export interface WorkflowAgent {
   launch_turn_id?: string | null;
   /** true = running 行超过兜底窗口，按 stopped 显示（不谎报在跑）。 */
   stale?: boolean;
+  /** 该行实际使用的模型（provider 报才有）。 */
+  model?: string;
+  /** provider 报的 token 数（目前是 usage_update 的上下文占用）。 */
+  token_count?: number;
+  /** provider 给的最新一条进展文本（subagent summary），从不自己编。 */
+  last_activity?: string;
 }
 
 export interface WorkflowPhase {
@@ -64,6 +70,10 @@ export interface WorkflowRun {
   completed_at?: number;
   /** 会话还在（provider 进程活着）。 */
   active: boolean;
+  /** 会话级 usage（上下文占用/容量），来自 ACP `usage_update`。 */
+  usage?: { contextUsed: number; contextSize: number };
+  /** run 级模型：取该 run 内第一个报过 model 的行。 */
+  model?: string;
 }
 
 /** 一棵树的输入：一个会话 + 它的 ACP 行。 */
@@ -72,6 +82,7 @@ export interface WorkflowRunSource {
   title: string;
   active: boolean;
   agents: AgentState[];
+  usage?: { contextUsed: number; contextSize: number };
 }
 
 const STALE_RUNNING_MS = 2 * 60 * 60 * 1000;
@@ -205,6 +216,9 @@ export function buildWorkflowRuns(
         tool_call_id: a.toolCallId,
         launch_turn_id: a.launchTurnId,
         stale: stale || undefined,
+        model: a.model,
+        token_count: a.tokenCount,
+        last_activity: a.activity?.length ? a.activity[a.activity.length - 1].text : undefined,
       };
       const bucket = byTurn.get(turn.id);
       if (bucket) bucket.push(agent);
@@ -241,6 +255,13 @@ export function buildWorkflowRuns(
       completed_agent_count: completedCount,
       started_at: starts.length ? Math.min(...starts) : undefined,
       status: 'planned',
+      ...(src.usage
+        ? { usage: { contextUsed: src.usage.contextUsed, contextSize: src.usage.contextSize } }
+        : {}),
+      ...(() => {
+        const model = phases.flatMap((p) => p.agents).find((a) => a.model)?.model;
+        return model ? { model } : {};
+      })(),
     };
     run.status = runStatus(run);
     if (isWorkflowRunEnded(run.status) && ends.length) run.completed_at = Math.max(...ends);

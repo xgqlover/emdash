@@ -42,7 +42,16 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
           if (!manager.isSessionActive(conversationId)) return [];
           const title =
             manager.conversations.get(conversationId)?.data.title ?? conversationId.slice(0, 8);
-          return [{ id: conversationId, title, active: true, agents }];
+          const usage = manager.acpUsage.get(conversationId);
+          return [
+            {
+              id: conversationId,
+              title,
+              active: true,
+              agents,
+              ...(usage ? { usage: { contextUsed: usage.contextUsed, contextSize: usage.contextSize } } : {}),
+            },
+          ];
         }),
         { now }
       )

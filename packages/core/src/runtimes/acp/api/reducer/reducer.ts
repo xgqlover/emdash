@@ -182,6 +182,17 @@ function toAgentStatus(
   }
 }
 
+/** [XG-PORT 2026-12-04] 上游 WorkflowAgent.activity 的有界折叠：同文去重、最多 20 条。 */
+function appendActivity(
+  prev: AgentState['activity'],
+  entry: NonNullable<AgentState['activity']>[number]
+): NonNullable<AgentState['activity']> {
+  const rows = prev ? [...prev] : [];
+  if (rows.length > 0 && rows[rows.length - 1].text === entry.text) return rows;
+  rows.push(entry);
+  return rows.slice(-20);
+}
+
 function updateAgentSlice(
   agents: AgentState[],
   event: NormalizedEvent,
@@ -216,8 +227,11 @@ function updateAgentSlice(
       name: event.title,
       status,
       startedAt: idx >= 0 ? agents[idx].startedAt : at,
+      nodeType: event.nodeType ?? 'agent',
       ...(event.background !== undefined ? { background: event.background } : {}),
       ...(event.outputFile !== undefined ? { outputFile: event.outputFile } : {}),
+      ...(event.model !== undefined ? { model: event.model } : {}),
+      ...(event.tokenCount !== undefined ? { tokenCount: event.tokenCount } : {}),
       ...completedAt,
     };
     return idx >= 0 ? agents.map((agent, i) => (i === idx ? next : agent)) : [...agents, next];
@@ -238,6 +252,12 @@ function updateAgentSlice(
     status,
     ...(event.summary !== undefined ? { summary: event.summary } : {}),
     ...(event.outputFile !== undefined ? { outputFile: event.outputFile } : {}),
+    ...(event.tokenCount !== undefined ? { tokenCount: event.tokenCount } : {}),
+    ...(event.summary !== undefined
+      ? { activity: appendActivity(existing?.activity, { at, kind: 'status', text: event.summary }) }
+      : existing?.activity !== undefined
+        ? { activity: existing.activity }
+        : {}),
     ...completedAt,
   };
   return idx >= 0 ? agents.map((agent, i) => (i === idx ? next : agent)) : [...agents, next];
@@ -468,8 +488,26 @@ function reduceInput(s: ParserState, input: ReducerInput, deps: ReducerDeps): Pa
       });
       return { ...s, config: { ...s.config, availableCommands } };
     }
-    case 'usage':
-      return { ...s, usage: event.usage };
+    case 'usage': {
+      // [XG-PORT 2026-12-04] 带 agentId 的 usage 同时记到该专家行（tokenCount/model）；
+      //   会话级 usage 仍照旧更新，顶部上下文条不受影响。
+      if (!event.agentId) return { ...s, usage: event.usage };
+      const agents = s.agents.map((agent) =>
+        agent.agentId === event.agentId
+          ? {
+              ...agent,
+              tokenCount: event.usage.contextUsed,
+              ...(event.model ? { model: event.model } : {}),
+              activity: appendActivity(agent.activity, {
+                at: input.at,
+                kind: 'usage' as const,
+                text: `${event.usage.contextUsed}/${event.usage.contextSize} tokens`,
+              }),
+            }
+          : agent
+      );
+      return { ...s, usage: event.usage, agents };
+    }
     case 'title':
       return { ...s, title: event.title };
     case 'mcp_startup_failure':

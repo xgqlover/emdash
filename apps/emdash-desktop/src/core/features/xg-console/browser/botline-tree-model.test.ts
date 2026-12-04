@@ -95,6 +95,33 @@ describe('buildWorkflowRuns', () => {
     expect(countRunningAgents(runs)).toBe(1);
   });
 
+  it('model / tokenCount / activity / usage 透传到四层', () => {
+    const runs = buildWorkflowRuns(
+      [
+        source(
+          [
+            agent({
+              agentId: 'a1',
+              name: '品牌策略规划师',
+              model: 'qwen-27b',
+              tokenCount: 512,
+              activity: [{ at: NOW - 1_000, kind: 'status', text: '正在写卖点' }],
+            }),
+          ],
+          { usage: { contextUsed: 512, contextSize: 8192 } }
+        ),
+      ],
+      { now: NOW }
+    );
+    expect(runs[0].usage).toEqual({ contextUsed: 512, contextSize: 8192 });
+    expect(runs[0].model).toBe('qwen-27b');
+    expect(runs[0].phases[0].agents[0]).toMatchObject({
+      model: 'qwen-27b',
+      token_count: 512,
+      last_activity: '正在写卖点',
+    });
+  });
+
   it('缺 launchTurnId 的孤儿行落「未归属轮次」，排在最后', () => {
     const runs = buildWorkflowRuns(
       [

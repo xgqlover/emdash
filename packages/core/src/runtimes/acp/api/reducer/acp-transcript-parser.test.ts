@@ -875,6 +875,8 @@ describe('AcpTranscriptParser', () => {
         startedAt: 100,
         background: true,
         outputFile: '/tmp/agent-1.output',
+        // [XG-PORT 2026-12-04] 新字段：上游 WorkflowAgent.node_type，默认 agent。
+        nodeType: 'agent',
       },
     ]);
     expect(

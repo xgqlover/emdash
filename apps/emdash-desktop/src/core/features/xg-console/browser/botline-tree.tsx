@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronRight, Circle, CircleCheck, CircleX, Loader2, Pause, Square } from 'lucide-react';
 import { cn } from '@core/primitives/styling/browser/cn';
 import {
+  compactTokenLabel,
   countRunningAgents,
   formatElapsed,
   isWorkflowRunEnded,
@@ -68,7 +69,22 @@ function AgentRow({ agent, now }: { agent: WorkflowAgent; now: number }) {
         </span>
       )}
       {agent.status === 'failed' && <span className="shrink-0 text-[10px] text-danger">失败</span>}
+      {agent.model && (
+        <span className="shrink-0 text-[10px] text-fg-muted/70" title={agent.model}>
+          {agent.model}
+        </span>
+      )}
+      {agent.token_count != null && agent.token_count > 0 && (
+        <span className="shrink-0 text-[10px] tabular-nums text-fg-muted/70" title="provider 报的上下文 token">
+          {compactTokenLabel(agent.token_count)}
+        </span>
+      )}
       {elapsed && <span className="ml-auto shrink-0 text-[11px] tabular-nums">{elapsed}</span>}
+      {agent.last_activity && (
+        <span className="hidden max-w-[18ch] shrink-0 truncate text-[10px] text-fg-muted/60 sm:inline" title={agent.last_activity}>
+          {agent.last_activity}
+        </span>
+      )}
     </div>
   );
 }
@@ -108,6 +124,12 @@ function RunRow({ run, now }: { run: WorkflowRun; now: number }) {
         <span className="shrink-0 text-[10px] tabular-nums text-fg-muted">
           {run.completed_agent_count}/{run.agent_count}
         </span>
+        {run.model && <span className="shrink-0 text-[10px] text-fg-muted/70">{run.model}</span>}
+        {run.usage && run.usage.contextSize > 0 && (
+          <span className="shrink-0 text-[10px] tabular-nums text-fg-muted/70" title="会话上下文占用 / 容量">
+            {compactTokenLabel(run.usage.contextUsed)}/{compactTokenLabel(run.usage.contextSize)}
+          </span>
+        )}
         {elapsed && <span className="ml-auto shrink-0 text-[10px] tabular-nums">{elapsed}</span>}
       </button>
       {open && run.phases.map((phase) => <PhaseRow key={phase.id} phase={phase} now={now} />)}

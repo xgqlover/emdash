@@ -307,7 +307,19 @@ export function decodeSessionUpdate(update: SessionUpdate): NormalizedEvent {
         raw.cost && typeof raw.cost.amount === 'number' && raw.cost.currency
           ? { amount: raw.cost.amount, currency: raw.cost.currency }
           : null;
-      return { kind: 'usage', usage: { contextUsed, contextSize, cost } };
+      // [XG-PORT 2026-12-04] provider 的 _meta.xiangwo.usage 把上下文占用归到具体专家行。
+      const usageMeta = (
+        (update as unknown as { _meta?: { xiangwo?: { usage?: { agentId?: unknown; model?: unknown } } } })
+          ._meta?.xiangwo?.usage ?? {}
+      );
+      const agentId = typeof usageMeta.agentId === 'string' && usageMeta.agentId ? usageMeta.agentId : undefined;
+      const model = typeof usageMeta.model === 'string' && usageMeta.model ? usageMeta.model : undefined;
+      return {
+        kind: 'usage',
+        usage: { contextUsed, contextSize, cost },
+        ...(agentId ? { agentId } : {}),
+        ...(model ? { model } : {}),
+      };
     }
 
     // [XG-CUSTOM 2026-11-26] ACP 1.9 原生子代理更新：Dot/专家可以直接作为
