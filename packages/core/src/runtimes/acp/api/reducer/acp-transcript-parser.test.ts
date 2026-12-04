@@ -17,6 +17,7 @@ import {
   makeToolId,
   makeTurnId,
 } from './ids';
+import type { NormalizedEvent } from './normalized-event';
 import { AcpTranscriptParser } from './parser';
 
 const CID = 'conv-1';
@@ -50,6 +51,22 @@ function thoughtChunk(messageId: string, text: string): SessionUpdate {
     messageId,
     content: { type: 'text', text },
   } as unknown as SessionUpdate;
+}
+
+function subagentEvent(
+  agentId: string,
+  toolCallId: string,
+  background: boolean
+): NormalizedEvent {
+  return {
+    kind: 'subagent',
+    toolCallId,
+    title: agentId,
+    status: 'in_progress',
+    parentToolCallId: null,
+    background,
+    agentId,
+  };
 }
 
 function toolCallUpdate(toolCallId: string, title: string, toolKind = 'other'): SessionUpdate {
@@ -919,6 +936,37 @@ describe('AcpTranscriptParser', () => {
       status: 'failed',
       completedAt: 300,
     });
+  });
+
+  // [XG-CUSTOM 2026-12-04] replay 结束兜底：EOF 会关掉当前轮，重放重建出来的前台
+  //   running 行必须一起结掉；否则 provider 重启后中控台按 live map 继续数「在跑」。
+  it('replay end settles foreground agents rebuilt from history', () => {
+    const p = new AcpTranscriptParser(deps());
+    p.beginReplay();
+    p.pushEvent(subagentEvent('agent-prior', 'toolu_prior', false), 100);
+    // 第二轮开始 ⇒ 第一轮已被 closeActive，但它的完成态在旧进程里丢了。
+    p.push(userChunk('u2', 'second prompt'), 150);
+    expect(p.agents[0]).toMatchObject({ status: 'running' });
+
+    p.endReplay(200);
+
+    expect(p.activeTurn).toBeNull();
+    expect(p.agents[0]).toMatchObject({
+      agentId: 'agent-prior',
+      launchTurnId: makeTurnId(CID, 0),
+      status: 'completed',
+      completedAt: 200,
+    });
+  });
+
+  it('replay end keeps background agents running across turns', () => {
+    const p = new AcpTranscriptParser(deps());
+    p.beginReplay();
+    p.pushEvent(subagentEvent('agent-bg', 'toolu_bg', true), 100);
+
+    p.endReplay(200);
+
+    expect(p.agents[0]).toMatchObject({ status: 'running' });
   });
 
   it('subagent_update completes a background agent without opening a turn', () => {

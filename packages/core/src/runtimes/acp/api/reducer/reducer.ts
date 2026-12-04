@@ -257,12 +257,44 @@ function settleAgentsForTurn(
   outcome: TranscriptTurnOutcome | undefined,
   at: number
 ): AgentState[] {
+  return settleRunningAgents(
+    agents,
+    (agent) => agent.launchTurnId === turnId || agent.launchTurnId === null,
+    outcome,
+    at
+  );
+}
+
+/**
+ * [XG-CUSTOM 2026-12-04] replay 结束兜底：replay 在 EOF 会把当前轮强行 `closeActive`，
+ * 会话此刻没有任何活着的轮 ⇒ 还挂着 `running` 的前台行都是重放重建出来的残留。
+ *
+ * 与 turn_end 不同，这里**不按 `launchTurnId` 过滤**：早先轮次里没收口的行同样会跟着
+ * replay 被重建出来，而 `turn_end` 只在实时流里发过一次、replay 不会重放它。
+ * 现场：provider 被 kill/重启后 session/load 重放，中控台按 live map 继续数
+ * 「Botline N 在跑」（真机 2026-12-04 切换 host 后 5 行）。
+ * `background === true` 的行按设计跨轮存活，不动。
+ */
+function settleAllForegroundAgents(
+  agents: AgentState[],
+  outcome: TranscriptTurnOutcome | undefined,
+  at: number
+): AgentState[] {
+  return settleRunningAgents(agents, () => true, outcome, at);
+}
+
+function settleRunningAgents(
+  agents: AgentState[],
+  matches: (agent: AgentState) => boolean,
+  outcome: TranscriptTurnOutcome | undefined,
+  at: number
+): AgentState[] {
   const status: AgentStatus = outcome?.kind === 'error' ? 'failed' : 'completed';
   let changed = false;
   const next = agents.map((agent) => {
     if (agent.status !== 'running') return agent;
     if (agent.background === true) return agent;
-    if (agent.launchTurnId !== turnId && agent.launchTurnId !== null) return agent;
+    if (!matches(agent)) return agent;
     changed = true;
     return { ...agent, status, completedAt: at };
   });
@@ -364,9 +396,12 @@ function reduceInput(s: ParserState, input: ReducerInput, deps: ReducerDeps): Pa
 
   if (input.kind === 'replay_end') {
     const transcript = closeActive(s.transcript, input.at);
+    // [XG-CUSTOM 2026-12-04] replay 结束后没有任何活着的轮：重放重建出来仍 running 的
+    //   前台行就地收口（详见 settleAllForegroundAgents 注释）。
+    const agents = settleAllForegroundAgents(s.agents, undefined, input.at);
     return transcript === s.transcript
-      ? { ...s, segment: initialSegment() }
-      : { ...s, transcript, segment: initialSegment() };
+      ? { ...s, agents, segment: initialSegment() }
+      : { ...s, transcript, agents, segment: initialSegment() };
   }
 
   if (input.kind === 'turn_end') {
