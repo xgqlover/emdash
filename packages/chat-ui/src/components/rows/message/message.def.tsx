@@ -16,7 +16,7 @@ import { defineUnit } from '@core/units';
 import { pxTokens } from '@styles/px-tokens';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 // [XG-CUSTOM 2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json
-import { Show, For, createMemo } from 'solid-js';
+import { Show, For, createMemo, createSignal } from 'solid-js';
 import type { ChatMessage, ChatMessageImage } from '@/model';
 import { hostOf, parseXiangwoImagesBlock, parseXiangwoAskBlock, parseXiangwoRunBlock,
 } from '@emdash/shared';
@@ -233,12 +233,20 @@ function AssistantRender(props: { data: ChatMessage; ctx: RenderCtx; vars: Messa
   // `streaming` and `settledCount` are reactive accessors so Code.tsx effects
   // track the per-block settled transition (fence close or blank-line boundary)
   // and highlight each block exactly once when it crosses that boundary.
+  // [XG 2026-12-04] 超长消息默认折叠（AGENTS.md 注入/长输出不再整屏铺开）
+  const [expanded, setExpanded] = createSignal(false);
+  const isLong = () => !props.data.streaming && String(props.data.text || '').length > 2000;
+  const bodyText = () => {
+    const t = String(props.data.text || '');
+    return isLong() && !expanded() ? t.slice(0, 400) + '\n\n…（长文已折叠，共 ' + t.length + ' 字）' : t;
+  };
+
   const parsed = createMemo(() => {
     const ctx = mCtx();
     if (!ctx) return { blocks: [] as Block[], settledCount: 0 };
     const blocks = props.data.streaming
-      ? ctx.caches.parseBlocksStreaming(props.data.id, props.data.text)
-      : ctx.caches.parseBlocks(props.data.id, props.data.text);
+      ? ctx.caches.parseBlocksStreaming(props.data.id, bodyText())
+      : ctx.caches.parseBlocks(props.data.id, bodyText());
     const settledCount = props.data.streaming
       ? ctx.caches.settledBlockCount(props.data.id)
       : blocks.length;
@@ -318,6 +326,11 @@ function AssistantRender(props: { data: ChatMessage; ctx: RenderCtx; vars: Messa
           </Show>
           <Show when={!props.data.streaming}>
             <CopyButton text={props.data.text} variant="inline" label="Copy message" />
+          </Show>
+          <Show when={isLong()}>
+            <button type="button" class={copyButtonInline} onClick={() => setExpanded(!expanded())}>
+              {expanded() ? '收起' : `展开全文 · ${String(props.data.text).length} 字`}
+            </button>
           </Show>
           <Show when={!props.data.streaming && commands().onForkMessage}>
             <button
