@@ -818,6 +818,49 @@ function SemanticRouteCard({ onPick }: { onPick: (r: SemanticRoute) => void }) {
 }
 
 /** [XG 2026-11-23] 分层卡：Pi 1 / bot 10 / 代理 72 + 各自上下文根与卡数。只读 :8916/layers。 */
+/** [XG 2026-12-04] 网络执行块：读 8916 /v1/dot/egress（registry 注册数 + 活体探针）。 */
+function EgressBlockCard() {
+  const [d, setD] = useState<{
+    layer?: number; registered?: number; running?: number; ready?: number; off?: number;
+    units?: { id: string; name: string; kind: string; state: string; detail?: string }[];
+  } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch(`${XG_LAYERS_BASE}/v1/dot/egress`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { if (alive) setD(j); })
+        .catch(() => { /* 网络抖动保留上一次 */ });
+    };
+    load();
+    const t = setInterval(load, 10000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  const run = (d?.units ?? []).filter((u) => u.state === 'running');
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <MicroLabel>网络执行块（egress block）</MicroLabel>
+      <div className="text-2xl font-semibold">
+        {d ? `${d.running ?? 0}/${d.registered ?? 0}` : '—'}
+      </div>
+      <div className="truncate text-xs text-foreground-muted">
+        在跑 {d?.running ?? '—'} · 就绪 {d?.ready ?? '—'} · 缺 {d?.off ?? '—'} · L{d?.layer ?? 5}
+      </div>
+      <div className="flex flex-wrap gap-1 pt-0.5">
+        {run.slice(0, 6).map((u) => (
+          <span
+            key={u.id}
+            title={`${u.name} · ${u.state} · ${u.detail ?? ''}`}
+            className="rounded border border-border-subtle px-1.5 py-0.5 text-[10px] text-foreground-muted"
+          >
+            <span className="text-emerald-500">●</span> {u.name}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function LayersCard() {
   const [d, setD] = useState<{
     layers?: { pi?: number; bots?: number; agents?: number };
@@ -1219,6 +1262,9 @@ export function XgConsoleMainPanel() {
             </CardGridItem>
             <CardGridItem>
               <LayersCard />
+            </CardGridItem>
+            <CardGridItem>
+              <EgressBlockCard />
             </CardGridItem>
             <CardGridItem>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
