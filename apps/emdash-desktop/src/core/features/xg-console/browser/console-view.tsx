@@ -821,7 +821,7 @@ function SemanticRouteCard({ onPick }: { onPick: (r: SemanticRoute) => void }) {
 /** [XG 2026-11-23] 分层卡：Pi 1 / bot 10 / 代理 72 + 各自上下文根与卡数。只读 :8916/layers。 */
 /** [XG 2026-12-04] 网络执行块：读 8916 /v1/dot/egress（registry 注册数 + 活体探针）。 */
 function EgressBlockCard() {
-  type Unit = { id: string; name: string; kind: string; mode?: string; state: string; detail?: string };
+  type Unit = { id: string; name: string; kind: string; mode?: string; state: string; detail?: string; changes?: number };
   type PmFlow = {
     id: string; title: string; scene?: string; worker: string; engine?: string;
     members: string[]; accept?: Record<string, unknown>;
@@ -831,6 +831,7 @@ function EgressBlockCard() {
   const [d, setD] = useState<{
     layer?: number; registered?: number; running?: number; ready?: number; off?: number;
     groups?: Record<string, number>; unknown?: number; units?: Unit[];
+    loop?: { ok?: boolean; missing?: string[]; dangling?: string[]; tracked?: number; transitions?: number };
   } | null>(null);
   const [pm, setPm] = useState<{ ok?: boolean; n?: number; running?: number; flows?: PmFlow[] } | null>(null);
   const [sel, setSel] = useState('');
@@ -867,7 +868,13 @@ function EgressBlockCard() {
         {d ? `${d.running ?? 0}/${d.registered ?? 0}` : '—'}
       </div>
       <div className="truncate text-xs text-foreground-muted">
-        在跑 {d?.running ?? '—'} · 服务 {d?.groups?.service ?? 0} · 后端 {d?.groups?.backend ?? 0} · 采集 {d?.groups?.capture ?? 0} · worker {d?.groups?.worker ?? 0} · 缺 {d?.off ?? '—'}
+        在跑 {d?.running ?? '—'} · 服务 {d?.groups?.service ?? 0} · 后端 {d?.groups?.backend ?? 0} · 采集 {d?.groups?.capture ?? 0} · worker {d?.groups?.worker ?? 0} · 缺 {d?.off ?? '—'} ·{' '}
+        <span
+          className={d?.loop?.ok ? 'text-emerald-500' : 'text-warning'}
+          title={[...(d?.loop?.missing ?? []), ...(d?.loop?.dangling ?? [])].join('\n') || '注册表与实现一致'}
+        >
+          闭环 {d?.loop ? (d.loop.ok ? '✓' : `✗ 缺 ${(d.loop.missing?.length ?? 0) + (d.loop.dangling?.length ?? 0)}`) : '—'}
+        </span>
       </div>
       <div className="mt-1 max-h-28 overflow-auto rounded border border-border-subtle bg-surface-subtle/30 px-1.5 py-1">
         {units.length === 0 && <div className="text-[10px] text-foreground-muted">8916 /v1/dot/egress 读取中…</div>}
