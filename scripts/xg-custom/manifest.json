@@ -7,9 +7,9 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 556,
-    "markers": 3306,
-    "newFiles": 182,
+    "files": 557,
+    "markers": 3310,
+    "newFiles": 183,
     "modifiedFiles": 374
   },
   "files": {
@@ -3216,7 +3216,7 @@
       "anchors": [
         "export type RpcCtx = {"
       ],
-      "hash": "162f943a4d67830311320ea7d8e866bf6390e798",
+      "hash": "5b6be86c14097ca1f6f1a3cc8cddaf8fa080a587",
       "origin": "new",
       "firstCommit": "e44dd48e4|2026-11-26|feat(mcp-app): JSON-RPC 2.0 兼容（ui/initialize + tools/call）",
       "lastCommit": "e44dd48e4|2026-11-26|feat(mcp-app): JSON-RPC 2.0 兼容（ui/initialize + tools/call）",
@@ -3230,7 +3230,7 @@
       "anchors": [
         "import { PageLayout } from \"@emdash/ui/react/patterns\";"
       ],
-      "hash": "36a65ca520a048fc932058985ef5bb4f79c1662f",
+      "hash": "e1f9a2540dd340a9e0bbe06908c5b2d558a81ece",
       "origin": "new",
       "firstCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
       "lastCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
@@ -10766,7 +10766,7 @@
       "note": "packages 定制"
     },
     "packages/core/src/primitives/acp-transcript/api/normalized-event.ts": {
-      "markers": 7,
+      "markers": 8,
       "lines": [
         20,
         34,
@@ -10774,6 +10774,7 @@
         43,
         80,
         85,
+        190,
         199
       ],
       "anchors": [
@@ -10783,9 +10784,10 @@
         "sourceHost?: string;",
         "at?: number;",
         "images?: NormalizedImageBlock[];",
+        "/** [XG-CUSTOM 2026-12-04] [XG-PORT] 这颗 usage 属于哪个子代理（_meta.xiangwo.usage.agentI ⏎ agentId?: string;",
         "kind: 'resource_link';"
       ],
-      "hash": "2261c7254ff5db460dda9e7c76519d5dfceaa841",
+      "hash": "7c6050ee74c3729bdd24e380a8e8d6ed2ad2b7e2",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -11776,6 +11778,22 @@
       "lastCommit": "cf35873ec|2026-10-26|feat(agents): 接入 DeepSeek（dsh）作为第一个「自带 CLI agent」",
       "note": "packages 定制"
     },
+    "packages/plugins/src/agents/impl/pd-sxsj/index.ts": {
+      "markers": 2,
+      "lines": [
+        1,
+        19
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "sessions: { kind: 'stateless' },"
+      ],
+      "hash": "1b5b82be79822e267f131e448d49977422e66124",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
+      "note": "packages 定制"
+    },
     "packages/plugins/src/agents/impl/pi-sxsj/index.ts": {
       "markers": 1,
       "lines": [
@@ -12035,28 +12053,30 @@
       "note": "项我 agent plugin（CLI 桥 8900）"
     },
     "packages/plugins/src/agents/registry.ts": {
-      "markers": 8,
+      "markers": 9,
       "lines": [
         1,
         42,
         54,
         56,
-        74,
-        77,
-        89,
-        91
+        58,
+        76,
+        79,
+        91,
+        94
       ],
       "anchors": [
         "import type { CLIAgentPluginProvider } from '@emdash/core/services/agent-plugins/api/plugins';",
         "import { provider as xiangwo } from './impl/xiangwo';",
         "import { provider as pi_sxsj } from './impl/pi-sxsj';",
+        "import { provider as pd_sxsj } from './impl/pd-sxsj';",
         "import { provider as rovo } from './impl/rovo';",
         "2026-10-26] DeepSeek（dsh）作为「自带 CLI agent」接入 —— 官方卖点③的第一个样本",
         "2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）",
         "2026-12-04] pi 后端对照入口（sxsj 的 pi 版）",
         "2026-11-27] 共享维基"
       ],
-      "hash": "e35b3e987bc4f0ba90809273e1a637d87ae81476",
+      "hash": "3e7b2480682eaa0f6240614d84b151f02cf7bd1c",
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",

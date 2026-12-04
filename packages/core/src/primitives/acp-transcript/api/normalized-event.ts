@@ -187,7 +187,7 @@ export type NormalizedEvent =
   | {
       kind: 'usage';
       usage: SessionUsage;
-      /** [XG-PORT 2026-12-04] 这颗 usage 属于哪个子代理（_meta.xiangwo.usage.agentId）。 */
+      /** [XG-CUSTOM 2026-12-04] [XG-PORT] 这颗 usage 属于哪个子代理（_meta.xiangwo.usage.agentId）。 */
       agentId?: string;
       /** 该子代理实际用的模型（provider 报才有）。 */
       model?: string;
