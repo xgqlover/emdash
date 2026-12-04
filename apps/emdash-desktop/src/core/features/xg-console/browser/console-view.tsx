@@ -27,7 +27,7 @@ const XG_KANEO_BASE = (() => {
 //   - 数据只读 /v1/dot/status（票 / 决策 / 流 / 端口 / AF），不在渲染进程存副本
 //   - 第一层：4 张概览卡 + 2×2 四张卡片；第二层：点一行 → 右侧 Sheet 看全量
 import { useCallback, useEffect, useState } from 'react';
-import { PageLayout, CollectionView } from '@emdash/ui/react/patterns';
+import { PageLayout } from '@emdash/ui/react/patterns';
 import { Badge, Button, Input, MicroLabel, Sheet } from '@emdash/ui/react/primitives';
 import { CardGrid, CardGridItem, EmptyState } from '@emdash/ui/react/components';
 // [XG 2026-11-26] 移除未使用的 `./icon` 引用：icon.tsx 不在树里，import 会让 renderer 构建直接失败。
@@ -69,8 +69,6 @@ type SharedWiki = {
     tree?: { n?: number; root?: string; coverage?: number; wikiRoot?: string };
     fourdim?: { n?: number };
     dream?: { m1?: string; m2?: string; m3?: string; m5?: string; m6?: string; m7?: string };
-    dream_auto?: { m1?: string; m2?: string; m3?: string; m5?: string; m6?: string; m7?: string };
-    queries?: { id?: string; name?: string; intent?: string; entry?: string; fallback?: string }[];
     dream_auto?: { m1?: string; m2?: string; m3?: string; m5?: string; m6?: string; m7?: string };
     queries?: { id?: string; name?: string; intent?: string; entry?: string; fallback?: string }[];
     m4?: string;
@@ -889,6 +887,8 @@ type Status = {
     dsh?: { ok?: boolean; cuts?: number; saved?: number; rewrite?: number };
   };
   skills?: { ok?: boolean; visible?: number; total?: number; homes?: string[] };
+  live?: { sid?: string; tool?: string; age_s?: number }[];
+  bots?: { name?: string; tier?: string; translate?: string }[];
   af?: { ok?: boolean; unanswered_effective?: number; over_count?: number; auto_confirmable?: number; by_workspace?: Record<string, number> };
 };
 
@@ -990,7 +990,7 @@ export function XgConsoleMainPanel() {
     const ch = kc[key];
     return ch?.thread ? '✓' : ch?.enabled ? '✗' : '·';
   };
-  const flowItems = flows.map((f, i) => typeof f === 'string'
+  const flowItems = flows.map((f, _i) => typeof f === 'string'
     ? { name: f, estimate: '', confidence: '', stage: '' }
     : { name: f.name, estimate: f.estimate ?? '', confidence: f.confidence ?? '', stage: f.stage ?? '' });
 
@@ -1142,7 +1142,7 @@ export function XgConsoleMainPanel() {
               <div className="mt-4 rounded-lg border border-border-subtle p-3">
                 <div className="flex items-center gap-2">
                   <MicroLabel>记忆健康（Dot 失败 / 待看 / 归档）</MicroLabel>
-                  <Badge tone={ok ? 'success' : 'danger'} variant="outline">{ok ? '正常' : '异常'}</Badge>
+                  <Badge tone={ok ? 'success' : 'error'} variant="outline">{ok ? '正常' : '异常'}</Badge>
                 </div>
                 <div className="flex flex-col gap-1 pt-1">
                   {String(mh.now ?? '').split('·').filter(Boolean).map((x: string, i: number) => (
@@ -1234,7 +1234,7 @@ export function XgConsoleMainPanel() {
 
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Section title="在派工" count={working.length}>
-              {working.length === 0 ? <EmptyState title="没有正在跑的票" /> : working.map((t, i) => (
+              {working.length === 0 ? <EmptyState label="没有正在跑的票" /> : working.map((t, i) => (
                 <div key={`w-${i}`} role="button" tabIndex={0} onClick={() => setSel({ kind: 'ticket', item: t })} className="cursor-pointer hover:bg-surface-hover">
                   {(() => {
                     const lv = (d?.live ?? []).find((x) => String(x.sid || '') === String(t.sid || ''));
@@ -1257,7 +1257,7 @@ export function XgConsoleMainPanel() {
             </Section>
 
             <Section title="最近票" count={tickets.length}>
-              {tickets.length === 0 ? <EmptyState title="还没有票" /> : tickets.slice(0, 10).map((t, i) => (
+              {tickets.length === 0 ? <EmptyState label="还没有票" /> : tickets.slice(0, 10).map((t, i) => (
                 <div key={`t-${i}`} role="button" tabIndex={0} onClick={() => setSel({ kind: 'ticket', item: t })} className="cursor-pointer hover:bg-surface-hover">
                   <Row primary={<span className="flex items-center gap-2"><Badge tone={STAGE_TONE[t.stage || ''] || 'neutral'} variant="outline">{t.stage || '?'}</Badge><span className="truncate">{t.owner || '?'}</span></span>} secondary={t.title || '(无标题)'} right={fmtAge(t.age_s)} />
                 </div>
@@ -1267,7 +1267,7 @@ export function XgConsoleMainPanel() {
             <Section title="花名册" count={(d?.bots ?? []).length}>
               {(() => {
                 const bots = d?.bots ?? [];
-                if (bots.length === 0) return <EmptyState title="没有登记 bot" />;
+                if (bots.length === 0) return <EmptyState label="没有登记 bot" />;
                 const tierOf = (t?: string) => (t === 'light' ? '4B' : t === 'heavy' ? '27B' : 'auto');
                 const cnt = (k: string) => bots.filter((b) => tierOf(b.tier) === k).length;
                 const trHi = bots.filter((b) => b.translate === 'high').length;

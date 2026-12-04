@@ -10,6 +10,8 @@ import { observer } from 'mobx-react-lite';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
 import { useTaskViewContext } from '@core/features/tasks/contributions/browser/task-view-context';
 import { cn } from '@core/primitives/styling/browser/cn';
+import { BotlineTree } from './botline-tree';
+import { buildWorkflowRuns, countRunningAgents } from './botline-tree-model';
 
 type Ticket = { owner?: string; stage?: string; age_s?: number; title?: string };
 type Status = {
@@ -30,36 +32,22 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
   // 数据来自活会话的 live model，不经 8900，也不写库。
   const { taskId } = useTaskViewContext();
   const manager = conversationRegistry.get(taskId) ?? null;
-  // [XG 2026-11-26] 只认**本轮还活着**的 running：provider 被 kill/重启后旧会话的
-  //   agents 不会自己发 completed，live model 会永远停在 running（中控台显示 8 个在跑）。
-  //   这里按 startedAt 做 2h 兜底；真正该清的是进程退出事件，后续在 host 侧补。
-  // [XG-CUSTOM 2026-11-28] 收口责任移回 host（reducer 在 turn_end 统一 settle 本轮仍 running
-  //   的前台子代理）之后，客户端**不再拿 5/15 分钟 TTL 判活**：R2 一轮跑十几分钟是常态，
-  //   TTL 会把真在跑的行藏掉（假阴性），比多显示一行更糟。这里只留 2h 兜底，专门对付
-  //   「provider 被 kill / 桥重启 ⇒ 没有 turn_end」的旧行。
-  const AGENT_STALE_MS = 2 * 60 * 60 * 1000;
+  // [XG-PORT 2026-12-04] 中控台不再只数 running：照 openJiuwen 的 WorkflowRun 四层
+  //   （Run → Phase → Agent）折出树。phase 用 ACP 的 `launchTurnId`（:turn:n）分组，
+  //   2h 兜底也下沉到模型层（stale → stopped），渲染见 ./botline-tree.tsx。
   const now = Date.now();
-  const agentRows = manager
-    ? [...manager.acpAgents.entries()].flatMap(([conversationId, agents]) => {
-        if (!manager.isSessionActive(conversationId)) return [];
-        const running = agents.filter(
-          (agent) =>
-            agent.status === 'running' &&
-            // 缺 startedAt 的旧行不再一律判死（旧写法 `!!agent.startedAt &&` 会让真在跑的专家
-            // 直接消失）；有时间戳的走 2h 兜底，没时间戳的交给 host 侧 settle 收口。
-            (!agent.startedAt || now - agent.startedAt < AGENT_STALE_MS)
-        );
-        if (running.length === 0) return [];
-        const title =
-          manager.conversations.get(conversationId)?.data.title ?? conversationId.slice(0, 8);
-        return [{ conversationId, title, running }];
-      })
+  const runs = manager
+    ? buildWorkflowRuns(
+        [...manager.acpAgents.entries()].flatMap(([conversationId, agents]) => {
+          if (!manager.isSessionActive(conversationId)) return [];
+          const title =
+            manager.conversations.get(conversationId)?.data.title ?? conversationId.slice(0, 8);
+          return [{ id: conversationId, title, active: true, agents }];
+        }),
+        { now }
+      )
     : [];
-  const runningAgents = agentRows.reduce((n, row) => n + row.running.length, 0);
-  const runningBackground = agentRows.reduce(
-    (n, row) => n + row.running.filter((agent) => agent.background === true).length,
-    0
-  );
+  const runningAgents = countRunningAgents(runs);
 
   useEffect(() => {
     if (!open) return;
@@ -139,57 +127,21 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
             </div>
           )}
           {manager && (
-            <div className="rounded border border-border-subtle bg-surface-subtle/40 p-2">
+            <div>
               <div className="px-1 pb-1 text-[10px] text-fg-muted/70">
                 R0 无执行行 · R1 多行 · R2 一行
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-fg">Botline live</span>
-                <span
-                  className={cn(
-                    'rounded px-1.5 py-0.5 text-[11px]',
-                    runningAgents
-                      ? 'bg-success-subtle text-success'
-                      : 'bg-surface-subtle text-fg-muted',
-                  )}
-                >
-                  {runningAgents ? `${runningAgents} 在跑` : '无'}
-                </span>
-                {runningBackground > 0 && <span className="text-[11px]">后台 {runningBackground}</span>}
-              </div>
-              {agentRows.length === 0 && (
-                <>
-                  <div className="mt-1 text-[11px] opacity-60">没有运行中的 Botline 行</div>
-                  <div className="mt-1">
-                    <button
-                      type="button"
-                      className="text-[11px] underline opacity-70 hover:opacity-100"
-                      onClick={() => navigate(xgSpineArchiveViewDef({}))}
-                    >
-                      查看历史归档（只读）
-                    </button>
-                  </div>
-                </>
-              )}
-              {agentRows.slice(0, 4).map(({ conversationId, title, running }) => (
-                <div key={conversationId} className="mt-1">
-                  <div className="truncate text-fg">{title}</div>
-                  {running.slice(0, 4).map((agent) => (
-                    <div key={agent.agentId} className="flex items-center gap-2 pl-2">
-                      <span className="size-1.5 shrink-0 rounded-full bg-success" />
-                      <span className="truncate">{agent.name}</span>
-                      <span className="ml-auto shrink-0 text-[11px]">
-                        {agent.background === true ? '后台' : '前台'}
-                      </span>
-                    </div>
-                  ))}
-                  {running.length > 4 && (
-                    <div className="pl-2 text-[11px] opacity-60">还有 {running.length - 4} 个</div>
-                  )}
+              <BotlineTree runs={runs} now={now} />
+              {runs.length === 0 && (
+                <div className="mt-1">
+                  <button
+                    type="button"
+                    className="text-[11px] underline opacity-70 hover:opacity-100"
+                    onClick={() => navigate(xgSpineArchiveViewDef({}))}
+                  >
+                    查看历史归档（只读）
+                  </button>
                 </div>
-              ))}
-              {agentRows.length > 4 && (
-                <div className="mt-1 text-[11px] opacity-60">还有 {agentRows.length - 4} 条会话</div>
               )}
             </div>
           )}
