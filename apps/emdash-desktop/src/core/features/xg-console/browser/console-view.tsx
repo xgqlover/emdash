@@ -32,6 +32,7 @@ import { Badge, Button, Input, MicroLabel, Sheet } from '@emdash/ui/react/primit
 import { CardGrid, CardGridItem, EmptyState } from '@emdash/ui/react/components';
 // [XG 2026-11-26] 移除未使用的 `./icon` 引用：icon.tsx 不在树里，import 会让 renderer 构建直接失败。
 import { defineViewRuntime } from '@core/primitives/views/react';
+import { cn } from '@core/primitives/styling/browser/cn';
 import { xgConsoleViewDef } from '../contributions/views';
 
 type Ticket = {
@@ -821,8 +822,8 @@ function SemanticRouteCard({ onPick }: { onPick: (r: SemanticRoute) => void }) {
 /** [XG 2026-12-04] 网络执行块：读 8916 /v1/dot/egress（registry 注册数 + 活体探针）。 */
 function EgressBlockCard() {
   const [d, setD] = useState<{
-    layer?: number; registered?: number; running?: number; ready?: number; off?: number;
-    units?: { id: string; name: string; kind: string; state: string; detail?: string }[];
+    layer?: number; registered?: number; running?: number; ready?: number; off?: number; unknown?: number;
+    units?: { id: string; name: string; kind: string; mode?: string; state: string; detail?: string }[];
   } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -836,7 +837,12 @@ function EgressBlockCard() {
     const t = setInterval(load, 10000);
     return () => { alive = false; clearInterval(t); };
   }, []);
-  const run = (d?.units ?? []).filter((u) => u.state === 'running');
+  const units = d?.units ?? [];
+  const dot = (state: string) =>
+    state === 'running' ? 'text-emerald-500'
+      : state === 'off' ? 'text-rose-500'
+        : state === 'unknown' ? 'text-amber-500'
+          : 'text-foreground-muted/50';
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <MicroLabel>网络执行块（egress block）</MicroLabel>
@@ -844,17 +850,18 @@ function EgressBlockCard() {
         {d ? `${d.running ?? 0}/${d.registered ?? 0}` : '—'}
       </div>
       <div className="truncate text-xs text-foreground-muted">
-        在跑 {d?.running ?? '—'} · 就绪 {d?.ready ?? '—'} · 缺 {d?.off ?? '—'} · L{d?.layer ?? 5}
+        在跑 {d?.running ?? '—'} · 就绪 {d?.ready ?? '—'} · 缺 {d?.off ?? '—'} · 未知 {d?.unknown ?? '—'} · L{d?.layer ?? 5}
       </div>
-      <div className="flex flex-wrap gap-1 pt-0.5">
-        {run.slice(0, 6).map((u) => (
-          <span
-            key={u.id}
-            title={`${u.name} · ${u.state} · ${u.detail ?? ''}`}
-            className="rounded border border-border-subtle px-1.5 py-0.5 text-[10px] text-foreground-muted"
-          >
-            <span className="text-emerald-500">●</span> {u.name}
-          </span>
+      <div className="mt-1 max-h-32 overflow-auto rounded border border-border-subtle bg-surface-subtle/30 px-1.5 py-1">
+        {units.length === 0 && <div className="text-[10px] text-foreground-muted">8916 /v1/dot/egress 读取中…</div>}
+        {units.map((u) => (
+          <div key={u.id} className="flex items-center gap-1.5 py-0.5 text-[10px]" title={`${u.name} · ${u.state} · ${u.detail ?? ''}`}>
+            <span className={dot(u.state)}>●</span>
+            <span className={cn('truncate', u.state === 'running' ? 'text-foreground' : 'text-foreground-muted')}>{u.name}</span>
+            <span className="ml-auto shrink-0 text-foreground-muted/60">
+              {u.state === 'off' ? '缺' : u.state === 'running' ? '在跑' : u.state === 'ready' ? '就绪' : u.state}
+            </span>
+          </div>
         ))}
       </div>
     </div>
