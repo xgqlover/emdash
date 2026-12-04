@@ -124,8 +124,8 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
           {err ? '状态未知' : working.length ? `在跑 ${working.length}` : '空闲'}
         </span>
         {runningAgents > 0 && (
-          <span className="rounded bg-success-subtle px-1.5 py-0.5 text-xs text-success">
-            子代理 {runningAgents}
+          <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-fg-muted">
+            Botline {runningAgents}
           </span>
         )}
       </button>
@@ -144,7 +144,7 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
                 R0 无执行行 · R1 多行 · R2 一行
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-fg">子代理</span>
+                <span className="text-fg">Botline live</span>
                 <span
                   className={cn(
                     'rounded px-1.5 py-0.5 text-[11px]',
@@ -159,7 +159,7 @@ export const XgConsoleSection = observer(function XgConsoleSection() {
               </div>
               {agentRows.length === 0 && (
                 <>
-                  <div className="mt-1 text-[11px] opacity-60">没有运行中的子代理</div>
+                  <div className="mt-1 text-[11px] opacity-60">没有运行中的 Botline 行</div>
                   <div className="mt-1">
                     <button
                       type="button"

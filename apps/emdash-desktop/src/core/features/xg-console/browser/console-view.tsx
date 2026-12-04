@@ -843,10 +843,10 @@ function LayersCard() {
   const sxsj = (d?.bots ?? []).find((b) => b.id === 'sxsj');
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <MicroLabel>分层（Pi / bot / 代理）</MicroLabel>
+      <MicroLabel>分层（Pi / bot / 已注册代理）</MicroLabel>
       <div className="text-2xl font-semibold">{d?.layers?.bots ?? '—'}</div>
       <div className="truncate text-xs text-foreground-muted">
-        Pi {d?.layers?.pi ?? '—'} · 代理 {d?.layers?.agents ?? '—'} · 上下文 {d?.pi?.cards ?? 0}+{cards} 张
+        Pi {d?.layers?.pi ?? '—'} · 已注册 {d?.layers?.agents ?? '—'} · 上下文 {d?.pi?.cards ?? 0}+{cards} 张
         {sxsj ? ` · sxsj ${sxsj.agents ?? 0}代理/${sxsj.cards ?? 0}卡` : ''}
       </div>
     </div>
@@ -2107,6 +2107,9 @@ function TaskDispatchCard() {
   const [fanout, setFanout] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [ptBusy, setPtBusy] = useState(false);
+  const [ptMsg, setPtMsg] = useState('');
+  const [ptDetail, setPtDetail] = useState<any>(null);
   const load = async () => {
     try {
       const r = await fetch(`${XG_DOT_BASE}/v1/dot/tasks`, { cache: 'no-store' });
@@ -2132,7 +2135,28 @@ function TaskDispatchCard() {
     } catch (e) { setMsg(String(e)); }
     setBusy(false);
   };
+  const ptAction = async (body: any) => {
+    setPtBusy(true); setPtMsg('');
+    try {
+      const r = await fetch(`${XG_DOT_BASE}/v1/dot/pi-tasks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const j = await r.json();
+      if (j.ok) { setPtMsg(body.action === 'config' ? 'autoCascade shadow 已保存' : `已接收 ${(j.accepted || []).map((x: any) => '#' + x.id).join(', ') || ''}`); void load(); }
+      else setPtMsg(j.why || '操作失败');
+      return j;
+    } catch (e) { setPtMsg(String(e)); return null; }
+    finally { setPtBusy(false); }
+  };
+  const ptShow = async (id: string) => {
+    const j = await ptAction({ action: 'detail', id });
+    if (j?.ok) setPtDetail(j.task);
+  };
   const rows = (d?.items ?? []).slice(0, 8);
+  const pt = d?.pi_tasks;
+  const ptRows = (pt?.tasks ?? []).slice(0, 12);
   return (
     <div className="mt-4 rounded-lg border border-border-subtle p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -2143,7 +2167,22 @@ function TaskDispatchCard() {
         <span className="text-[11px] text-foreground-muted">
           任务 {d?.tasks ?? 0} · 待批 {d?.pending ?? 0} · 被拒 {d?.denied ?? 0}
         </span>
+        <Badge tone={pt?.n ? 'neutral' : 'neutral'} variant="outline">
+          pi-tasks {pt?.done ?? 0}/{pt?.n ?? 0}
+        </Badge>
         <span className="ml-auto text-[11px] text-foreground-muted">M7 QY-TASK-TREE</span>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="secondary" disabled={ptBusy || !(pt?.unblocked || []).length}
+          onClick={() => void ptAction({ action: 'execute' })}>
+          执行未阻塞层 {pt?.unblocked?.length ? `(${pt.unblocked.length})` : ''}
+        </Button>
+        <label className="flex items-center gap-1 text-[11px] text-foreground-muted">
+          <input type="checkbox" checked={!!pt?.autoCascade} disabled={ptBusy}
+            onChange={(e) => void ptAction({ action: 'config', autoCascade: e.target.checked, mode: 'shadow' })} />
+          autoCascade（shadow，不自动开）
+        </label>
+        <span className="text-[11px] text-foreground-muted">{ptMsg || '只执行未阻塞的 pending；失败回 pending'}</span>
       </div>
       <div className="mt-2 grid gap-2 sm:grid-cols-[1fr,auto]">
         <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="任务标题（如：审 Dot OPS 前 30 行）" className="h-7 text-xs" />
@@ -2179,6 +2218,40 @@ function TaskDispatchCard() {
         ))}
         {!rows.length && <div className="opacity-50">还没有任务；上面发一条会走 Dot handoff。</div>}
       </div>
+      {!!ptRows.length && (
+        <div className="mt-3 border-t border-border-subtle pt-2">
+          <div className="mb-1 flex items-center gap-2 text-[11px] text-foreground-muted">
+            <MicroLabel>任务树 · pi-tasks</MicroLabel>
+            <span className="truncate opacity-70">{pt?.path || ''}</span>
+          </div>
+          <div className="space-y-1 text-xs">
+            {ptRows.map((t: any) => (
+              <div key={t.id} className="flex items-center justify-between gap-2 cursor-pointer hover:opacity-80"
+                onClick={() => void ptShow(String(t.id))}>
+                <span className="min-w-0 truncate">
+                  <span className="text-foreground-muted">#{t.id}</span>{' '}
+                  {t.subject || '—'}
+                  {t.role ? ` · ${t.role}` : ''}
+                  {t.blockedBy?.length ? ` · blocked by ${t.blockedBy.map((x: any) => `#${x}`).join(',')}` : ''}
+                </span>
+                <Badge tone={t.status === 'completed' ? 'success' : t.status === 'in_progress' ? 'warning' : 'neutral'} variant="outline">
+                  {t.status || '—'}
+                </Badge>
+              </div>
+            ))}
+          </div>
+          {ptDetail && (
+            <div className="mt-2 rounded-md border border-border-subtle p-2 text-[11px] text-foreground-muted">
+              <div className="flex items-center justify-between gap-2">
+                <strong>#{ptDetail.id} {ptDetail.subject}</strong>
+                <button className="underline" onClick={() => setPtDetail(null)}>关闭</button>
+              </div>
+              <div className="mt-1 whitespace-pre-wrap">{ptDetail.description || '（无描述）'}</div>
+              <div className="mt-1">blockedBy {JSON.stringify(ptDetail.blockedBy || [])} · blocks {JSON.stringify(ptDetail.blocks || [])}</div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

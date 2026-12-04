@@ -1,6 +1,6 @@
 {
   "name": "@emdash/emdash-desktop",
-  "version": "1.2.187-xiangwo",
+  "version": "1.2.189-xiangwo",
   "description": "A cross-platform Electron app that orchestrates multiple coding agents in parallel",
   "keywords": [
     "claude",
@@ -47,7 +47,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "typecheck": "tsgo --noEmit -p tsconfig.browser.json && tsgo --noEmit -p tsconfig.node.json && tsgo --noEmit -p scripts/release/tsconfig.json",
-    "prepackage:linux": "python3 ../../../scripts/xg_emdash_version_guard.py"
+    "prepackage:linux": "python3 ../../../src/xg/integrations/xg_emdash_version_guard.py"
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "2.12.0",
