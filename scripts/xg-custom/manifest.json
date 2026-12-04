@@ -10697,15 +10697,15 @@
         136,
         138,
         219,
-        289,
-        303,
-        375,
-        378
+        297,
+        311,
+        388,
+        391
       ],
       "anchors": [
         "import { useCommands } from '@components/contexts/CommandsContext';",
         "import { IconFork } from '@components/primitives/icons/IconFork';",
-        "import { Show, For, createMemo } from 'solid-js';",
+        "import { Show, For, createMemo, createSignal } from 'solid-js';",
         "// [XG-CUSTOM 2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json ⏎ import {",
         "const isAssistant = item.role === 'assistant';",
         "const runParsed = isAssistant ? parseXiangwoRunBlock(parsed.text) : { text: parsed.text }",
@@ -10719,7 +10719,7 @@
         "} ⏎ const footer = item.role === 'assistant' ? vars.footerH : 0;",
         "// image-only message must not reserve a text line. ⏎ const imagesH ="
       ],
-      "hash": "adb01e0494ee3c2ee345b4046547746afdae9624",
+      "hash": "b229381b6c0278b7157faa03dcd350feee8793da",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
