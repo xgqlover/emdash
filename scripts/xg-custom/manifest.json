@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 554,
-    "markers": 3298,
-    "newFiles": 181,
-    "modifiedFiles": 373
+    "files": 556,
+    "markers": 3306,
+    "newFiles": 182,
+    "modifiedFiles": 374
   },
   "files": {
     ".githooks/post-merge": {
@@ -2012,57 +2012,60 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx": {
-      "markers": 45,
+      "markers": 47,
       "lines": [
         18,
         20,
-        69,
-        73,
-        82,
-        86,
-        93,
-        97,
-        104,
-        205,
-        241,
-        245,
-        286,
-        340,
-        345,
-        393,
-        447,
-        486,
-        524,
-        534,
-        535,
-        539,
-        612,
-        637,
-        718,
-        726,
+        39,
+        71,
+        75,
+        84,
+        88,
+        95,
+        99,
+        106,
+        207,
+        243,
+        247,
+        288,
+        342,
+        347,
+        395,
+        449,
+        488,
+        526,
+        536,
+        537,
+        541,
+        614,
+        639,
+        720,
         728,
-        731,
-        734,
-        735,
-        738,
-        759,
-        774,
-        856,
-        874,
-        878,
-        898,
-        919,
-        1044,
-        1111,
-        1139,
-        1196,
-        1226,
-        1234,
-        1307
+        730,
+        733,
+        736,
+        737,
+        740,
+        761,
+        776,
+        858,
+        876,
+        880,
+        900,
+        921,
+        1046,
+        1113,
+        1120,
+        1146,
+        1203,
+        1233,
+        1241,
+        1314
       ],
       "anchors": [
         "import { XIANGWO_BOTS, XIANGWO_EXPERTS, XIANGWO_ROLES, XIANGWO_SUBAGENTS } from './xiangwo-experts';",
         "import { projectViewDef } from '@core/features/projects/contributions/views';",
+        "import { forkConversationInTask } from '@core/features/tasks/browser/task-scope';",
         "import type { ExpertHandoffTopic } from '@core/primitives/desktop-host/api/host-contract';",
         "import { openExternal } from '@core/primitives/desktop-host/browser/host-client';",
         "import { shouldUseAcpImageAttachment, uploadDroppedFile } from './acp-dropped-file';",
@@ -2095,13 +2098,14 @@
         "const lastCardPathRef = useRef<string | null>(null);",
         "const handoffHandledRef = useRef<string | null>(null);",
         "const fileCommands = store",
+        "onForkMessage: () => {",
         "classifyLink: fileCommands?.classifyLink,",
         "<ChatTranscript",
         "<span className=\"text-foreground\">聊天不可用</span>",
         "{agent?.name ?? '此 agent'} 需要你登录。 ⏎ </span>",
         "onClick={() => viewRef.current?.scrollToBottom({ behavior: 'smooth' })}"
       ],
-      "hash": "718a7a23657e3babc4a88c73b7cd549c72b8cb17",
+      "hash": "f6ffb1161e06c80bb2f066d33bea9c730572de15",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5415,30 +5419,31 @@
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/tasks/browser/task-scope.tsx": {
-      "markers": 9,
+      "markers": 10,
       "lines": [
         5,
         7,
         28,
         47,
         85,
-        131,
-        159,
-        181,
-        264
+        87,
+        145,
+        173,
+        195,
+        278
       ],
       "anchors": [
         "import { openBrowserTabOrReuse } from '@core/features/browser/api/browser/open-browser-tab';",
         "// [XG-CUSTOM] 2026-10-06 —— 「打开网址…」（browser.openUrl）的纯逻辑：校验 / 决策 / 开页 ⏎ import {",
         "import { getConversationsClient } from '@core/features/conversations/api/browser/client';",
         "import { t } from '@renderer/lib/i18n';",
-        "async function forkActiveConversation(params: TaskScopeParams): Promise<void> {",
+        "export async function forkConversationInTask(",
         "async function openUrlInTaskBrowser(params: TaskScopeParams, rawUrl?: string): Promise<void> {",
         "'browser.openUrl': (params) => ({",
         "'task.forkConversation': (params) => ({",
         "openBrowserTabOrReuse(taskView, { reuseExisting: false });"
       ],
-      "hash": "ca3fde3916f5fa1468ce26e4983d312fd145fa48",
+      "hash": "df6510368216463b2c4e192ab45321cba2d6f6cb",
       "origin": "modified",
       "firstCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
       "lastCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
@@ -10556,6 +10561,20 @@
       "lastCommit": "b60a3dd44|2026-10-26|chore(xg-custom): 更新上游前的台账基线快照（--after-merge 的比对基准）",
       "note": "更新上游前的台账基线快照（--after-merge 的比对基准）"
     },
+    "packages/chat-ui/src/commands.ts": {
+      "markers": 1,
+      "lines": [
+        50
+      ],
+      "anchors": [
+        "onForkMessage?: (arg: { itemId: string; role: string }) => void;"
+      ],
+      "hash": "d213a7286805937d4ac83965f9e160d4f237af18",
+      "origin": "modified",
+      "firstCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
+      "lastCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
+      "note": "packages 定制"
+    },
     "packages/chat-ui/src/components/rows/message/assistant-ask.tsx": {
       "markers": 1,
       "lines": [
@@ -10664,25 +10683,28 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/components/rows/message/message.def.tsx": {
-      "markers": 14,
+      "markers": 16,
       "lines": [
         1,
-        15,
-        31,
-        51,
-        60,
-        84,
-        120,
-        125,
-        133,
-        135,
-        284,
-        298,
-        356,
-        359
+        6,
+        18,
+        34,
+        54,
+        63,
+        87,
+        123,
+        128,
+        136,
+        138,
+        219,
+        289,
+        303,
+        375,
+        378
       ],
       "anchors": [
         "import { useCommands } from '@components/contexts/CommandsContext';",
+        "import { IconFork } from '@components/primitives/icons/IconFork';",
         "import { Show, For, createMemo } from 'solid-js';",
         "// [XG-CUSTOM 2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json ⏎ import {",
         "const isAssistant = item.role === 'assistant';",
@@ -10691,12 +10713,13 @@
         "// with images must NOT reserve a stray text line. ⏎ const imagesH =",
         "if (imagesH > 0) return imagesH + footer;",
         "function AssistantImageContent(props: { image: ChatMessageImage }) {",
+        "// [XG-CUSTOM 2026-12-04] 消息尾 fork 按钮要读宿主注入的命令 ⏎ const commands = useCommands();",
         "<Show when={props.data.images?.length}>",
         "<time",
         "} ⏎ const footer = item.role === 'assistant' ? vars.footerH : 0;",
         "// image-only message must not reserve a text line. ⏎ const imagesH ="
       ],
-      "hash": "cd2b595f7686eacde1db9e80471c232769aec50c",
+      "hash": "adb01e0494ee3c2ee345b4046547746afdae9624",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -11226,20 +11249,22 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/session-manager.ts": {
-      "markers": 4,
+      "markers": 5,
       "lines": [
         72,
         226,
-        284,
-        340
+        235,
+        289,
+        345
       ],
       "anchors": [
         "const DEFAULT_EVICT_WAIT_MS = 3_000;",
         "async fork(conversationId: string): Promise<Result<{ sessionId: string }, AcpForkError>> {",
+        "const fork = (agent as unknown as Record<string, unknown>).forkSession",
         "private async awaitEvictionBounded(conversationId: string): Promise<void> {",
         "private disposeStaleHandle( ⏎ conversationId: string,"
       ],
-      "hash": "299257cafe3cfdedc6909dfd939ebccf45b7d88b",
+      "hash": "fb4dad1f5657790b9bbaffdf895fb3c481f56ded",
       "origin": "modified",
       "firstCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
@@ -11749,6 +11774,20 @@
       "origin": "modified",
       "firstCommit": "cf35873ec|2026-10-26|feat(agents): 接入 DeepSeek（dsh）作为第一个「自带 CLI agent」",
       "lastCommit": "cf35873ec|2026-10-26|feat(agents): 接入 DeepSeek（dsh）作为第一个「自带 CLI agent」",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/pi-sxsj/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "60f231bc2475e533a168419b3ecc0543bb10d290",
+      "origin": "new",
+      "firstCommit": "2c34c19e8|2026-12-04|feat(agents): pi-sxsj provider（sxsj 的 pi 后端，ACP --backend pi，UI 可切换对照）",
+      "lastCommit": "2c34c19e8|2026-12-04|feat(agents): pi-sxsj provider（sxsj 的 pi 后端，ACP --backend pi，UI 可切换对照）",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/xiangwo-babado/index.ts": {
