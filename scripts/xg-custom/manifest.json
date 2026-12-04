@@ -4,12 +4,12 @@
   "hint": "标记是锚点，hash 只作辅助：上游 rebase 后 hash/行号必变，判「定制还在不在」看 markers 与 anchors",
   "upstream": {
     "ref": "origin/main",
-    "base": "ccc6cce4a41627deb6888db6763f3de5ff0e4e08"
+    "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 553,
-    "markers": 3289,
-    "newFiles": 180,
+    "files": 554,
+    "markers": 3298,
+    "newFiles": 181,
     "modifiedFiles": 373
   },
   "files": {
@@ -45,9 +45,9 @@
       "markers": 4,
       "lines": [
         36,
-        127,
-        135,
-        151
+        123,
+        131,
+        147
       ],
       "anchors": [
         "continue-on-error: true ⏎ env:",
@@ -55,7 +55,7 @@
         "ELECTRON_MIRROR: https://npmmirror.com/mirrors/electron/",
         "run: echo \"Skipping code signature verification (unsigned fork build).\""
       ],
-      "hash": "fd3d8136f3d043f52fe348ae9c781372e48731b4",
+      "hash": "06b7d412f8567ff1ca719610b2ed09093420f1db",
       "origin": "modified",
       "firstCommit": "57c025643|2026-10-09|[XG-CUSTOM 2026-10-09] CI：建草稿前先清旧草稿（占用永久有界，别再攒到把 Actions 顶停）",
       "lastCommit": "88bedf086|2026-09-16|skip code signing for fork unsigned build",
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "28c1b133fea96c2874ff1336741b2637bb3884d1",
+      "hash": "488ad177bf2c195592dd0c56ab117ef1ca3cc660",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -2337,10 +2337,24 @@
       "anchors": [
         "import { useEffect, useMemo, useRef, useState } from 'react';"
       ],
-      "hash": "a4b6deee4fc3d2529777b3135c33a375113f1763",
+      "hash": "092630ae1f60a54d420e549407e33f730aba19e8",
       "origin": "new",
       "firstCommit": "4d5c3a3d9|2026-11-28|feat(spine-archive): 只读历史归档视图（WIP：store+视图+view def；接线与注册待续）",
       "lastCommit": "4d5c3a3d9|2026-11-28|feat(spine-archive): 只读历史归档视图（WIP：store+视图+view def；接线与注册待续）",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive/bridge-history.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "export const XG_BRIDGE_SESSION_DIR = '.xiangwo';"
+      ],
+      "hash": "4b9c319b1da5c0da91bc3b46184514e99b662324",
+      "origin": "new",
+      "firstCommit": "3b85f2720|2026-11-30|fix(spine-archive): 修断链 import（view 指向 spine-archive/ 子目录）+ 新增桥落盘历史只读读取器",
+      "lastCommit": "3b85f2720|2026-11-30|fix(spine-archive): 修断链 import（view 指向 spine-archive/ 子目录）+ 新增桥落盘历史只读读取器",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/spine-archive/spine-archive-store.ts": {
@@ -3559,14 +3573,14 @@
       "lines": [
         1,
         3,
-        438
+        455
       ],
       "anchors": [
         "import { CollectionToolbar, CollectionView, SortSelect } from '@emdash/ui/react/patterns';",
         "import { t } from '@renderer/lib/i18n';",
         "<ToggleGroup.Item value=\"open\">{t('open')}</ToggleGroup.Item>"
       ],
-      "hash": "0ef9bc381d9f10a9807cc85fa942878bf7f4ebb9",
+      "hash": "109898b61a2acae8dd70dd7e585f4db5fab72da2",
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "484b43a9f|2026-09-17|快照(源点09-17): emdash全量定制-中文化+项我集成+专家体系+浮窗+WeKnora+MCP+A方案双写",
@@ -4842,10 +4856,10 @@
     "apps/emdash-desktop/src/core/features/source-control/browser/diff-view/changes-panel/pr-section.tsx": {
       "markers": 4,
       "lines": [
-        30,
-        33,
-        91,
-        267
+        31,
+        34,
+        92,
+        268
       ],
       "anchors": [
         "import { t } from '@renderer/lib/i18n';",
@@ -4853,7 +4867,7 @@
         "sectionLabel: showBranchCommits",
         "<Tooltip.Content>{hostActionReason ?? t('refresh_pull_requests')}</Tooltip.Content>"
       ],
-      "hash": "2df8e8711d6140eeddba543d97149056e0db8567",
+      "hash": "1a9c0d75e109c8768836493dc362fe646519cdda",
       "origin": "modified",
       "firstCommit": "217a41909|2026-09-29|[XG-CUSTOM] 变更面板/PR 区块/任务标题栏中文化",
       "lastCommit": "217a41909|2026-09-29|[XG-CUSTOM] 变更面板/PR 区块/任务标题栏中文化",
@@ -5568,13 +5582,13 @@
       "markers": 2,
       "lines": [
         1,
-        6
+        7
       ],
       "anchors": [
         "import type { Task } from '@core/primitives/tasks/api';",
         "import { resolveDotBaseNode } from '@core/services/xg-dot-base/node/dot-base';"
       ],
-      "hash": "0ac1c0ffe7cb756d0ec2ab250909e3a4f1917ce4",
+      "hash": "8f0d2e124567221eecf1b55490a83dcae5931797",
       "origin": "new",
       "firstCommit": "b0af459bd|2026-11-27|fix(client): 统一 8900 基址解析（去掉写死旧 WiFi IP）+ 子代理残影 15min（1.2.175）",
       "lastCommit": "c384bf43c|2026-11-25|feat(t5): task 创建即调用 Linux cabins/bind（1.2.143）",
@@ -6136,24 +6150,22 @@
       "note": "workspace detail 定制（原生化）"
     },
     "apps/emdash-desktop/src/core/features/xg-console/browser/console-section.tsx": {
-      "markers": 6,
+      "markers": 5,
       "lines": [
         1,
         5,
-        22,
-        36,
-        72,
-        123
+        24,
+        69,
+        120
       ],
       "anchors": [
         "import { useEffect, useState } from 'react';",
         "import { useNavigate } from '@core/primitives/navigation/browser/navigation-hooks';",
         "const dotBase = useXgDotBase();",
-        "const AGENT_STALE_MS = 2 * 60 * 60 * 1000;",
         "let inflight = false;",
         "{err ? '状态未知' : working.length ? `在跑 ${working.length}` : '空闲'} ⏎ </span>"
       ],
-      "hash": "44aca7d25a641f9892684813a7d48e7ef7483553",
+      "hash": "cfa7b9a6d072b1c84f1d0f6a97b0247407ad6901",
       "origin": "new",
       "firstCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
       "lastCommit": "dee83fe00|2026-11-15|[XG-CUSTOM] 右栏加第四个折叠块「中控台」（在跑票 + 端口健康）",
@@ -6163,16 +6175,16 @@
       "markers": 11,
       "lines": [
         2,
-        14,
-        23,
-        42,
-        156,
-        248,
-        463,
-        800,
-        921,
-        1886,
-        2119
+        17,
+        26,
+        46,
+        158,
+        250,
+        465,
+        1052,
+        1175,
+        2188,
+        2577
       ],
       "anchors": [
         "// 顺序：显式覆盖 → 解析器缓存（services/xg-dot-base 探到后写）→ ZeroTier 地址。 ⏎ try {",
@@ -6187,7 +6199,7 @@
         "function WorkspaceCard() {",
         "function CardsPanel() {"
       ],
-      "hash": "2a88069e73f16a4ee11036f2880b5c83c920e9a7",
+      "hash": "e49b59967d77b3a5aa906bb5804062eb94686ec1",
       "origin": "new",
       "firstCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
       "lastCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
@@ -7121,7 +7133,7 @@
       "anchors": [
         "enabled: hasSelection,"
       ],
-      "hash": "745e23d028b10c3c8107f4eb219c00ec5fd12635",
+      "hash": "034f8c9fc8781b7e07584d70e65a2663efe3b5b8",
       "origin": "modified",
       "firstCommit": "2f46648ae|2026-11-02|fix(emdash): 复制不再双写（Ctrl+C 去全局加速键） + lease 失败带 label；刷新定制台账",
       "lastCommit": "2f46648ae|2026-11-02|fix(emdash): 复制不再双写（Ctrl+C 去全局加速键） + lease 失败带 label；刷新定制台账",
@@ -7186,14 +7198,14 @@
     "apps/emdash-desktop/src/main/host/browser/browser-webcontents-registry.ts": {
       "markers": 2,
       "lines": [
-        162,
-        186
+        163,
+        187
       ],
       "anchors": [
         "listBoundBrowsers(): Array<{",
         "countPendingWebviews(): number {"
       ],
-      "hash": "9a77a1403dca131ccc83554e42aed5595cd72e8f",
+      "hash": "b945a223d02cb657e01577f8ae6dab6d786b5650",
       "origin": "modified",
       "firstCommit": "f1dbc7f61|2026-09-30|[XG-CUSTOM] 内嵌浏览器 9223 CDP 桥 + 项我球「网页 N」计数与一键清理",
       "lastCommit": "f1dbc7f61|2026-09-30|[XG-CUSTOM] 内嵌浏览器 9223 CDP 桥 + 项我球「网页 N」计数与一键清理",
@@ -10739,7 +10751,7 @@
         43,
         80,
         85,
-        189
+        199
       ],
       "anchors": [
         "export type NormalizedImageBlock = {",
@@ -10750,7 +10762,7 @@
         "images?: NormalizedImageBlock[];",
         "kind: 'resource_link';"
       ],
-      "hash": "f8f5701ac538646c63e63d83b703496bb842b7f9",
+      "hash": "2261c7254ff5db460dda9e7c76519d5dfceaa841",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -10928,14 +10940,16 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/acp-transcript-parser.test.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        872
+        891,
+        943
       ],
       "anchors": [
-        "it('turn end settles foreground agents launched by that turn', () => {"
+        "it('turn end settles foreground agents launched by that turn', () => {",
+        "it('replay end settles foreground agents rebuilt from history', () => {"
       ],
-      "hash": "6252d185571560a40eeb50db381a7240bb758a38",
+      "hash": "89578908616ece4f78429571322c747bbeb486c1",
       "origin": "modified",
       "firstCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
       "lastCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
@@ -10973,7 +10987,7 @@
         161,
         167,
         194,
-        313
+        325
       ],
       "anchors": [
         "function messageAt(update: { _meta?: unknown }): number | undefined {",
@@ -10983,7 +10997,7 @@
         "if (update.content.type === 'resource_link') {",
         "case 'subagent_update': {"
       ],
-      "hash": "3b4f4d68887ff9a41e9538fbe8c009d7614934d6",
+      "hash": "33dc7d5ada8ee3f3aee22c4b45aeca472aa770ab",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -11035,23 +11049,27 @@
         "case 'resource_link': {",
         "case 'resource-link': ⏎ return item;"
       ],
-      "hash": "6f567458466756519f5339f8ea399a135d9a8a9f",
+      "hash": "14e0627ca81557f280f32c2499b438f12a281ae3",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/reducer.ts": {
-      "markers": 2,
+      "markers": 4,
       "lines": [
-        247,
-        376
+        267,
+        289,
+        419,
+        431
       ],
       "anchors": [
         "function settleAgentsForTurn(",
+        "function settleAllForegroundAgents(",
+        "const agents = settleAllForegroundAgents(s.agents, undefined, input.at);",
         "const agents ="
       ],
-      "hash": "1a0d5856478c142b1660c30e90c443354438e844",
+      "hash": "abe7a33b28bd0bc203a1bf6ddde65bd1312f0b1b",
       "origin": "modified",
       "firstCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
       "lastCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
@@ -11722,12 +11740,12 @@
     "packages/plugins/src/agents/impl/native-acp.test.ts": {
       "markers": 1,
       "lines": [
-        58
+        59
       ],
       "anchors": [
         "describe('native ACP provider behaviors', () => {"
       ],
-      "hash": "ccb7148389fc021edabbcdbe1cbd5594c75c354f",
+      "hash": "2a0bac9150eb39c4280eaeace2abaec4fb050ffd",
       "origin": "modified",
       "firstCommit": "cf35873ec|2026-10-26|feat(agents): 接入 DeepSeek（dsh）作为第一个「自带 CLI agent」",
       "lastCommit": "cf35873ec|2026-10-26|feat(agents): 接入 DeepSeek（dsh）作为第一个「自带 CLI agent」",
@@ -11937,7 +11955,7 @@
       "anchors": [
         "import type { SessionUpdate } from '@agentclientprotocol/sdk';"
       ],
-      "hash": "a9f9c0f663f5cceef478d5edfed7c4aa2c5d2b67",
+      "hash": "b73de0ab5922a7ca5c06278541c6b3914003b056",
       "origin": "new",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -11978,24 +11996,28 @@
       "note": "项我 agent plugin（CLI 桥 8900）"
     },
     "packages/plugins/src/agents/registry.ts": {
-      "markers": 6,
+      "markers": 8,
       "lines": [
         1,
-        41,
-        53,
-        71,
+        42,
+        54,
+        56,
         74,
-        86
+        77,
+        89,
+        91
       ],
       "anchors": [
         "import type { CLIAgentPluginProvider } from '@emdash/core/services/agent-plugins/api/plugins';",
         "import { provider as xiangwo } from './impl/xiangwo';",
+        "import { provider as pi_sxsj } from './impl/pi-sxsj';",
         "import { provider as rovo } from './impl/rovo';",
         "2026-10-26] DeepSeek（dsh）作为「自带 CLI agent」接入 —— 官方卖点③的第一个样本",
         "2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）",
+        "2026-12-04] pi 后端对照入口（sxsj 的 pi 版）",
         "2026-11-27] 共享维基"
       ],
-      "hash": "a0a3494599c51a33dd116f0ed842597c5f3262ac",
+      "hash": "e35b3e987bc4f0ba90809273e1a637d87ae81476",
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -12134,10 +12156,10 @@
         64,
         86,
         116,
-        141,
-        381,
-        440,
-        652
+        145,
+        388,
+        447,
+        663
       ],
       "anchors": [
         "holdWhileDisconnected?: boolean;",
@@ -12149,7 +12171,7 @@
         "while (heldCallIds.length >= maxHeldCalls) {",
         "pendingCallCount(): number {"
       ],
-      "hash": "697ec81f7434bfcbd496c69f8d9fa5d201c1f9dc",
+      "hash": "a2db8ee536efcb3e0f92a054c7d44933cb0ba8e6",
       "origin": "modified",
       "firstCommit": "75c9d30ec|2026-11-02|fix(emdash): 五件一次交齐 —— 加号崩溃 / 面板 stale / wire 队列有界 / 自动重连退避 / worker 抗崩溃 → 1.2.63-xiangwo",
       "lastCommit": "75c9d30ec|2026-11-02|fix(emdash): 五件一次交齐 —— 加号崩溃 / 面板 stale / wire 队列有界 / 自动重连退避 / worker 抗崩溃 → 1.2.63-xiangwo",
@@ -12398,17 +12420,18 @@
       "note": "中文化台账 + 还原器 apply.mjs"
     },
     "scripts/xg-package-linux.sh": {
-      "markers": 9,
+      "markers": 10,
       "lines": [
         2,
-        25,
-        56,
-        70,
-        84,
-        90,
-        97,
-        144,
-        184
+        26,
+        57,
+        71,
+        85,
+        91,
+        98,
+        145,
+        171,
+        194
       ],
       "anchors": [
         "] 2026-10-05 —— 本机 AppImage 打包**唯一推荐入口** —— 顺手堵上「静默缺包」这条坑。",
@@ -12419,16 +12442,17 @@
         "../../node_modules/.bin/electron-builder --linux AppImage --publish never \\",
         "if [ ! -f \"$PKG\" ]; then",
         "VER=$(node -p \"require('./apps/emdash-desktop/package.json').version\")",
+        "if printf '%s\\n' \"$VER\" > \"$REL/.last-shipped-version\"; then",
         "2026-10-11] 原来这里写「让新包生效：systemctl --user restart emdash」——**那是错的**："
       ],
-      "hash": "5241a58b405410a7f6fd1ea257cd6eaa95998867",
+      "hash": "17165868dacc42a15a8971bd723e088feb7a56ef",
       "origin": "new",
       "firstCommit": "b9973dba1|2026-10-05|chore(xg-custom): 标记规范化（裸 [XG-CUSTOM] 才入账）+ 新增本机打包入口 xg-package-linux.sh",
       "lastCommit": "b9973dba1|2026-10-05|chore(xg-custom): 标记规范化（裸 [XG-CUSTOM] 才入账）+ 新增本机打包入口 xg-package-linux.sh",
       "note": "标记规范化（裸  才入账）+ 新增本机打包入口 xg-package-linux.sh"
     },
     "scripts/xg-package-win.sh": {
-      "markers": 18,
+      "markers": 19,
       "lines": [
         2,
         15,
@@ -12444,10 +12468,11 @@
         262,
         309,
         316,
-        375,
-        398,
-        412,
-        471
+        350,
+        392,
+        415,
+        429,
+        488
       ],
       "anchors": [
         "2026-10-09] —— **本机打 Windows exe**（NSIS 单文件）的入口，照 `xg-package-linux.sh` 的纪律。",
@@ -12463,51 +12488,55 @@
         "if [ \"${XG_WIN_DELIVER_TEST:-}\" = \"1\" ]; then",
         "# （克隆 = HEAD 的确切内容；只有 XG_ALLOW_DIRTY=1 才会把 WIP 覆盖进去）。 ⏎ if [ \"${XG_ALLOW_DIRTY:-}\" = \"1\" ]; then",
         "} >> \"$CLONE/pnpm-workspace.yaml\"",
+        "ELEC_VER=\"$(node -p \"require('$CLONE/node_modules/electron/package.json').version\" 2>/dev/null)\"",
         "if ! (cd \"$CLONE\" && NX_NO_CLOUD=true NX_DAEMON=false pnpm run build > \"$CLONE/.xg-build-root.log\" 2>&1); then",
         "EXE=\"\"",
         "ASAR=\"$OUT/win-unpacked/resources/app.asar\"",
         "ASAR_OUT=\"$OUT/win-unpacked/resources/app.asar\""
       ],
-      "hash": "1d4ab7a1b42cc14226a60870200450307511d5fa",
+      "hash": "af90fc420ad4bc98e2f72dde929cc37a474d4968",
       "origin": "new",
       "firstCommit": "b3ee5bdc9|2026-10-09|[XG-CUSTOM 2026-10-09] 本机打 Windows exe 的入口 scripts/xg-package-win.sh（照 xg-package-linux.sh 的纪律）",
       "lastCommit": "b3ee5bdc9|2026-10-09|[XG-CUSTOM 2026-10-09] 本机打 Windows exe 的入口 scripts/xg-package-win.sh（照 xg-package-linux.sh 的纪律）",
       "note": "[XG-CUSTOM 2026-10-09] 本机打 Windows exe 的入口 scripts/xg-package-win.sh（…"
     },
     "scripts/xg-pre-package.sh": {
-      "markers": 3,
+      "markers": 4,
       "lines": [
         2,
         9,
-        62
+        15,
+        97
       ],
       "anchors": [
         "FORCE=\"${1:-}\"",
         "SHIPPED_FILE=\"apps/emdash-desktop/release/.last-shipped-version\""
       ],
-      "hash": "ede4241157b0377d6e67d6386e96a4ba152aa9df",
+      "hash": "350f6161408d37f3d468332540efce4dadaf6ff8",
       "origin": "new",
       "firstCommit": "ed43cf2f6|2026-10-01|[XG-CUSTOM] 加打包前检查脚本 xg-pre-package.sh（多代理并行时防止打包漏改动）",
       "lastCommit": "ed43cf2f6|2026-10-01|[XG-CUSTOM] 加打包前检查脚本 xg-pre-package.sh（多代理并行时防止打包漏改动）",
       "note": "加打包前检查脚本 xg-pre-package.sh（多代理并行时防止打包漏改动）"
     },
     "scripts/xg-verify-win-exe.sh": {
-      "markers": 5,
+      "markers": 6,
       "lines": [
         2,
         8,
-        130,
-        143,
-        171
+        73,
+        136,
+        149,
+        177
       ],
       "anchors": [
         "2026-10-12] **交付 exe 的验收闸门** —— 唯一目标：让「包打出来了」和「能装能用」不再是同一句话。",
         "ROOT=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"",
+        "if [ -z \"${BS:-}\" ]; then",
         "ASAR_VER=\"$(cd \"$ROOT\" && node -e '",
         "n=\"$(grep -a -F -c -- \"$EXPECT_VER\" \"$ASAR\" 2>/dev/null)\"",
         "while IFS= read -r s || [ -n \"$s\" ]; do"
       ],
-      "hash": "065b566ee53fddec5cb6e776a12132258fece580",
+      "hash": "f4bfd9a5875e3e4f0330a7ba5494224449fb7eb4",
       "origin": "new",
       "firstCommit": "1d58ff4d6|2026-10-12|feat(packaging): 交付 exe 的验收闸门 xg-verify-win-exe.sh —— 让「包打出来了」和「能装能用」不再是一句话",
       "lastCommit": "1d58ff4d6|2026-10-12|feat(packaging): 交付 exe 的验收闸门 xg-verify-win-exe.sh —— 让「包打出来了」和「能装能用」不再是一句话",

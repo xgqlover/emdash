@@ -51,6 +51,8 @@ import { provider as xiangwo_yunyou } from './impl/xiangwo-yunyou';
 import { provider as xiangwo_chief_engineer } from './impl/xiangwo-chief-engineer';
 import { provider as xiangwo_ceo } from './impl/xiangwo-ceo';
 import { provider as xiangwo_caiwuzongguan } from './impl/xiangwo-caiwuzongguan';
+// [XG-CUSTOM 2026-12-04] pi 后端对照入口（同一 sxsj bot，xiangwo_acp.py --backend pi）
+import { provider as pi_sxsj } from './impl/pi-sxsj';
 // [XG-CUSTOM 2026-11-27] 共享维基 = 原生 ACP agent（知识中心只读接入）
 // [XG 2026-11-27] 临时停用：kb（共享维基）ACP 插件注册后，1.2.171/172 的「创建对话」里
 //   agent 列表变成空（No agent installed），170 装回即好 ⇒ 元凶就是这个注册。
@@ -84,6 +86,8 @@ for (const p of [
   xiangwo_chief_engineer,
   xiangwo_ceo,
   xiangwo_caiwuzongguan,
+  // [XG-CUSTOM 2026-12-04] pi 后端对照入口（sxsj 的 pi 版）
+  pi_sxsj,
   // [XG-CUSTOM 2026-11-27] 共享维基
   // kb, // 见上：临时停用
   droid,
