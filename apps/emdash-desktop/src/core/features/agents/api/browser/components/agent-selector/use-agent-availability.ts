@@ -38,24 +38,25 @@ export function useAgentAvailability({
     return result;
   }, [statuses]);
 
-// [XG-CUSTOM 2026-11-03] 远程 host 上「视为已安装」的 agent 前缀。
-// 原因：客户端对 connectionId 的 hostDependency 探测直接返回 remoteRuntimeUnavailable
-//   ⇒ 依赖装在远程 Linux 上的 agent 永远被归为 Not installed、灰掉、不可选。
-//   xiangwo 的 bot 依赖在远程（原为唯一白名单）；deepseek 同理：
-//   远程实测 /usr/local/bin/dsh + nvm dsh 0.2.1-rc.2 都在，`which dsh` 正常，是客户端探测不到而已。
-const REMOTE_INSTALLED_AGENT_PREFIXES = ['xiangwo', 'deepseek'] as const;
+// [XG-CUSTOM 2026-12-06] 远程 host 的可用性口径（取代前缀白名单）：
+//   远端能给出安装状态 → 用远端的；给不出（客户端探测 remoteRuntimeUnavailable）→
+//   信任**远端广告的 agent 列表**。原因：依赖装在远端 Linux，客户端本来就探测不到；
+//   旧的前缀白名单（xiangwo/deepseek）会把 pd-* 新入口全挡在列表外。
+//   官方 agent 是否可用由远端服务器自己决定，客户端不再二次猜测。
 
   const installedAgents = useMemo(
   // [XG-CUSTOM] 项我：可用性判定（原上游此处为普通回调，我们加了口径）
     () => {
       if (isRemote) {
-        // 远程 host：xiangwo 的 bot 与 deepseek（dsh 装在远程）跳过检测视为可用；
-        // 其余官方 agent（codex/claude/grok/devin/opencode…）仍按「远程没装就是灰」处理。
-        return (agents ?? [])
-          .filter((agent) =>
-            REMOTE_INSTALLED_AGENT_PREFIXES.some((prefix) => agent.id.startsWith(prefix))
-          )
-          .map((agent) => agent.id);
+        // 1) 远端给了可用列表 → 以远端为准；
+        // 2) 远端给不出（remoteRuntimeUnavailable）→ 用远端广告的全部 agent。
+        if (dependencyData) {
+          const available = Object.entries(dependencyData)
+            .filter(([, state]) => state.category === 'agent' && state.status === 'available')
+            .map(([id]) => id);
+          if (available.length > 0) return available;
+        }
+        return (agents ?? []).map((agent) => agent.id);
       }
       return dependencyData
         ? Object.entries(dependencyData)
