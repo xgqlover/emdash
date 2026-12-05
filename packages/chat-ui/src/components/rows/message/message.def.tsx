@@ -5,7 +5,7 @@ import { BlockStackView } from '@components/primitives/BlockStackView';
 import { CopyButton } from '@components/primitives/CopyButton';
 // [XG-CUSTOM 2026-12-04] 消息尾的分叉按钮（对齐 dsh 的 TurnTail 分支图标）
 import { IconFork } from '@components/primitives/icons/IconFork';
-import { copyButtonInline } from '@components/primitives/copy-button.css';
+import { copyButtonInline, forkButtonInline } from '@components/primitives/copy-button.css';
 import type { StackLayout } from '@core/compose';
 import type { MeasureCtx, Measured, RenderCtx } from '@core/define';
 import { layoutBlockStack } from '@core/layout/block-stack';
@@ -327,7 +327,7 @@ function AssistantRender(props: { data: ChatMessage; ctx: RenderCtx; vars: Messa
           <Show when={!props.data.streaming && commands().onForkMessage}>
             <button
               type="button"
-              class={copyButtonInline}
+              class={forkButtonInline}
               aria-label="Fork from here"
               title="Fork from here"
               onClick={() =>

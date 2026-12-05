@@ -1,7 +1,7 @@
 import type { SegmentCtx } from '@core/units';
 import { describe, expect, it } from 'vitest';
 import type { ToolNode } from '@/model';
-import { toolFromItem } from './tool.def';
+import { toolFromItem } from './tool-from-item';
 
 function searchItem(query: string) {
   return {

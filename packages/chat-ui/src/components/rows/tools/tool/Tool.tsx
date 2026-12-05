@@ -16,6 +16,8 @@ import { Show } from 'solid-js';
 import type { ChatToolCall } from '@/model';
 import {
   textShimmer,
+  toolChevron,
+  toolChevronExpanded,
   toolErrorIcon,
   toolName,
   toolPermissionIcon,
@@ -25,15 +27,33 @@ import {
 
 export type ToolProps = {
   item: ChatToolCall;
+  /** [XG 2026-12-05] 有可展开正文时由 tool.def 传入。 */
+  expanded?: boolean;
+  collapsible?: boolean;
 };
 
 export function Tool(props: ToolProps) {
   const isRunning = () => props.item.status === 'running' && !props.item.awaitingPermission;
   return (
-    <div class={toolRow} classList={{ [textShimmer]: isRunning() }}>
+    <div
+      class={toolRow}
+      classList={{ [textShimmer]: isRunning() }}
+      data-collapse-id={props.collapsible ? props.item.id : undefined}
+      role={props.collapsible ? 'button' : undefined}
+      aria-expanded={props.collapsible ? Boolean(props.expanded) : undefined}
+    >
       <span class={toolName}>{props.item.name}</span>
       <Show when={props.item.inputSummary}>
         <span class={toolSummary}>{props.item.inputSummary}</span>
+      </Show>
+      <Show when={props.collapsible}>
+        <span
+          class={toolChevron}
+          classList={{ [toolChevronExpanded]: Boolean(props.expanded) }}
+          aria-hidden="true"
+        >
+          ›
+        </span>
       </Show>
       <Show
         when={props.item.awaitingPermission}

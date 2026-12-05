@@ -68,3 +68,21 @@ export const copyButtonInline = style([
     },
   },
 ]);
+
+/**
+ * [XG 2026-12-05] 消息尾 Fork 按钮：**常显**（0.55），hover 时 1。
+ * 之前和 Copy 共用 `copyButtonInline`（默认 opacity:0、只在悬停整条消息时出现）——
+ * 长消息里用户根本找不到分叉入口；Fork 是主动作，不该藏。
+ */
+export const forkButtonInline = style([
+  buttonBase,
+  {
+    gap: '4px',
+    fontSize: '0.75rem',
+    opacity: 0.55,
+    selectors: {
+      '&:hover': { color: vars.fg, opacity: 1 },
+      [`${messageGroup}:hover &`]: { opacity: 0.85 },
+    },
+  },
+]);

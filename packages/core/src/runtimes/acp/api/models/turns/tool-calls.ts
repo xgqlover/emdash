@@ -73,6 +73,8 @@ export interface SpawnSubagentToolCall extends BaseToolCallItem {
   name: string;
   background?: boolean;
   agentId?: string;
+  /** [XG 2026-12-05] 子代理完成/进度摘要（行内展开的正文；失败时是错误文本）。 */
+  summary?: string;
 }
 
 export interface CreatePlanToolCall extends BaseToolCallItem {
@@ -84,6 +86,8 @@ export interface UnknownToolCall extends BaseToolCallItem {
   kind: 'unknown-tool-call';
   toolKind: string | null;
   name: string;
+  /** [XG 2026-12-05] ACP tool_call_update 的输出正文（pi 的单行 tool 行也要能展开看）。 */
+  outputText?: string;
 }
 
 export interface ToolGroup {
@@ -196,6 +200,8 @@ export const spawnSubagentToolCallSchema = baseToolCallItemSchema.extend({
   background: z.boolean().optional(),
   /** Provider/runtime id for matching later background-agent status updates. */
   agentId: z.string().optional(),
+  /** [XG 2026-12-05] 完成/进度摘要，行内展开显示。 */
+  summary: z.string().optional(),
 });
 
 export const createPlanToolCallSchema = baseToolCallItemSchema.extend({
@@ -208,6 +214,8 @@ export const unknownToolCallSchema = baseToolCallItemSchema.extend({
   kind: z.literal('unknown-tool-call'),
   toolKind: z.string().nullable(),
   name: z.string(),
+  /** [XG 2026-12-05] 工具输出正文（可展开）。 */
+  outputText: z.string().optional(),
 });
 
 export const toolCallItemSchema = z.discriminatedUnion('kind', [

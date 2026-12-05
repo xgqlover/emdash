@@ -11,10 +11,29 @@ export type ToolStyleVars = { rowH: number };
 export const toolVars = createVariableThemeContract<ToolStyleVars>({ rowH: null });
 
 export const toolRoot = style([
-  sx({ display: 'flex', alignItems: 'center', borderColor: 'border' }),
+  // [XG 2026-12-05] 纵向：上面一行 tool 行，下面是可展开的输出正文。
+  sx({ display: 'flex', flexDirection: 'column', borderColor: 'border' }),
   // overflow:hidden ensures content never escapes the reserved rowH.
   { height: toolVars.rowH, overflow: 'hidden' },
 ]);
+
+/** [XG 2026-12-05] 展开后的多行输出正文。 */
+export const toolBody = style({
+  paddingBottom: '4px',
+  color: vars.fgMuted,
+  overflow: 'hidden',
+});
+
+export const toolChevron = style({
+  marginLeft: '4px',
+  color: vars.fgPassive,
+  transition: 'transform 120ms ease',
+  flexShrink: 0,
+});
+
+export const toolChevronExpanded = style({
+  transform: 'rotate(90deg)',
+});
 
 export const toolRow = style([
   sx({ display: 'flex', alignItems: 'center', gap: '1.5', color: 'fgPassive', userSelect: 'none' }),

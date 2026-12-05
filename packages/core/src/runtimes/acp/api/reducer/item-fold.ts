@@ -218,7 +218,14 @@ export function createToolCallItem(params: {
       ...(params.terminalId !== undefined ? { terminalId: params.terminalId } : {}),
     };
   }
-  return { kind: 'unknown-tool-call', ...base, toolKind, name: title };
+  return {
+    kind: 'unknown-tool-call',
+    ...base,
+    toolKind,
+    name: title,
+    // [XG-CUSTOM 2026-12-05] 不再丢 outputText：pi 的 bash/other 单行 tool 行也要能展开看输出。
+    ...(params.outputText !== undefined ? { outputText: params.outputText } : {}),
+  };
 }
 
 function updateToolCallItem(
@@ -313,6 +320,7 @@ function updateToolCallItem(
         ...common,
         ...(patch.toolKind !== undefined ? { toolKind: patch.toolKind } : {}),
         ...(patch.title !== undefined && patch.title !== null ? { name: nextTitle } : {}),
+        ...(patch.outputText !== undefined ? { outputText: patch.outputText } : {}),
       };
   }
 }
@@ -823,6 +831,42 @@ export function foldItem(
     case 'web_fetch': {
       const base = flatItems;
       return upsertSpecialEvent(base, event, turnId);
+    }
+
+    // [XG-CUSTOM 2026-12-05] 子代理的完成/进度更新。原来这里没有 case ⇒ 事件落到
+    // default 被丢掉：行永远停在 Running（靠 turn 收口才变 Completed），provider 给的
+    // `summary`（gist）也永远到不了行里。现在按 toolCallId（退 agentId）更新已有行；
+    // 找不到就 upsert 一行——start 事件丢了（重连/重放/竞态）也不会整行消失。
+    case 'subagent_update': {
+      const base = flatItems;
+      const mapped = mapToolStatus(event.status) ?? 'running';
+      const existing = base.find((it): it is ToolCallItem => {
+        if (!isToolCallItem(it) || it.kind !== 'spawn-subagent-tool-call') return false;
+        if (event.toolCallId && it.toolCallId === event.toolCallId) return true;
+        return Boolean(event.agentId && it.agentId === event.agentId);
+      });
+      if (existing) {
+        const updated: ToolCallItem = {
+          ...existing,
+          status: mapped,
+          ...(event.summary ? { summary: event.summary } : {}),
+        };
+        return base.map((it) => (it.id === existing.id ? updated : it));
+      }
+      const toolCallId = event.toolCallId ?? `subagent:${event.agentId ?? 'unknown'}`;
+      const name = event.agentId ?? 'Subagent';
+      const next: ToolCallItem = {
+        kind: 'spawn-subagent-tool-call',
+        id: makeToolId(turnId, toolCallId),
+        seq: nextSeq(base),
+        toolCallId,
+        title: name,
+        name,
+        status: mapped,
+        ...(event.agentId ? { agentId: event.agentId } : {}),
+        ...(event.summary ? { summary: event.summary } : {}),
+      };
+      return normalizeToolStructure(upsertToolCallItem(base, next), turnId);
     }
 
     case 'plan': {

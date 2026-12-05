@@ -17,6 +17,14 @@ export const subagentRoot = style({
   userSelect: 'none',
 });
 
+/** [XG 2026-12-05] 行内展开正文（完成摘要 / 失败原因）。 */
+export const subagentBody = style({
+  marginLeft: '22px',
+  paddingBottom: '4px',
+  color: vars.fgMuted,
+  overflow: 'hidden',
+});
+
 export const subagentHeader = style({
   display: 'flex',
   flexDirection: 'column',

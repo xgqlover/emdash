@@ -1,11 +1,15 @@
+import { Show, createMemo } from 'solid-js';
+import { BlockStackView } from '@components/primitives/BlockStackView';
+import { layoutBlockStack } from '@core/layout/block-stack';
 import type { MeasureCtx, RenderCtx } from '@core/define';
 import type { SegmentCtx } from '@core/units';
 import { defineUnit } from '@core/units';
+import { flattenBlockHeadings } from '@core/markdown/parse';
 import { pxTokens } from '@styles/px-tokens';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import type { ChatSubagentToolCall, SubagentPhase, ToolNode } from '@/model';
 import { SubagentHeader } from './Subagent';
-import { subagentRoot, subagentVars } from './subagent.css';
+import { subagentBody, subagentRoot, subagentVars } from './subagent.css';
 
 export const SUBAGENT_INDICATOR_W = 16;
 const SUBAGENT_ROW_GAP = 2;
@@ -47,7 +51,24 @@ export function subagentFromItem(
     background: item.background,
     awaitingPermission: ctx.pendingToolCallIds().has(item.toolCallId),
     error,
+    // [XG 2026-12-05] provider 的 gist（失败时桥会把错误文本也放进 summary）作为行内正文。
+    ...(item.summary ? { summary: item.summary } : {}),
   };
+}
+
+/** [XG 2026-12-05] 行正文（完成摘要 / 失败原因）的布局；没有摘要返回 null。 */
+function subagentBodyLayout(item: ChatSubagentToolCall, ctx: MeasureCtx) {
+  const text = item.summary;
+  if (!text) return null;
+  const blocks = flattenBlockHeadings(ctx.caches.parseBlocks(`${item.id}:body`, text));
+  if (blocks.length === 0) return null;
+  return layoutBlockStack(blocks, ctx, { padY: 0 });
+}
+
+export function subagentMeasure(item: ChatSubagentToolCall, ctx: MeasureCtx): number {
+  const header = subagentHeaderH(ctx);
+  if (!ctx.expanded(item.id)) return header;
+  return header + (subagentBodyLayout(item, ctx)?.height ?? 0);
 }
 
 function SubagentUnitRender(props: {
@@ -55,17 +76,36 @@ function SubagentUnitRender(props: {
   ctx: RenderCtx;
   vars: Record<string, never>;
 }) {
-  const height = () => {
-    const ctx = props.ctx.measureCtx?.();
+  const mCtx = () => props.ctx.measureCtx?.();
+  const headerH = () => {
+    const ctx = mCtx();
     return ctx ? subagentHeaderH(ctx) : subagentHeaderHFromLineHeight(20);
   };
+  const expanded = () => props.ctx.viewState.isCollapsed(props.data.id);
+  const body = createMemo(() => {
+    const ctx = mCtx();
+    return ctx ? subagentBodyLayout(props.data, ctx) : null;
+  });
+  const height = () => headerH() + (expanded() ? (body()?.height ?? 0) : 0);
 
   return (
     <div
       class={subagentRoot}
       style={assignInlineVars(subagentVars, pxTokens({ height: height() }))}
     >
-      <SubagentHeader item={props.data} height={height()} />
+      <SubagentHeader
+        item={props.data}
+        height={headerH()}
+        expanded={expanded()}
+        collapsible={Boolean(props.data.summary)}
+      />
+      <Show when={expanded() ? body() : null}>
+        {(node) => (
+          <div class={subagentBody}>
+            <BlockStackView node={node()} />
+          </div>
+        )}
+      </Show>
     </div>
   );
 }
@@ -78,8 +118,8 @@ export const subagentUnitDef = defineUnit<ChatSubagentToolCall>({
     return subagentHeaderH(ctx);
   },
 
-  measure(_item, ctx): number {
-    return subagentHeaderH(ctx);
+  measure(item, ctx): number {
+    return subagentMeasure(item, ctx);
   },
 
   Render: SubagentUnitRender,

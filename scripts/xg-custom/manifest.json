@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 557,
-    "markers": 3314,
+    "markers": 3317,
     "newFiles": 183,
     "modifiedFiles": 374
   },
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "b131069b355574672e1152892baf8a7f8e8a3ffa",
+      "hash": "a7d839f79db12f036d02233713c638aacb53f969",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -10727,7 +10727,7 @@
         "} ⏎ const footer = item.role === 'assistant' ? vars.footerH : 0;",
         "// image-only message must not reserve a text line. ⏎ const imagesH ="
       ],
-      "hash": "c512dbbfa17e5cbe2ffb4e12665a4b5d1ba7b051",
+      "hash": "935ad5e56c1399ad9a0b1413e18ad9088adf86ee",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -10767,7 +10767,7 @@
         "at?: number;",
         "images?: ChatMessageImage[];"
       ],
-      "hash": "41a78f11edb8d5ffd53bcee28df4cd7cde65045b",
+      "hash": "16f32cb10653478833239bbed8d3f090a534fd06",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -10975,14 +10975,14 @@
     "packages/core/src/runtimes/acp/api/reducer/acp-transcript-parser.test.ts": {
       "markers": 2,
       "lines": [
-        891,
-        943
+        892,
+        944
       ],
       "anchors": [
         "it('turn end settles foreground agents launched by that turn', () => {",
         "it('replay end settles foreground agents rebuilt from history', () => {"
       ],
-      "hash": "89578908616ece4f78429571322c747bbeb486c1",
+      "hash": "da8297bbe6da214cd557f0f25a30602ae142c8b2",
       "origin": "modified",
       "firstCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
       "lastCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
@@ -11065,44 +11065,50 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/item-fold.ts": {
-      "markers": 6,
+      "markers": 8,
       "lines": [
         29,
         43,
-        631,
+        226,
         639,
-        681,
-        868
+        647,
+        689,
+        836,
+        912
       ],
       "anchors": [
         "import { makeDiffId, makePlanId, makeResourceLinkId, makeToolId } from './ids';",
         "const XG_IMAGE_MAX_PER_MESSAGE = 60;",
+        "// [XG-CUSTOM 2026-12-05] 不再丢 outputText：pi 的 bash/other 单行 tool 行也要能展开看输出。 ⏎ ...(params.outputText !== undefined ? { outputText: params.outputText } : {}),",
         "...(event.images?.length ? { images: appendImages(msg.images, event.images) } : {}),",
         "if (event.role === 'assistant' && event.images?.length && event.text === '') {",
         "case 'resource_link': {",
+        "case 'subagent_update': {",
         "case 'resource-link': ⏎ return item;"
       ],
-      "hash": "14e0627ca81557f280f32c2499b438f12a281ae3",
+      "hash": "6f3c88615229307bcfb80258de0114f93bc07ef2",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/reducer.ts": {
-      "markers": 4,
+      "markers": 5,
       "lines": [
         267,
         289,
         419,
-        431
+        431,
+        518
       ],
       "anchors": [
         "function settleAgentsForTurn(",
         "function settleAllForegroundAgents(",
         "const agents = settleAllForegroundAgents(s.agents, undefined, input.at);",
-        "const agents ="
+        "const agents =",
+        "const matchesRow = (item: { kind: string; toolCallId?: string; agentId?: string }) =>"
       ],
-      "hash": "abe7a33b28bd0bc203a1bf6ddde65bd1312f0b1b",
+      "hash": "8e569f6a00b27da3f960a75f410c8bd198ee669b",
       "origin": "modified",
       "firstCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
       "lastCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",

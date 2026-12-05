@@ -1,52 +1,26 @@
+import { Show, createMemo } from 'solid-js';
 import { ROW_H } from '@components/engine/row-metrics';
-import type { SegmentCtx } from '@core/units';
+import { BlockStackView } from '@components/primitives/BlockStackView';
+import { layoutBlockStack } from '@core/layout/block-stack';
+import type { MeasureCtx } from '@core/define';
+import { flattenBlockHeadings } from '@core/markdown/parse';
 import { defineUnit } from '@core/units';
 import { pxTokens } from '@styles/px-tokens';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
-import type { ChatToolCall, ToolNode } from '@/model';
+import type { ChatToolCall } from '@/model';
 import { Tool } from './Tool';
-import { toolRoot, toolVars } from './tool.css';
+import { toolBody, toolRoot, toolVars } from './tool.css';
+import { toolBodyText, toolFromItem } from './tool-from-item';
 
-export function toolFromItem(item: ToolNode, ctx: SegmentCtx): ChatToolCall {
-  const base = 'toolCallId' in item ? item : null;
-  const name =
-    item.kind === 'read-tool-call'
-      ? item.title
-      : item.kind === 'search-tool-call'
-        ? 'Search'
-        : item.kind === 'mcp-tool-call'
-          ? 'MCP'
-          : item.kind === 'web-fetch-tool-call'
-            ? 'Fetch'
-            : item.kind === 'spawn-subagent-tool-call'
-              ? 'Subagent'
-              : item.kind === 'unknown-tool-call'
-                ? item.name
-                : item.kind === 'tool-group'
-                  ? item.label
-                  : 'Tool';
-  const inputSummary =
-    item.kind === 'read-tool-call'
-      ? undefined
-      : item.kind === 'search-tool-call'
-        ? `${item.query}${item.matchCount !== undefined ? ` (${item.matchCount} matches)` : ''}`
-        : item.kind === 'mcp-tool-call'
-          ? [item.server, item.tool].filter(Boolean).join('.')
-          : item.kind === 'web-fetch-tool-call'
-            ? (item.pageTitle ?? item.url)
-            : item.kind === 'spawn-subagent-tool-call'
-              ? `${item.name}${item.background ? ' (background)' : ''}`
-              : item.kind === 'unknown-tool-call'
-                ? (item.toolKind ?? undefined)
-                : base?.inputSummary;
-  return {
-    kind: 'tool',
-    id: item.id,
-    name,
-    status: 'status' in item ? item.status : 'done',
-    awaitingPermission: base ? ctx.pendingToolCallIds().has(base.toolCallId) : false,
-    inputSummary,
-  };
+// 兼容既有调用方（unit-registry 从 './tool.def' 取）；纯函数本体在 tool-from-item。
+export { toolFromItem } from './tool-from-item';
+
+function toolBodyLayout(item: ChatToolCall, ctx: MeasureCtx) {
+  const text = toolBodyText(item);
+  if (!text) return null;
+  const blocks = flattenBlockHeadings(ctx.caches.parseBlocks(`${item.id}:out`, text));
+  if (blocks.length === 0) return null;
+  return layoutBlockStack(blocks, ctx, { padY: 0 });
 }
 
 export const toolUnitDef = defineUnit<ChatToolCall, { rowH: number }>({
@@ -54,14 +28,38 @@ export const toolUnitDef = defineUnit<ChatToolCall, { rowH: number }>({
   margin: { top: 2, bottom: 2 },
   vars: { rowH: ROW_H },
 
-  measure(_data, _ctx, vars): number {
-    return vars.rowH;
+  measure(data, ctx, vars): number {
+    const base = vars.rowH;
+    if (!ctx.expanded(data.id)) return base;
+    return base + (toolBodyLayout(data, ctx)?.height ?? 0);
   },
 
   Render(props) {
+    const expanded = () => props.ctx.viewState.isCollapsed(props.data.id);
+    const body = createMemo(() => {
+      const ctx = props.ctx.measureCtx?.();
+      return ctx ? toolBodyLayout(props.data, ctx) : null;
+    });
+    const height = () => props.vars.rowH + (expanded() ? (body()?.height ?? 0) : 0);
     return (
-      <div class={toolRoot} style={assignInlineVars(toolVars, pxTokens({ rowH: props.vars.rowH }))}>
-        <Tool item={props.data} />
+      <div
+        class={toolRoot}
+        style={assignInlineVars(toolVars, pxTokens({ rowH: height() }))}
+      >
+        <div style={{ height: `${props.vars.rowH}px`, display: 'flex', 'align-items': 'center' }}>
+          <Tool
+            item={props.data}
+            expanded={expanded()}
+            collapsible={Boolean(toolBodyText(props.data))}
+          />
+        </div>
+        <Show when={expanded() ? body() : null}>
+          {(node) => (
+            <div class={toolBody}>
+              <BlockStackView node={node()} />
+            </div>
+          )}
+        </Show>
       </div>
     );
   },

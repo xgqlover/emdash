@@ -105,6 +105,8 @@ export type ChatToolCall = {
   error?: string;
   /** Short one-line synopsis shown alongside the tool name. */
   inputSummary?: string;
+  /** [XG 2026-12-05] 工具输出正文（可展开；pi 的 bash/other 行）。 */
+  outputText?: string;
   /** Id of the parent tool call (for hierarchical rendering). */
   parentId?: string;
 };
@@ -122,6 +124,8 @@ export type ChatSubagentToolCall = {
   awaitingPermission?: boolean;
   /** Optional failure message shown in the failed state tooltip. */
   error?: string;
+  /** [XG 2026-12-05] 完成/进度摘要（展开后作为行正文显示）。 */
+  summary?: string;
   /** Id of the parent tool call (for hierarchical rendering). */
   parentId?: string;
 };

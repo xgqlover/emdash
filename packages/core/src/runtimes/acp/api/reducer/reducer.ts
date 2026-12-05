@@ -515,18 +515,57 @@ function reduceInput(s: ParserState, input: ReducerInput, deps: ReducerDeps): Pa
       return s;
     case 'subagent_update': {
       const agents = updateAgentSlice(s.agents, event, s.transcript.active?.id ?? null, input.at);
-      const toolCallId =
-        event.toolCallId ?? agents.find((agent) => agent.agentId === event.agentId)?.toolCallId;
-      if (!toolCallId || !s.toolOwners.has(toolCallId)) return { ...s, agents };
-      return reduce(
-        { ...s, agents },
-        {
-          kind: 'event',
-          at: input.at,
-          event: { kind: 'tool_update', toolCallId, parentToolCallId: null, status: event.status },
-        },
-        deps
-      );
+      // [XG-CUSTOM 2026-12-05] 聊天行由 foldItem 直接吃 `subagent_update`：
+      //   旧实现只把它转成 `tool_update`（只带 status）⇒ provider 的 summary(gist)
+      //   永远到不了行里；而且 `toolOwners` 没有登记时整条事件被丢 ⇒ 行一直
+      //   Running、start 丢过的行根本补不回来。foldItem 里按 toolCallId/agentId
+      //   更新、找不到就 upsert，这里是唯一入口。
+      const matchesRow = (item: { kind: string; toolCallId?: string; agentId?: string }) =>
+        item.kind === 'spawn-subagent-tool-call' &&
+        ((Boolean(event.toolCallId) && item.toolCallId === event.toolCallId) ||
+          (Boolean(event.agentId) && item.agentId === event.agentId));
+      const active = s.transcript.active;
+      // [XG 2026-12-05] 完成态可能在本轮结束后才到（后台子代理）：除了 active，
+      //   还要能落到已提交的那一轮里，否则后台行永远停在 Running、summary 也进不去。
+      //   优先级：active 里已有同 id 行 → active；否则去已提交轮里找；再没有才在 active 里 upsert。
+      const committedOwner =
+        [...s.transcript.committed].reverse().find((turn) => turn.items.some(matchesRow)) ?? null;
+      const target = active && active.items.some(matchesRow) ? active : (committedOwner ?? active);
+      if (!target) return { ...s, agents };
+      const known = agents.find((agent) => agent.agentId === event.agentId);
+      const hasRow = target.items.some(matchesRow);
+      let items = target.items;
+      // [XG 2026-12-05] start 丢了（重连/重放/竞态）时先用 agents 里的名字补一行，
+      //   否则 upsert 出来的名字只能是 agentId（dispatcher），用户认不出是谁。
+      if (!hasRow && known) {
+        items = foldItem(
+          items,
+          {
+            kind: 'subagent',
+            toolCallId: event.toolCallId ?? known.toolCallId,
+            title: known.name,
+            status: 'in_progress',
+            parentToolCallId: null,
+            background: known.background,
+            agentId: known.agentId,
+          },
+          target.id,
+          input.at
+        );
+      }
+      items = foldItem(items, event, target.id, input.at);
+      return {
+        ...s,
+        agents,
+        transcript: active
+          ? { ...s.transcript, active: { ...active, items } }
+          : {
+              committed: s.transcript.committed.map((turn) =>
+                turn.id === target.id ? { ...turn, items } : turn
+              ),
+              active: null,
+            },
+      };
     }
     default:
       break; // falls through to transcript handling below

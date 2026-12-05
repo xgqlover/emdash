@@ -18,6 +18,7 @@ import {
   makeTurnId,
 } from './ids';
 import type { NormalizedEvent } from './normalized-event';
+import { foldItem } from './item-fold';
 import { AcpTranscriptParser } from './parser';
 
 const CID = 'conv-1';
@@ -1375,4 +1376,88 @@ describe('AcpTranscriptParser – session slices', () => {
     expect(result.usage?.contextUsed).toBe(500);
     expect(result.title).toBe('Replay title');
   });
+// [XG 2026-12-05] 子代理完成回填：原来 foldItem 没有 subagent_update case，
+//   事件落到 default 被丢 ⇒ 行永远 Running、provider 的 summary(gist) 到不了行里。
+describe('subagent completion (XG 2026-12-05)', () => {
+  it('writes status and summary into the existing subagent row', () => {
+    const p = new AcpTranscriptParser(deps());
+    p.pushEvent(subagentEvent('dispatcher', 'evt-parent-1', false), 100);
+    p.pushEvent(
+      {
+        kind: 'subagent_update',
+        toolCallId: 'evt-parent-1',
+        agentId: 'dispatcher',
+        status: 'completed',
+        summary: 'Dot 的结果正文',
+      },
+      200
+    );
+    p.endTurn(300);
+
+    expect(
+      p.history[0].items.find((item) => item.kind === 'spawn-subagent-tool-call')
+    ).toMatchObject({
+      status: 'done',
+      summary: 'Dot 的结果正文',
+    });
+  });
+
+  it('upserts a row when the start event was lost', () => {
+    // 直接测 foldItem：没有 active turn 时 parser 不会 fold 事件，
+    // 但真实场景里 start 也可能被丢在同一条 active turn 内。
+    const items = foldItem(
+      [],
+      {
+        kind: 'subagent_update',
+        toolCallId: 'evt-orphan-1',
+        agentId: 'dispatcher',
+        status: 'failed',
+        summary: 'boom',
+      },
+      'turn-x',
+      100
+    );
+
+    expect(
+      items.find((item) => item.kind === 'spawn-subagent-tool-call')
+    ).toMatchObject({
+      toolCallId: 'evt-orphan-1',
+      status: 'error',
+      summary: 'boom',
+    });
+  });
+
+  it('keeps outputText on unknown tool calls (pi bash/other rows)', () => {
+    const p = new AcpTranscriptParser(deps());
+    p.pushEvent(
+      {
+        kind: 'tool_call',
+        toolCallId: 't-bash',
+        title: 'bash',
+        toolKind: 'other',
+        status: 'in_progress',
+        parentToolCallId: null,
+        diffs: [],
+        locations: [],
+      },
+      100
+    );
+    p.pushEvent(
+      {
+        kind: 'tool_update',
+        toolCallId: 't-bash',
+        status: 'completed',
+        parentToolCallId: null,
+        outputText: 'line1\nline2',
+      },
+      200
+    );
+    p.endTurn(300);
+
+    expect(
+      p.history[0].items.find((item) => item.kind === 'unknown-tool-call')
+    ).toMatchObject({ outputText: 'line1\nline2' });
+  });
+});
+
 });
