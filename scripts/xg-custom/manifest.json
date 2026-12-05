@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 557,
-    "markers": 3328,
-    "newFiles": 182,
-    "modifiedFiles": 375
+    "files": 555,
+    "markers": 3296,
+    "newFiles": 181,
+    "modifiedFiles": 374
   },
   "files": {
     ".githooks/post-merge": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "e884b33e4573f806064c7d1713df4aa4ceb6b15b",
+      "hash": "5572a423c665fa40bdb4f5597edc18c56fe54fc8",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -1139,20 +1139,6 @@
       "origin": "modified",
       "firstCommit": "a023bd16a|2026-09-20|fix: SSH 远程项目「创建任务」下拉 bot 全灰（hostDependency 检测不支持远程，远程场景跳过检测视为可用）",
       "lastCommit": "a023bd16a|2026-09-20|fix: SSH 远程项目「创建任务」下拉 bot 全灰（hostDependency 检测不支持远程，远程场景跳过检测视为可用）",
-      "note": "远程场景 bot 可用性（跳过 hostDependency）"
-    },
-    "apps/emdash-desktop/src/core/features/agents/api/node/plugin-registry.ts": {
-      "markers": 1,
-      "lines": [
-        29
-      ],
-      "anchors": [
-        "export function listVisiblePlugins(): CLIAgentPluginProvider[] {"
-      ],
-      "hash": "8ee8cd547774572f7fe4e111bb16da79b96b576b",
-      "origin": "modified",
-      "firstCommit": "44c84f179|2026-08-17|Merge pull request #2999 from generalaction/wss",
-      "lastCommit": "44c84f179|2026-08-17|Merge pull request #2999 from generalaction/wss",
       "note": "远程场景 bot 可用性（跳过 hostDependency）"
     },
     "apps/emdash-desktop/src/core/features/agents/contributions/browser/agent-capability-icons.tsx": {
@@ -11808,6 +11794,118 @@
       "lastCommit": "cf35873ec|2026-10-26|feat(agents): 接入 DeepSeek（dsh）作为第一个「自带 CLI agent」",
       "note": "packages 定制"
     },
+    "packages/plugins/src/agents/impl/pd-babado/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "fbd4d55df2f35ac122a3ab20a0b130db45bd39fa",
+      "origin": "new",
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/pd-caiwuzongguan/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "c575a7c72264a8c1b276af7c4f7a97870afa3d13",
+      "origin": "new",
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/pd-ceo/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "953f617d5169984057a85bf21771baa5157b7003",
+      "origin": "new",
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/pd-chief-engineer/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "916db822bcdf97bbe6df390dac88c81ab0883e84",
+      "origin": "new",
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/pd-dayi/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "64295e407837c1eeb39f89f42f1bddfe06d92376",
+      "origin": "new",
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/pd-scout/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "6fd105747ef3b549409e75458425dfd686431b7e",
+      "origin": "new",
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/pd-shangcha/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "472de2b9feea37f65e1238aa1aa315428fa9a006",
+      "origin": "new",
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/impl/pd-shuobo/index.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+      ],
+      "hash": "e8f5b7ba573734ca8532ea976bad5865e4367312",
+      "origin": "new",
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
+    },
     "packages/plugins/src/agents/impl/pd-sxsj/index.ts": {
       "markers": 2,
       "lines": [
@@ -11824,201 +11922,19 @@
       "lastCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
       "note": "packages 定制"
     },
-    "packages/plugins/src/agents/impl/xiangwo-babado/index.ts": {
-      "markers": 4,
+    "packages/plugins/src/agents/impl/pd-yunyou/index.ts": {
+      "markers": 1,
       "lines": [
-        1,
-        19,
-        27,
-        35
+        1
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/babado/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "331fbd9f127ed7a19498aae1f2d66a37b5025905",
+      "hash": "c5edb4285f18d5664bb3fcdbead0fd600e511ff9",
       "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-caiwuzongguan/index.ts": {
-      "markers": 4,
-      "lines": [
-        1,
-        19,
-        27,
-        35
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/caiwuzongguan/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
-      ],
-      "hash": "eca0ba71b8e9ca02352fbf574eb7e00910ada739",
-      "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-ceo/index.ts": {
-      "markers": 4,
-      "lines": [
-        1,
-        19,
-        27,
-        35
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/ceo/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
-      ],
-      "hash": "0745f5cce7ebdcf966da403e448a17920d65131c",
-      "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-chief-engineer/index.ts": {
-      "markers": 4,
-      "lines": [
-        1,
-        19,
-        27,
-        35
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/chief-engineer/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
-      ],
-      "hash": "d4f15e28d337c162567a53914e3e32b8253e4bfb",
-      "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-dayi/index.ts": {
-      "markers": 4,
-      "lines": [
-        1,
-        19,
-        27,
-        35
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/dayi/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
-      ],
-      "hash": "367856e167929d9d1d518d9ad2e956f3995b100a",
-      "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-scout/index.ts": {
-      "markers": 2,
-      "lines": [
-        1,
-        26
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/scout/mcp.json'),"
-      ],
-      "hash": "ab97c482d4ef311d18b1e1bb8edf0c6efb3a0ce0",
-      "origin": "new",
-      "firstCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
-      "lastCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-shangcha/index.ts": {
-      "markers": 4,
-      "lines": [
-        1,
-        19,
-        27,
-        35
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/shangcha/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
-      ],
-      "hash": "b5cd58586d511e14eb63d457799118bb468f27f1",
-      "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-shuobo/index.ts": {
-      "markers": 4,
-      "lines": [
-        1,
-        19,
-        27,
-        35
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/shuobo/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
-      ],
-      "hash": "a8a6f8422daa58d0b42634c252329865f72b8f93",
-      "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-sxsj/index.ts": {
-      "markers": 4,
-      "lines": [
-        1,
-        19,
-        27,
-        35
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/sxsj/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
-      ],
-      "hash": "566bdbd296137304a41ce60888ad86bc8e98d283",
-      "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
-    },
-    "packages/plugins/src/agents/impl/xiangwo-yunyou/index.ts": {
-      "markers": 4,
-      "lines": [
-        1,
-        19,
-        27,
-        35
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
-        "mcp: passthroughMcpAdapter('.xiangwo/native/yunyou/mcp.json'),",
-        "enrich: enrichXiangwoUpdate,"
-      ],
-      "hash": "58ce041f33cdbf4b5bd20e55f3e1ecfc0276deda",
-      "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "note": "项我 agent plugin（CLI 桥 8900）"
+      "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
+      "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/xiangwo/acp-transform.ts": {
       "markers": 1,
@@ -12069,7 +11985,7 @@
       "note": "项我 agent plugin（CLI 桥 8900）"
     },
     "packages/plugins/src/agents/registry.ts": {
-      "markers": 19,
+      "markers": 17,
       "lines": [
         1,
         42,
@@ -12083,13 +11999,11 @@
         58,
         60,
         62,
-        76,
-        77,
-        80,
-        88,
-        112,
-        115,
-        138
+        63,
+        66,
+        84,
+        87,
+        99
       ],
       "anchors": [
         "import type { CLIAgentPluginProvider } from '@emdash/core/services/agent-plugins/api/plugins';",
@@ -12103,15 +12017,13 @@
         "import { provider as pd_chief_engineer } from './impl/pd-chief-engineer';",
         "import { provider as pd_ceo } from './impl/pd-ceo';",
         "import { provider as pd_caiwuzongguan } from './impl/pd-caiwuzongguan';",
-        "import { provider as l_xiangwo_sxsj } from './impl/xiangwo-sxsj';",
         "import { provider as pd_sxsj } from './impl/pd-sxsj';",
         "import { provider as rovo } from './impl/rovo';",
-        "export const LEGACY_AGENT_IDS: ReadonlySet<string> = new Set([",
         "2026-10-26] DeepSeek（dsh）作为「自带 CLI agent」接入 —— 官方卖点③的第一个样本",
         "2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）",
         "2026-11-27] 共享维基"
       ],
-      "hash": "7a3ec037143613de7538510e7e5c21370ae64c5e",
+      "hash": "e618d065eaa417d6d7760fab2bbc2e5a65d24aa2",
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",

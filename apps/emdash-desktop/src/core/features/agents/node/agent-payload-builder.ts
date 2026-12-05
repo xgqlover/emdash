@@ -7,10 +7,7 @@ import type {
   HostDependencyView,
 } from '@emdash/core/services/host-dependencies/node';
 import type { AgentProviderId } from '@emdash/plugins/agents/types';
-import {
-  getPlugin,
-  listVisiblePlugins,
-} from '@core/features/agents/api/node/plugin-registry';
+import { getPlugin, listPlugins } from '@core/features/agents/api/node/plugin-registry';
 import type {
   AgentInstallationStatus,
   AgentMetadata,
@@ -120,7 +117,7 @@ export async function buildAgentPayloads(
   connectionId?: string
 ): Promise<AgentPayload[]> {
   const results = await Promise.all(
-    listVisiblePlugins().map((provider) =>
+    listPlugins().map((provider) =>
       buildOne(providerSettings, provider.metadata.id as AgentProviderId, snapshot, connectionId)
     )
   );
@@ -128,7 +125,7 @@ export async function buildAgentPayloads(
 }
 
 export function buildAgentMetadataList(): AgentMetadata[] {
-  return listVisiblePlugins().map(buildMetadata);
+  return listPlugins().map(buildMetadata);
 }
 
 export function toAgentInstallationStatus(
