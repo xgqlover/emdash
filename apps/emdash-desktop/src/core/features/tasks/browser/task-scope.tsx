@@ -82,6 +82,19 @@ async function createConversation(params: TaskScopeParams, target?: 'right'): Pr
   taskView?.setFocusedRegion('main');
 }
 
+/**
+ * [XG-CUSTOM 2026-12-05] Wire 前把 store/proxy 包着的 options 降级成普通对象。
+ *
+ * 事故：Fork 按钮点下去报
+ *   `Wire call 'conversations.createConversation' could not be serialized:
+ *    'input.options' is an Object value that cannot be structured-cloned (it may be Proxy-backed)`
+ * `source` 来自 conversationRegistry（Solid store），`source.options` 是 Proxy；
+ * 跨 wire 的 structuredClone 不认 Proxy ⇒ JSON 往返一次再传（options 本来就是纯数据）。
+ */
+function plainWireValue<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）：
 // 当前激活会话 → agent 侧 fork 出新 provider session → 同 task 建新 conversation 并打开。
 // [XG-CUSTOM 2026-12-04] 抽出可复用的 fork 执行体：命令面板/快捷键和聊天窗消息尾都用它。
@@ -118,7 +131,7 @@ export async function forkConversationInTask(
       provider: source.providerId,
       title: `${source.title} (fork)`,
       type: 'acp',
-      ...(source.options && { options: source.options }),
+      ...(source.options && { options: plainWireValue(source.options) }),
       providerSessionId: forked.data.sessionId,
     });
     taskView.paneLayout.open('acp-chat', { conversationId: created.id }, { preview: false });

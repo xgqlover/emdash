@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 557,
-    "markers": 3317,
+    "markers": 3318,
     "newFiles": 183,
     "modifiedFiles": 374
   },
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "a7d839f79db12f036d02233713c638aacb53f969",
+      "hash": "70893b61b73a05198642e01911e0746091c4f355",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5425,31 +5425,33 @@
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/tasks/browser/task-scope.tsx": {
-      "markers": 10,
+      "markers": 11,
       "lines": [
         5,
         7,
         28,
         47,
-        85,
-        87,
-        145,
-        173,
-        195,
-        278
+        86,
+        98,
+        100,
+        158,
+        186,
+        208,
+        291
       ],
       "anchors": [
         "import { openBrowserTabOrReuse } from '@core/features/browser/api/browser/open-browser-tab';",
         "// [XG-CUSTOM] 2026-10-06 —— 「打开网址…」（browser.openUrl）的纯逻辑：校验 / 决策 / 开页 ⏎ import {",
         "import { getConversationsClient } from '@core/features/conversations/api/browser/client';",
         "import { t } from '@renderer/lib/i18n';",
+        "function plainWireValue<T>(value: T): T {",
         "export async function forkConversationInTask(",
         "async function openUrlInTaskBrowser(params: TaskScopeParams, rawUrl?: string): Promise<void> {",
         "'browser.openUrl': (params) => ({",
         "'task.forkConversation': (params) => ({",
         "openBrowserTabOrReuse(taskView, { reuseExisting: false });"
       ],
-      "hash": "df6510368216463b2c4e192ab45321cba2d6f6cb",
+      "hash": "268a53c2a0908227111b38316593bf7b2bc872bc",
       "origin": "modified",
       "firstCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
       "lastCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
