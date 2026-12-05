@@ -1,0 +1,40 @@
+// [XG-CUSTOM 2026-12-05] PD 原生入口：同一个 scout bot，走 `pilotdeck acp`（PD AgentLoop + PD durable 子代理）。
+//   替代 `xiangwo_acp.py`（Python 的第二套 loop 只保留 dot 作为主循环属主）。
+import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';
+import { createNativeAcpBehavior } from '../../helpers/acp-stdio';
+import { icon } from '../xiangwo/icon';
+import { enrichXiangwoUpdate } from '../xiangwo/acp-transform';
+
+export const plugin = definePlugin(
+  {
+    id: 'pd-scout',
+    name: '趋势侦察',
+    description: '趋势侦察 bot（唯一入口：PD 原生后端，AgentLoop + durable 子代理 + 技能/工具桥）',
+    websiteUrl: '',
+  },
+  {
+    prompt: { kind: 'none' },
+    acp: { kind: 'supported' },
+    // 与 PD ACP 实现一致：loadSession=false（stateless）、session/new 丢弃 mcpServers（PD 自己管工具）
+    sessions: { kind: 'stateless' },
+    mcp: { kind: 'none' },
+    hostDependency: { id: 'pd-scout', binaryNames: ['node'] },
+  },
+  { icon }
+);
+
+export const provider = registerPluginBehavior(plugin, {
+  acp: {
+    ...createNativeAcpBehavior(() => ({
+      command: 'node',
+      args: [
+        '/persistent/home/xgqlover/天天项上/五层四维记忆系统/工具链/PilotDeck/dist/src/cli/pilotdeck.js',
+        'acp',
+        '--bot',
+        'scout',
+      ],
+      env: { XIANGWO_BOT: 'scout' },
+    })),
+    enrich: enrichXiangwoUpdate,
+  },
+});

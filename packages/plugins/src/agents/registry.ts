@@ -41,17 +41,38 @@ import { provider as qoder } from './impl/qoder';
 import { provider as qwen } from './impl/qwen';
 // [XG-CUSTOM 2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）
 import { provider as xiangwo } from './impl/xiangwo';
-import { provider as xiangwo_babado } from './impl/xiangwo-babado';
-import { provider as xiangwo_scout } from './impl/xiangwo-scout';
-import { provider as xiangwo_dayi } from './impl/xiangwo-dayi';
-import { provider as xiangwo_shangcha } from './impl/xiangwo-shangcha';
-import { provider as xiangwo_shuobo } from './impl/xiangwo-shuobo';
-import { provider as xiangwo_yunyou } from './impl/xiangwo-yunyou';
-import { provider as xiangwo_chief_engineer } from './impl/xiangwo-chief-engineer';
-import { provider as xiangwo_ceo } from './impl/xiangwo-ceo';
-import { provider as xiangwo_caiwuzongguan } from './impl/xiangwo-caiwuzongguan';
-// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-sxsj：一个 bot 一个入口（impl 文件保留，不再注册；
-//   旧 35 条会话已导出 ~/.xiangwo/acp-export-20261205/）
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-babado：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_babado } from './impl/pd-babado';
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-scout：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_scout } from './impl/pd-scout';
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-dayi：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_dayi } from './impl/pd-dayi';
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-shangcha：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_shangcha } from './impl/pd-shangcha';
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-shuobo：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_shuobo } from './impl/pd-shuobo';
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-yunyou：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_yunyou } from './impl/pd-yunyou';
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-chief-engineer：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_chief_engineer } from './impl/pd-chief-engineer';
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-ceo：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_ceo } from './impl/pd-ceo';
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-caiwuzongguan：一个 bot 一个入口（PD 原生后端起）
+import { provider as pd_caiwuzongguan } from './impl/pd-caiwuzongguan';
+// [XG-CUSTOM 2026-12-05] 旧 python 入口 = 只读历史入口（legacy）：
+//   c 版把这些 id 摘掉后，37 条 xiangwo-sxsj / 19 条 xiangwo-babado 等旧会话全部
+//   「Provider 'xiangwo-sxsj' does not support ACP」打不开。现在重新注册，
+//   但用 LEGACY_AGENT_IDS 把它们从「新建对话/设置」的 agent 列表里过滤掉。
+import { provider as l_xiangwo_sxsj } from './impl/xiangwo-sxsj';
+import { provider as l_xiangwo_babado } from './impl/xiangwo-babado';
+import { provider as l_xiangwo_scout } from './impl/xiangwo-scout';
+import { provider as l_xiangwo_dayi } from './impl/xiangwo-dayi';
+import { provider as l_xiangwo_shangcha } from './impl/xiangwo-shangcha';
+import { provider as l_xiangwo_shuobo } from './impl/xiangwo-shuobo';
+import { provider as l_xiangwo_yunyou } from './impl/xiangwo-yunyou';
+import { provider as l_xiangwo_ceo } from './impl/xiangwo-ceo';
+import { provider as l_xiangwo_chief_engineer } from './impl/xiangwo-chief-engineer';
+import { provider as l_xiangwo_caiwuzongguan } from './impl/xiangwo-caiwuzongguan';
 // [XG-CUSTOM 2026-12-05] 摘除 pi 对照入口 pi-sxsj：同上（要做后端对照用临时分支/临时版本）
 // [XG-CUSTOM 2026-12-05] sxsj 唯一入口：PD 原生（pilotdeck acp → PD AgentLoop + PD durable 子代理）
 //   口径：一个 bot 一个入口；python/pi 两个对照入口已摘（文件保留，不注册）。
@@ -63,6 +84,20 @@ import { provider as pd_sxsj } from './impl/pd-sxsj';
 // import { provider as kb } from './impl/kb';
 import { provider as rovo } from './impl/rovo';
 import { provider as zero } from './impl/zero';
+
+// [XG-CUSTOM 2026-12-05] legacy provider id：只在「打开旧会话」时解析，不出现在新建列表。
+export const LEGACY_AGENT_IDS: ReadonlySet<string> = new Set([
+  'xiangwo-sxsj',
+  'xiangwo-babado',
+  'xiangwo-scout',
+  'xiangwo-dayi',
+  'xiangwo-shangcha',
+  'xiangwo-shuobo',
+  'xiangwo-yunyou',
+  'xiangwo-ceo',
+  'xiangwo-chief-engineer',
+  'xiangwo-caiwuzongguan',
+]);
 
 export { asAgentProviderId } from './types';
 export type { AgentProviderId } from './types';
@@ -79,15 +114,26 @@ for (const p of [
     qwen,
 // [XG-CUSTOM 2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）
   xiangwo,
-  xiangwo_babado,
-  xiangwo_scout,
-  xiangwo_dayi,
-  xiangwo_shangcha,
-  xiangwo_shuobo,
-  xiangwo_yunyou,
-  xiangwo_chief_engineer,
-  xiangwo_ceo,
-  xiangwo_caiwuzongguan,
+  // legacy（只读历史；列表里过滤，见 LEGACY_AGENT_IDS）
+  l_xiangwo_sxsj,
+  l_xiangwo_babado,
+  l_xiangwo_scout,
+  l_xiangwo_dayi,
+  l_xiangwo_shangcha,
+  l_xiangwo_shuobo,
+  l_xiangwo_yunyou,
+  l_xiangwo_ceo,
+  l_xiangwo_chief_engineer,
+  l_xiangwo_caiwuzongguan,
+  pd_babado,
+  pd_scout,
+  pd_dayi,
+  pd_shangcha,
+  pd_shuobo,
+  pd_yunyou,
+  pd_chief_engineer,
+  pd_ceo,
+  pd_caiwuzongguan,
   pd_sxsj,
   // [XG-CUSTOM 2026-11-27] 共享维基
   // kb, // 见上：临时停用

@@ -2,7 +2,12 @@ import type {
   CLIAgentPluginMetadata,
   CLIAgentPluginProvider,
 } from '@emdash/core/services/agent-plugins/api/plugins';
-import { asAgentProviderId, pluginRegistry, type AgentProviderId } from '@emdash/plugins/agents';
+import {
+  asAgentProviderId,
+  LEGACY_AGENT_IDS,
+  pluginRegistry,
+  type AgentProviderId,
+} from '@emdash/plugins/agents';
 
 export function getPlugin(id: string): CLIAgentPluginProvider {
   const plugin = pluginRegistry.get(id);
@@ -18,6 +23,14 @@ export function getPluginMetadata(id: string): CLIAgentPluginMetadata {
 
 export function listPlugins(): CLIAgentPluginProvider[] {
   return pluginRegistry.getAll();
+}
+
+/**
+ * [XG-CUSTOM 2026-12-05] 可新建/可安装的 agent 列表：剔除 legacy python 入口。
+ * legacy 入口（xiangwo-*）只为打开历史会话保留，get/getPlugin 仍可解析。
+ */
+export function listVisiblePlugins(): CLIAgentPluginProvider[] {
+  return pluginRegistry.getAll().filter((p) => !LEGACY_AGENT_IDS.has(p.metadata.id));
 }
 
 export function isValidProviderId(value: unknown): value is AgentProviderId {

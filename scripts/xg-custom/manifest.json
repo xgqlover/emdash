@@ -8,9 +8,9 @@
   },
   "stats": {
     "files": 557,
-    "markers": 3318,
-    "newFiles": 183,
-    "modifiedFiles": 374
+    "markers": 3328,
+    "newFiles": 182,
+    "modifiedFiles": 375
   },
   "files": {
     ".githooks/post-merge": {
@@ -1139,6 +1139,20 @@
       "origin": "modified",
       "firstCommit": "a023bd16a|2026-09-20|fix: SSH 远程项目「创建任务」下拉 bot 全灰（hostDependency 检测不支持远程，远程场景跳过检测视为可用）",
       "lastCommit": "a023bd16a|2026-09-20|fix: SSH 远程项目「创建任务」下拉 bot 全灰（hostDependency 检测不支持远程，远程场景跳过检测视为可用）",
+      "note": "远程场景 bot 可用性（跳过 hostDependency）"
+    },
+    "apps/emdash-desktop/src/core/features/agents/api/node/plugin-registry.ts": {
+      "markers": 1,
+      "lines": [
+        29
+      ],
+      "anchors": [
+        "export function listVisiblePlugins(): CLIAgentPluginProvider[] {"
+      ],
+      "hash": "8ee8cd547774572f7fe4e111bb16da79b96b576b",
+      "origin": "modified",
+      "firstCommit": "44c84f179|2026-08-17|Merge pull request #2999 from generalaction/wss",
+      "lastCommit": "44c84f179|2026-08-17|Merge pull request #2999 from generalaction/wss",
       "note": "远程场景 bot 可用性（跳过 hostDependency）"
     },
     "apps/emdash-desktop/src/core/features/agents/contributions/browser/agent-capability-icons.tsx": {
@@ -11810,20 +11824,6 @@
       "lastCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
       "note": "packages 定制"
     },
-    "packages/plugins/src/agents/impl/pi-sxsj/index.ts": {
-      "markers": 1,
-      "lines": [
-        1
-      ],
-      "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
-      ],
-      "hash": "60f231bc2475e533a168419b3ecc0543bb10d290",
-      "origin": "new",
-      "firstCommit": "2c34c19e8|2026-12-04|feat(agents): pi-sxsj provider（sxsj 的 pi 后端，ACP --backend pi，UI 可切换对照）",
-      "lastCommit": "2c34c19e8|2026-12-04|feat(agents): pi-sxsj provider（sxsj 的 pi 后端，ACP --backend pi，UI 可切换对照）",
-      "note": "packages 定制"
-    },
     "packages/plugins/src/agents/impl/xiangwo-babado/index.ts": {
       "markers": 4,
       "lines": [
@@ -12069,28 +12069,49 @@
       "note": "项我 agent plugin（CLI 桥 8900）"
     },
     "packages/plugins/src/agents/registry.ts": {
-      "markers": 9,
+      "markers": 19,
       "lines": [
         1,
         42,
-        53,
-        55,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
         56,
-        59,
+        58,
+        60,
+        62,
+        76,
         77,
         80,
-        92
+        88,
+        112,
+        115,
+        138
       ],
       "anchors": [
         "import type { CLIAgentPluginProvider } from '@emdash/core/services/agent-plugins/api/plugins';",
         "import { provider as xiangwo } from './impl/xiangwo';",
+        "import { provider as pd_babado } from './impl/pd-babado';",
+        "import { provider as pd_scout } from './impl/pd-scout';",
+        "import { provider as pd_dayi } from './impl/pd-dayi';",
+        "import { provider as pd_shangcha } from './impl/pd-shangcha';",
+        "import { provider as pd_shuobo } from './impl/pd-shuobo';",
+        "import { provider as pd_yunyou } from './impl/pd-yunyou';",
+        "import { provider as pd_chief_engineer } from './impl/pd-chief-engineer';",
+        "import { provider as pd_ceo } from './impl/pd-ceo';",
+        "import { provider as pd_caiwuzongguan } from './impl/pd-caiwuzongguan';",
+        "import { provider as l_xiangwo_sxsj } from './impl/xiangwo-sxsj';",
         "import { provider as pd_sxsj } from './impl/pd-sxsj';",
         "import { provider as rovo } from './impl/rovo';",
+        "export const LEGACY_AGENT_IDS: ReadonlySet<string> = new Set([",
         "2026-10-26] DeepSeek（dsh）作为「自带 CLI agent」接入 —— 官方卖点③的第一个样本",
         "2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）",
         "2026-11-27] 共享维基"
       ],
-      "hash": "f33666b9edd95fc474f05f6780a2e317f7ef441e",
+      "hash": "7a3ec037143613de7538510e7e5c21370ae64c5e",
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
