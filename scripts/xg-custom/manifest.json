@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 557,
-    "markers": 3313,
+    "markers": 3314,
     "newFiles": 183,
     "modifiedFiles": 374
   },
@@ -10689,7 +10689,7 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/components/rows/message/message.def.tsx": {
-      "markers": 16,
+      "markers": 17,
       "lines": [
         1,
         6,
@@ -10703,15 +10703,16 @@
         136,
         138,
         219,
-        297,
-        311,
-        388,
-        391
+        236,
+        294,
+        308,
+        380,
+        383
       ],
       "anchors": [
         "import { useCommands } from '@components/contexts/CommandsContext';",
         "import { IconFork } from '@components/primitives/icons/IconFork';",
-        "import { Show, For, createMemo, createSignal } from 'solid-js';",
+        "import { Show, For, createMemo } from 'solid-js';",
         "// [XG-CUSTOM 2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json ⏎ import {",
         "const isAssistant = item.role === 'assistant';",
         "const runParsed = isAssistant ? parseXiangwoRunBlock(parsed.text) : { text: parsed.text }",
@@ -10720,12 +10721,13 @@
         "if (imagesH > 0) return imagesH + footer;",
         "function AssistantImageContent(props: { image: ChatMessageImage }) {",
         "// [XG-CUSTOM 2026-12-04] 消息尾 fork 按钮要读宿主注入的命令 ⏎ const commands = useCommands();",
+        "const parsed = createMemo(() => {",
         "<Show when={props.data.images?.length}>",
         "<time",
         "} ⏎ const footer = item.role === 'assistant' ? vars.footerH : 0;",
         "// image-only message must not reserve a text line. ⏎ const imagesH ="
       ],
-      "hash": "b229381b6c0278b7157faa03dcd350feee8793da",
+      "hash": "c512dbbfa17e5cbe2ffb4e12665a4b5d1ba7b051",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
