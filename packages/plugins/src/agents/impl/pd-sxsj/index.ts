@@ -9,8 +9,8 @@ import { enrichXiangwoUpdate } from '../xiangwo/acp-transform';
 export const plugin = definePlugin(
   {
     id: 'pd-sxsj',
-    name: '尚享设计 · PD',
-    description: '尚享设计 bot 的 PD 原生后端（pilotdeck acp：AgentLoop + durable 子代理 + 技能/工具桥）',
+    name: '尚享设计',
+    description: '尚享设计 bot（唯一入口：PD 原生后端，AgentLoop + durable 子代理 + 技能/工具桥）',
     websiteUrl: '',
   },
   {

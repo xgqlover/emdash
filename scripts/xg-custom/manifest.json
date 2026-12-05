@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "70893b61b73a05198642e01911e0746091c4f355",
+      "hash": "e884b33e4573f806064c7d1713df4aa4ceb6b15b",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -11804,7 +11804,7 @@
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
         "sessions: { kind: 'stateless' },"
       ],
-      "hash": "1b5b82be79822e267f131e448d49977422e66124",
+      "hash": "4076e617202f8cc1fd397f22e2ad6398c6248ebf",
       "origin": "new",
       "firstCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
       "lastCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
@@ -12073,26 +12073,24 @@
       "lines": [
         1,
         42,
-        54,
+        53,
+        55,
         56,
-        58,
-        76,
-        79,
-        91,
-        94
+        59,
+        77,
+        80,
+        92
       ],
       "anchors": [
         "import type { CLIAgentPluginProvider } from '@emdash/core/services/agent-plugins/api/plugins';",
         "import { provider as xiangwo } from './impl/xiangwo';",
-        "import { provider as pi_sxsj } from './impl/pi-sxsj';",
         "import { provider as pd_sxsj } from './impl/pd-sxsj';",
         "import { provider as rovo } from './impl/rovo';",
         "2026-10-26] DeepSeek（dsh）作为「自带 CLI agent」接入 —— 官方卖点③的第一个样本",
         "2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）",
-        "2026-12-04] pi 后端对照入口（sxsj 的 pi 版）",
         "2026-11-27] 共享维基"
       ],
-      "hash": "3e7b2480682eaa0f6240614d84b151f02cf7bd1c",
+      "hash": "f33666b9edd95fc474f05f6780a2e317f7ef441e",
       "origin": "modified",
       "firstCommit": "b29178993|2026-10-16|chore(xg-custom): 63 个历史欠账补 [XG-CUSTOM] 标记 + 刷新定制台账",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",

@@ -41,7 +41,6 @@ import { provider as qoder } from './impl/qoder';
 import { provider as qwen } from './impl/qwen';
 // [XG-CUSTOM 2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）
 import { provider as xiangwo } from './impl/xiangwo';
-import { provider as xiangwo_sxsj } from './impl/xiangwo-sxsj';
 import { provider as xiangwo_babado } from './impl/xiangwo-babado';
 import { provider as xiangwo_scout } from './impl/xiangwo-scout';
 import { provider as xiangwo_dayi } from './impl/xiangwo-dayi';
@@ -51,9 +50,11 @@ import { provider as xiangwo_yunyou } from './impl/xiangwo-yunyou';
 import { provider as xiangwo_chief_engineer } from './impl/xiangwo-chief-engineer';
 import { provider as xiangwo_ceo } from './impl/xiangwo-ceo';
 import { provider as xiangwo_caiwuzongguan } from './impl/xiangwo-caiwuzongguan';
-// [XG-CUSTOM 2026-12-04] pi 后端对照入口（同一 sxsj bot，xiangwo_acp.py --backend pi）
-import { provider as pi_sxsj } from './impl/pi-sxsj';
-// [XG-CUSTOM 2026-12-05] PD 原生入口（pilotdeck acp → PD AgentLoop + PD durable 子代理）
+// [XG-CUSTOM 2026-12-05] 摘除 python 入口 xiangwo-sxsj：一个 bot 一个入口（impl 文件保留，不再注册；
+//   旧 35 条会话已导出 ~/.xiangwo/acp-export-20261205/）
+// [XG-CUSTOM 2026-12-05] 摘除 pi 对照入口 pi-sxsj：同上（要做后端对照用临时分支/临时版本）
+// [XG-CUSTOM 2026-12-05] sxsj 唯一入口：PD 原生（pilotdeck acp → PD AgentLoop + PD durable 子代理）
+//   口径：一个 bot 一个入口；python/pi 两个对照入口已摘（文件保留，不注册）。
 import { provider as pd_sxsj } from './impl/pd-sxsj';
 // [XG-CUSTOM 2026-11-27] 共享维基 = 原生 ACP agent（知识中心只读接入）
 // [XG 2026-11-27] 临时停用：kb（共享维基）ACP 插件注册后，1.2.171/172 的「创建对话」里
@@ -78,7 +79,6 @@ for (const p of [
     qwen,
 // [XG-CUSTOM 2026-10-16] 项我 10 个 bot provider 注册（scout 于 2026-11-10 补齐）（fork 定制；台账见 scripts/xg-custom/manifest.json）
   xiangwo,
-  xiangwo_sxsj,
   xiangwo_babado,
   xiangwo_scout,
   xiangwo_dayi,
@@ -88,8 +88,6 @@ for (const p of [
   xiangwo_chief_engineer,
   xiangwo_ceo,
   xiangwo_caiwuzongguan,
-  // [XG-CUSTOM 2026-12-04] pi 后端对照入口（sxsj 的 pi 版）
-  pi_sxsj,
   pd_sxsj,
   // [XG-CUSTOM 2026-11-27] 共享维基
   // kb, // 见上：临时停用
