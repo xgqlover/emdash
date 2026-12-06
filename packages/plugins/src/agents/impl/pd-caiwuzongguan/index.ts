@@ -28,7 +28,7 @@ export const provider = registerPluginBehavior(plugin, {
     ...createNativeAcpBehavior(() => ({
       command: 'node',
       args: [
-        '/persistent/home/xgqlover/天天项上/五层四维记忆系统/工具链/PilotDeck/dist/src/cli/pilotdeck.js',
+        '/persistent/home/xgqlover/天天项上/五层四维记忆系统/工具链/PiDurable-PD/pd/dist/src/cli/pilotdeck.js',
         'acp',
         '--bot',
         'caiwuzongguan',
