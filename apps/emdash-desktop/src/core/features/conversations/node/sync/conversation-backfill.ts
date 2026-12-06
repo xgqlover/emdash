@@ -141,14 +141,19 @@ export function compileBackfillCreateInput(
   const cwd = row.cwd ?? row.workspacePath;
   const createdAt = Date.parse(row.createdAt);
   if (!row.provider || type === null || !cwd || Number.isNaN(createdAt)) return undefined;
-  // [XG 2026-11-26] task 映射走 config._xg（host 的 config 是松 record，不加列、不迁移）。
+  // [XG-CUSTOM 2026-11-26] task 映射走 config._xg（host 的 config 是松 record，不加列、不迁移）。
   const xg = row.taskId
     ? {
         _xg: {
           taskId: row.taskId,
           taskName: taskName || row.title,
           projectId: row.projectId ?? null,
-          botId: row.provider.startsWith('xiangwo-') ? row.provider.slice('xiangwo-'.length) : '',
+          // [XG-CUSTOM 2026-12-06] provider 也可能是 pd-<bot>（R2 durable），只认 xiangwo- 会把 botId 置空。
+          botId: row.provider.startsWith('xiangwo-')
+            ? row.provider.slice('xiangwo-'.length)
+            : row.provider.startsWith('pd-')
+              ? row.provider.slice('pd-'.length)
+              : '',
         },
       }
     : {};

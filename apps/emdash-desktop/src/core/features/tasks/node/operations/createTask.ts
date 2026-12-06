@@ -283,7 +283,12 @@ export async function prepareCreateTask(
         taskId: params.id,
         taskName: params.taskConfig.name,
         projectId: params.projectId,
-        botId: ic.provider.startsWith('xiangwo-') ? ic.provider.slice('xiangwo-'.length) : '',
+        // [XG-CUSTOM 2026-12-06] provider 也可能是 pd-<bot>（R2 durable），只认 xiangwo- 会把 botId 置空。
+        botId: ic.provider.startsWith('xiangwo-')
+          ? ic.provider.slice('xiangwo-'.length)
+          : ic.provider.startsWith('pd-')
+            ? ic.provider.slice('pd-'.length)
+            : '',
       },
     } as unknown as ConversationConfig;
     if (conversationWorkspacePath === null) {

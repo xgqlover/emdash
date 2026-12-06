@@ -527,7 +527,8 @@ const ComposerForStore = observer(function ComposerForStore({
     const curProvId =
       conversationRegistry.get(store.taskId)?.conversations.get(store.conversationId)?.data
         .providerId ?? '';
-    const isXiangwo = curProvId.startsWith('xiangwo');
+    // [XG-CUSTOM 2026-12-06] R2 durable 的 provider=pd-<bot>，同样要提供 @ 补全。
+    const isXiangwo = curProvId.startsWith('xiangwo') || curProvId.startsWith('pd-');
     if (!workspaceId && !linkedIssue && !issueProvider && !draftComments && !isXiangwo)
       return undefined;
     const wsId = workspaceId;
@@ -722,9 +723,13 @@ const ComposerForStore = observer(function ComposerForStore({
       const curProviderId =
         conversationRegistry.get(store.taskId)?.conversations.get(store.conversationId)?.data
           .providerId ?? '';
+      // [XG-CUSTOM 2026-12-06] R2 改走 durable 后 provider=pd-<bot>；只认 xiangwo- 会让
+      //   curBot='' ⇒ 本 bot 专家组整组消失（用户实测：R2 的 / 里只剩「通用专家」）。
       const curBot = curProviderId.startsWith('xiangwo-')
         ? curProviderId.slice('xiangwo-'.length)
-        : '';
+        : curProviderId.startsWith('pd-')
+          ? curProviderId.slice('pd-'.length)
+          : '';
       // [XG-CUSTOM 2026-10-24] 主窗再加「通用专家」（EXPERTS）——原来生成器没发这一段，
       // 导致 registry 里 19 个跨 bot 专家从来没进过 @ 清单。
       // [XG-CUSTOM 2026-10-26] bot='shared' 的共享子代理（Dot）在**两个分支都要有**：

@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 555,
-    "markers": 3296,
+    "files": 556,
+    "markers": 3301,
     "newFiles": 181,
-    "modifiedFiles": 374
+    "modifiedFiles": 375
   },
   "files": {
     ".githooks/post-merge": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "5572a423c665fa40bdb4f5597edc18c56fe54fc8",
+      "hash": "cbc352cc8bfd3ffcb701778881f62e0067ecfc1a",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -1128,14 +1128,14 @@
       "lines": [
         25,
         41,
-        49
+        48
       ],
       "anchors": [
         "const isRemote = Boolean(connectionId);",
-        "const REMOTE_INSTALLED_AGENT_PREFIXES = ['xiangwo', 'deepseek'] as const;",
+        "const installedAgents = useMemo(",
         "() => {"
       ],
-      "hash": "84cff39fce86f55b9cd0f402f1f3cc4f23b022c7",
+      "hash": "e57d86debebb7aedcefa6f1cd093126e2ccad0b5",
       "origin": "modified",
       "firstCommit": "a023bd16a|2026-09-20|fix: SSH 远程项目「创建任务」下拉 bot 全灰（hostDependency 检测不支持远程，远程场景跳过检测视为可用）",
       "lastCommit": "a023bd16a|2026-09-20|fix: SSH 远程项目「创建任务」下拉 bot 全灰（hostDependency 检测不支持远程，远程场景跳过检测视为可用）",
@@ -2012,7 +2012,7 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx": {
-      "markers": 47,
+      "markers": 49,
       "lines": [
         18,
         20,
@@ -2034,33 +2034,35 @@
         449,
         488,
         526,
-        536,
+        530,
         537,
-        541,
-        614,
-        639,
-        720,
-        728,
-        730,
+        538,
+        542,
+        615,
+        640,
+        721,
+        726,
         733,
-        736,
-        737,
-        740,
-        761,
-        776,
-        858,
-        876,
-        880,
-        900,
-        921,
-        1046,
-        1113,
-        1120,
-        1146,
-        1203,
-        1233,
-        1241,
-        1314
+        735,
+        738,
+        741,
+        742,
+        745,
+        766,
+        781,
+        863,
+        881,
+        885,
+        905,
+        926,
+        1051,
+        1118,
+        1125,
+        1151,
+        1208,
+        1238,
+        1246,
+        1319
       ],
       "anchors": [
         "import { XIANGWO_BOTS, XIANGWO_EXPERTS, XIANGWO_ROLES, XIANGWO_SUBAGENTS } from './xiangwo-experts';",
@@ -2083,11 +2085,13 @@
         "const supportedFiles = files.filter((file) => toAttachmentMimeType(file) !== null);",
         "const images = files.filter((f) => f.type.startsWith('image/'));",
         "const curProvId =",
+        "const isXiangwo = curProvId.startsWith('xiangwo') || curProvId.startsWith('pd-');",
         "const q = query.trim();",
         "const expertPool = [...sharedSubsAt];",
         "const fileItems = files.map((f) => ({",
         "return [",
         "const curProviderId =",
+        "const curBot = curProviderId.startsWith('xiangwo-')",
         "const sharedSubs = XIANGWO_SUBAGENTS.filter((e) => e.bot === 'shared');",
         "const expertPool = curBot",
         "section:",
@@ -2105,7 +2109,7 @@
         "{agent?.name ?? '此 agent'} 需要你登录。 ⏎ </span>",
         "onClick={() => viewRef.current?.scrollToBottom({ behavior: 'smooth' })}"
       ],
-      "hash": "f6ffb1161e06c80bb2f066d33bea9c730572de15",
+      "hash": "e885915f3741a152127877fc54c9ec09e40e907c",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -2489,6 +2493,22 @@
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
+    "apps/emdash-desktop/src/core/features/conversations/node/sync/conversation-backfill.ts": {
+      "markers": 2,
+      "lines": [
+        144,
+        151
+      ],
+      "anchors": [
+        "const xg = row.taskId",
+        "botId: row.provider.startsWith('xiangwo-')"
+      ],
+      "hash": "2263d3133e252dbf27f2b59815487f7c9d831544",
+      "origin": "modified",
+      "firstCommit": "865800c15|2026-10-11|merge: 上游 v1.2.8（185 commits / 587 files）+ 保住全部 [XG-CUSTOM] 定制",
+      "lastCommit": "b98369df6|2026-11-26|feat(conversations): task 身份进 host 索引（1.2.152）",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/node/sync/conversation-sync-service.ts": {
@@ -5576,16 +5596,18 @@
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/tasks/node/operations/createTask.ts": {
-      "markers": 2,
+      "markers": 3,
       "lines": [
         278,
-        361
+        286,
+        366
       ],
       "anchors": [
         "const configWithTask = {",
+        "botId: ic.provider.startsWith('xiangwo-')",
         "const adopted = tx"
       ],
-      "hash": "776ce6f803b5746a52f2f3886d8dfeb37cbe60a3",
+      "hash": "b258c56374aae979652121ef376d9782f5aa0d04",
       "origin": "modified",
       "firstCommit": "53ed1002a|2026-11-27|fix: 新建 task 撞 UNIQUE + 解密失败不再删 OAuth token（1.2.174）",
       "lastCommit": "b98369df6|2026-11-26|feat(conversations): task 身份进 host 索引（1.2.152）",
@@ -11802,7 +11824,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "fbd4d55df2f35ac122a3ab20a0b130db45bd39fa",
+      "hash": "d9311c92019e6a8a7df155b94de50f426fdb985e",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
@@ -11816,7 +11838,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "c575a7c72264a8c1b276af7c4f7a97870afa3d13",
+      "hash": "9d2bbbdc666fc7ba508a36c57f95d9ac06aa4695",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
@@ -11830,7 +11852,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "953f617d5169984057a85bf21771baa5157b7003",
+      "hash": "8d333bd47fd55a24ec2bc3878ff626d27f1dc6cb",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
@@ -11844,7 +11866,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "916db822bcdf97bbe6df390dac88c81ab0883e84",
+      "hash": "b6e3e281f59fa3e3f57985db401bff8597fd5d5d",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
@@ -11858,7 +11880,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "64295e407837c1eeb39f89f42f1bddfe06d92376",
+      "hash": "4474b6d2fbf209da5d5e546674c6686140bb599b",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
@@ -11872,7 +11894,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "6fd105747ef3b549409e75458425dfd686431b7e",
+      "hash": "9cafe87be7c907c04e017392e414e50ac061338f",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
@@ -11886,7 +11908,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "472de2b9feea37f65e1238aa1aa315428fa9a006",
+      "hash": "a8c0c1d64a4f4fac08601a472344a6955e75383a",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
@@ -11900,7 +11922,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "e8f5b7ba573734ca8532ea976bad5865e4367312",
+      "hash": "712ba7bfd3cfbbe47d41c432ac31aa252b3477c8",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
@@ -11916,7 +11938,7 @@
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
         "sessions: { kind: 'stateless' },"
       ],
-      "hash": "4076e617202f8cc1fd397f22e2ad6398c6248ebf",
+      "hash": "00c6723942fdfd0d0018de5f3f9e508a9b67922f",
       "origin": "new",
       "firstCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
       "lastCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
@@ -11930,7 +11952,7 @@
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
       ],
-      "hash": "c5edb4285f18d5664bb3fcdbead0fd600e511ff9",
+      "hash": "378650f609ca9c41b62e0e52826ddd7c657a00dc",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
