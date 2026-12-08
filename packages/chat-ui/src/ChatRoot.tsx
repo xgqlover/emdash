@@ -56,6 +56,7 @@ import type { ChatCaches } from './core/caches';
 import type { ThemeVarKey } from './core/config';
 import type { MeasureCtx } from './core/define';
 import { genericEstimate } from './core/layout/generic-estimate';
+import { clampCount, mergeRanges, selectionWithin } from './core/layout/selection-hold';
 import { STICK_THRESHOLD_PX } from './core/stick-to-bottom';
 import { unitReservedHeight } from './core/units';
 import { Virtualizer } from './core/virtualizer';
@@ -639,6 +640,13 @@ export function ChatRoot(props: ChatRootProps) {
   let lastVisibleStart = 0;
   let lastVisibleEnd = -1;
 
+  // [XG-CUSTOM 2026-12-08] Rows kept mounted while the user drag-selects.
+  // The virtualizer unmounts rows that leave the overscan window; if that row
+  // is part of the live selection Chromium collapses the range and the copy
+  // silently loses text. Union of every range shown since the selection began,
+  // reset to null as soon as the selection collapses.
+  let heldVisible: number[] | null = null;
+
   // ── Count sync effect ─────────────────────────────────────────────────────
   createEffect(() => {
     const us = units();
@@ -770,6 +778,16 @@ export function ChatRoot(props: ChatRootProps) {
     lastVisibleEnd = visEnd;
     const arr: number[] = [];
     for (let i = start; i <= visEnd; i++) arr.push(i);
+    // [XG-CUSTOM 2026-12-08] While a selection that started in the transcript is
+    // alive, keep every row we have shown since it began. Scrolling then mounts
+    // new rows without unmounting the ones already inside the range, so a
+    // cross-screen drag-select survives and copies completely.
+    const sel = typeof window === 'undefined' ? null : window.getSelection();
+    if (selectionWithin(canvasEl ?? null, sel)) {
+      heldVisible = clampCount(mergeRanges(heldVisible ?? arr, arr), n);
+      return heldVisible;
+    }
+    heldVisible = null;
     return arr;
   }
 

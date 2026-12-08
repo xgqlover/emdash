@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 556,
-    "markers": 3301,
+    "files": 557,
+    "markers": 3304,
     "newFiles": 181,
-    "modifiedFiles": 375
+    "modifiedFiles": 376
   },
   "files": {
     ".githooks/post-merge": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "cbc352cc8bfd3ffcb701778881f62e0067ecfc1a",
+      "hash": "17e1c3350a5262e0412a7ef691836a2198d4ae0d",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -2507,7 +2507,7 @@
       ],
       "hash": "2263d3133e252dbf27f2b59815487f7c9d831544",
       "origin": "modified",
-      "firstCommit": "865800c15|2026-10-11|merge: 上游 v1.2.8（185 commits / 587 files）+ 保住全部 [XG-CUSTOM] 定制",
+      "firstCommit": "8d459c104|2026-12-06|[XG-CUSTOM 2026-12-06] R2(pd-*) 不再丢本 bot 专家：provider→bot 认 pd- 前缀（/ 专家 + @ 补全 + task botId）+ 台账",
       "lastCommit": "b98369df6|2026-11-26|feat(conversations): task 身份进 host 索引（1.2.152）",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
@@ -10591,6 +10591,22 @@
       "lastCommit": "b60a3dd44|2026-10-26|chore(xg-custom): 更新上游前的台账基线快照（--after-merge 的比对基准）",
       "note": "更新上游前的台账基线快照（--after-merge 的比对基准）"
     },
+    "packages/chat-ui/src/ChatRoot.tsx": {
+      "markers": 2,
+      "lines": [
+        643,
+        781
+      ],
+      "anchors": [
+        "let heldVisible: number[] | null = null;",
+        "const sel = typeof window === 'undefined' ? null : window.getSelection();"
+      ],
+      "hash": "4c7fd24ad198cc86cd521565584f96e89083fcb5",
+      "origin": "modified",
+      "firstCommit": "7faf96162|2026-11-29|feat(chat-ui): 流式更新不再毁掉选区——有活动选区时跳过行内重排",
+      "lastCommit": "7faf96162|2026-11-29|feat(chat-ui): 流式更新不再毁掉选区——有活动选区时跳过行内重排",
+      "note": "packages 定制"
+    },
     "packages/chat-ui/src/commands.ts": {
       "markers": 1,
       "lines": [
@@ -10699,14 +10715,16 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/components/rows/message/message.css.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        47
+        36,
+        52
       ],
       "anchors": [
+        "userSelect: 'none',",
         "export const footerTime = style({"
       ],
-      "hash": "11d4f0cebcef6319deca2a1bb5709296fbda90e3",
+      "hash": "975c4d45988836c0fad2438d25dccaf1ea668802",
       "origin": "modified",
       "firstCommit": "f02da6557|2026-10-28|[XG-CUSTOM 2026-10-28] 聊天消息带时间（ACP _meta.xg.ts → 页脚 HH:MM）",
       "lastCommit": "f02da6557|2026-10-28|[XG-CUSTOM 2026-10-28] 聊天消息带时间（ACP _meta.xg.ts → 页脚 HH:MM）",
