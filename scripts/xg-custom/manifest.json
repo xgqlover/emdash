@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 557,
-    "markers": 3304,
-    "newFiles": 181,
-    "modifiedFiles": 376
+    "files": 563,
+    "markers": 3315,
+    "newFiles": 185,
+    "modifiedFiles": 378
   },
   "files": {
     ".githooks/post-merge": {
@@ -10603,7 +10603,7 @@
       ],
       "hash": "4c7fd24ad198cc86cd521565584f96e89083fcb5",
       "origin": "modified",
-      "firstCommit": "7faf96162|2026-11-29|feat(chat-ui): 流式更新不再毁掉选区——有活动选区时跳过行内重排",
+      "firstCommit": "bfdda0318|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗复制：选区存活期间不卸载行 + 读屏镜像退出选区",
       "lastCommit": "7faf96162|2026-11-29|feat(chat-ui): 流式更新不再毁掉选区——有活动选区时跳过行内重排",
       "note": "packages 定制"
     },
@@ -10791,6 +10791,20 @@
       "origin": "modified",
       "firstCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
       "lastCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
+      "note": "packages 定制"
+    },
+    "packages/chat-ui/src/core/layout/selection-hold.ts": {
+      "markers": 1,
+      "lines": [
+        2
+      ],
+      "anchors": [
+        "export function mergeRanges(prev: readonly number[], next: readonly number[]): number[] {"
+      ],
+      "hash": "e7236da0fe79cb429959e336b6e2538afb153692",
+      "origin": "new",
+      "firstCommit": "bfdda0318|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗复制：选区存活期间不卸载行 + 读屏镜像退出选区",
+      "lastCommit": "bfdda0318|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗复制：选区存活期间不卸载行 + 读屏镜像退出选区",
       "note": "packages 定制"
     },
     "packages/chat-ui/src/model.ts": {
@@ -11216,6 +11230,22 @@
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "packages 定制"
     },
+    "packages/core/src/runtimes/acp/node/component.ts": {
+      "markers": 2,
+      "lines": [
+        31,
+        70
+      ],
+      "anchors": [
+        "transcriptsDirectory: z.string().min(1).optional(),",
+        "const transcriptsDirectory ="
+      ],
+      "hash": "045b07bea88721e4f7e089ce7aab78caa16c628a",
+      "origin": "modified",
+      "firstCommit": "0bf55f442|2026-09-26|Merge remote-tracking branch 'origin/main'",
+      "lastCommit": "4afbbd18d|2026-09-21|feat(attachments)!: scope stored files to conversation and workspace owners",
+      "note": "packages 定制"
+    },
     "packages/core/src/runtimes/acp/node/connection/acp-agent-connection.test.ts": {
       "markers": 1,
       "lines": [
@@ -11279,14 +11309,16 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/runtime.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        80
+        80,
+        147
       ],
       "anchors": [
-        "forkSession(conversationId: string): ReturnType<SessionManager['fork']> {"
+        "forkSession(conversationId: string): ReturnType<SessionManager['fork']> {",
+        "return ok(await this.manager.getHistoryPage(conversationId, before, limit));"
       ],
-      "hash": "c9c30871a8c30874b19b30b121caed2916df8d09",
+      "hash": "e578ad33ec0539daa890719950c8ccb5469388cd",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
@@ -11307,22 +11339,26 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/session-manager.ts": {
-      "markers": 5,
+      "markers": 7,
       "lines": [
-        72,
-        226,
-        235,
-        289,
-        345
+        78,
+        138,
+        238,
+        247,
+        301,
+        357,
+        737
       ],
       "anchors": [
         "const DEFAULT_EVICT_WAIT_MS = 3_000;",
+        "private readonly transcripts: TranscriptStore;",
         "async fork(conversationId: string): Promise<Result<{ sessionId: string }, AcpForkError>> {",
         "const fork = (agent as unknown as Record<string, unknown>).forkSession",
         "private async awaitEvictionBounded(conversationId: string): Promise<void> {",
-        "private disposeStaleHandle( ⏎ conversationId: string,"
+        "private disposeStaleHandle( ⏎ conversationId: string,",
+        "async getHistoryPage(conversationId: string, before?: number, limit = 50): Promise<HistoryPage> {"
       ],
-      "hash": "fb4dad1f5657790b9bbaffdf895fb3c481f56ded",
+      "hash": "45301fb19616d44671c05a46d295cd9f68f3d44e",
       "origin": "modified",
       "firstCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
@@ -11342,6 +11378,64 @@
       "origin": "modified",
       "firstCommit": "779e1f271|2026-11-16|[XG-CUSTOM] ACP 不支持 loadSession 时不阻断（2026-11-16 既有改动入库）+ manifest",
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/runtime/transcript-persistence.wire.test.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { mkdtemp, rm } from 'node:fs/promises';"
+      ],
+      "hash": "7799323946cb5b3759dec78db044b1c41d446fd0",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/runtime/transcript-store.test.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';"
+      ],
+      "hash": "1ac9a0ab002fb7676c210484064342d97df07de8",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/runtime/transcript-store.ts": {
+      "markers": 2,
+      "lines": [
+        1,
+        157
+      ],
+      "anchors": [
+        "import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';",
+        "export function mergeTranscriptTurns("
+      ],
+      "hash": "a5d399d2d8da66def5d24750859c333b65d0bbb8",
+      "origin": "new",
+      "firstCommit": "",
+      "lastCommit": "",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/runtime/types.ts": {
+      "markers": 1,
+      "lines": [
+        36
+      ],
+      "anchors": [
+        "transcriptsDirectory?: string;"
+      ],
+      "hash": "66ca7d7be74fc3e34fc0aca01a4d94b4297c46cf",
+      "origin": "modified",
+      "firstCommit": "0bf55f442|2026-09-26|Merge remote-tracking branch 'origin/main'",
+      "lastCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/session/cell.ts": {

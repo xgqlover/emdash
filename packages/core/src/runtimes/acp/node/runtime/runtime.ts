@@ -144,7 +144,8 @@ export class AcpRuntime {
     before?: number,
     limit?: number
   ): Promise<Result<HistoryPage, AcpLoadHistoryError>> {
-    return ok(this.manager.getHistory(conversationId, before, limit));
+    // [XG-CUSTOM 2026-12-08] 先内存、再落盘（provider 不回放时靠落盘补历史）。
+    return ok(await this.manager.getHistoryPage(conversationId, before, limit));
   }
 
   exportParsedTranscript(conversationId: string): Result<string, AcpExportTranscriptError> {

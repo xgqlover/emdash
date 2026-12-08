@@ -33,6 +33,8 @@ export interface AcpRuntimeDeps {
   host: AcpRuntimeProcessHost;
   resolveAttachment: ResolvePromptAttachment;
   intents: SessionIntentStore;
+  /** [XG-CUSTOM 2026-12-08] 已提交 transcript 的落盘目录；缺省 = 不落盘。 */
+  transcriptsDirectory?: string;
   /** Lifecycle reports into the conversation index (spec §3.3); defaults to a no-op. */
   conversationReports?: ConversationLifecycleReporter;
   clock?: Clock;

@@ -67,6 +67,12 @@ import { SessionMaterializer } from './session-materializer';
 import { routeOwnerId, SessionRouter } from './session-router';
 import { SessionsListProjector, type SuspendedIntentListEntry } from './sessions-list-projector';
 import type { AcpRuntimeDeps, AcpStartInput, SendPromptInput } from './types';
+import {
+  mergeTranscriptTurns,
+  TranscriptStore,
+  toWireTurns,
+  uniquifyPersistedTurns,
+} from './transcript-store';
 
 const DEFAULT_ACTIVATION_DRAIN_TIMEOUT_MS = 5_000;
 // [XG-CUSTOM 2026-11-03] Budget for waiting on a pending conversation eviction before
@@ -129,6 +135,8 @@ export class SessionManager {
   private readonly lifecycle: ConversationSessionLifecycle;
   private readonly listProjector: SessionsListProjector;
   private readonly materializer: SessionMaterializer;
+  // [XG-CUSTOM 2026-12-08] 已提交历史的落盘（provider 不回放时的唯一历史来源）。
+  private readonly transcripts: TranscriptStore;
 
   constructor(
     private readonly deps: AcpRuntimeDeps & { logger: Logger },
@@ -137,6 +145,7 @@ export class SessionManager {
     private readonly ports: { fs: FsPort; terminals: TerminalPort }
   ) {
     this.clock = deps.clock ?? systemClock;
+    this.transcripts = new TranscriptStore(deps.transcriptsDirectory ?? null, deps.logger);
     this.router = new SessionRouter(
       {
         onSessionUpdate: (conversationId, connection, params, event) =>
@@ -159,7 +168,10 @@ export class SessionManager {
         record.conversation.attachProvisional(record);
         scope.add(() => this.teardownRecord(record));
       },
-      onRecordChanged: (record) => record.conversation.syncRecord(record),
+      onRecordChanged: (record) => {
+        void this.persistTranscript(record);
+        record.conversation.syncRecord(record);
+      },
       onRecordClosed: (record) => {
         if (!record.conversation.isCurrentRecord(record)) return;
         void this.stop(record.input.conversationId, 'process-exited');
@@ -721,6 +733,74 @@ export class SessionManager {
     };
   }
 
+  /**
+   * [XG-CUSTOM 2026-12-08] 历史读取：激活期内存 > 落盘 > 空。
+   *
+   * 我们的两个 provider 都不回放历史（PD stateless，dsh 只广告 session/resume），
+   * 冷启动后内存里只有一个空的新会话。这里把落盘的旧 turn 拼回来，并把新会话的
+   * seq 平移到旧 seq 之后，避免两次激活的 seq 从 0 互相覆盖。
+   */
+  async getHistoryPage(conversationId: string, before?: number, limit = 50): Promise<HistoryPage> {
+    const live = this.getHistory(conversationId, before, limit);
+    const record = this.readyRecord(conversationId);
+    const liveTurns = record ? [...record.cell.transcript.history] : [];
+    const persisted = await this.transcripts.load(conversationId);
+    if (!persisted && liveTurns.length === 0) return live;
+
+    const position = record
+      ? record.cell.transcript.position
+      : persisted!.position;
+    const persistedTurns = persisted?.turns ?? [];
+    // 文件里只存原始 id/seq（canonical）；返回给客户端前再给撞 id 的旧 turn 加 generation 后缀，
+    // 否则客户端按 turn.id 去重会把不同激活的同名 turn 折叠成一条。
+    const merged = mergeTranscriptTurns(
+      uniquifyPersistedTurns(persistedTurns, liveTurns),
+      liveTurns,
+      position.generation
+    );
+    if (merged.length === 0) return live;
+    const mergedPosition = {
+      ...position,
+      lastCommittedTurnSeq: merged.at(-1)?.seq ?? position.lastCommittedTurnSeq,
+    };
+    // 落盘的内容要包含“旧 + 新”，否则下一次冷启动只剩这次激活的这一小段。
+    if (liveTurns.length > 0) {
+      this.transcripts.save(
+        conversationId,
+        mergeTranscriptTurns(persistedTurns, liveTurns, position.generation),
+        position
+      );
+    }
+
+    const filtered =
+      before === undefined ? merged : merged.filter((turn) => turn.seq < before);
+    const page = [...filtered].sort((a, b) => b.seq - a.seq).slice(0, limit);
+    const nextCursor = page.length === limit ? page.at(-1)!.seq : null;
+    return {
+      kind: 'available',
+      turns: toWireTurns(page.reverse()),
+      nextCursor,
+      position: mergedPosition,
+      coverage: { fromSeq: nextCursor, beforeSeq: before ?? null },
+    };
+  }
+
+  /**
+   * 已提交 turn 变了就落盘（TranscriptStore 内部 400ms 去抖）。
+   * 必须先 load 再 merge：冷启动的新激活 seq 从 0 起，直接写会把旧历史覆盖掉。
+   */
+  private async persistTranscript(record: SessionRecord): Promise<void> {
+    if (record.cell.sessionState.transcript === null) return;
+    const live = [...record.cell.transcript.history];
+    if (live.length === 0) return;
+    const conversationId = record.input.conversationId;
+    const persisted = await this.transcripts.load(conversationId);
+    if (this.retained.get(conversationId)?.readyRecord() !== record) return;
+    const position = record.cell.transcript.position;
+    const merged = mergeTranscriptTurns(persisted?.turns ?? [], live, position.generation);
+    this.transcripts.save(conversationId, merged, position);
+  }
+
   getSessionState(conversationId: string): SessionState {
     return (
       this.retained.get(conversationId)?.sessionState() ??
@@ -834,6 +914,7 @@ export class SessionManager {
     for (const entry of entries) this.removeHandle(entry);
     this.suspendedIntents.clear();
     await this.lifecycle.drainIntents();
+    await this.transcripts.dispose();
     await Promise.all([this.sessionHost.dispose(), this.sessionsHost.dispose()]);
   }
 

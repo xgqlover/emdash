@@ -1,4 +1,5 @@
 import os from 'node:os';
+import { dirname, join } from 'node:path';
 import type { Logger } from '@emdash/shared/logger';
 import type { PluginRegistry } from '@emdash/shared/plugins';
 import { defineWireComponent, requireContract } from '@emdash/wire/worker';
@@ -27,6 +28,8 @@ import { userShellEnvContract } from '#services/shell-env/api';
 
 export const acpComponentConfigSchema = z.object({
   intentsFilePath: z.string().min(1).optional(),
+  // [XG-CUSTOM 2026-12-08] 聊天历史落盘目录；不给时按 intents 文件同目录推导。
+  transcriptsDirectory: z.string().min(1).optional(),
   lifecycle: z
     .object({
       session: idlePolicyConfigSchema.optional(),
@@ -64,6 +67,12 @@ export function createAcpComponent(options: CreateAcpComponentOptions) {
       const intents = config.intentsFilePath
         ? createFileSessionIntentStore({ path: config.intentsFilePath, scope: 'acp' })
         : createNoopSessionIntentStore();
+      // [XG-CUSTOM 2026-12-08] 历史落盘目录：显式配置优先，否则跟 intents 文件同一 state 目录。
+      const transcriptsDirectory =
+        config.transcriptsDirectory ??
+        (config.intentsFilePath
+          ? join(dirname(config.intentsFilePath), 'acp-transcripts')
+          : undefined);
       const agentHost = new AgentPluginHost({
         scope,
         registry: options.pluginRegistry,
@@ -88,6 +97,7 @@ export function createAcpComponent(options: CreateAcpComponentOptions) {
           };
         },
         intents,
+        transcriptsDirectory,
         conversationReports: createConversationLifecycleReporter({
           client: dependencies.conversations,
           logger: runtimeLogger,
