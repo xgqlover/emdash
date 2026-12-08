@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { stopReasonSchema } from '#runtimes/acp/api/models/stop-reason';
+import { transcriptCheckpointSchema } from './checkpoints';
 import { transcriptMessageSchema, transcriptNotificationSchema } from './messages';
 // [XG-CUSTOM 2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json
 import { transcriptResourceLinkSchema } from './resource-links';
@@ -13,6 +14,8 @@ export const transcriptItemSchema = z.union([
   transcriptNotificationSchema,
   transcriptThinkingSchema,
   transcriptResourceLinkSchema,
+  // [XG-CUSTOM 2026-12-08] 文件检查点（PD `checkpoint_update`）
+  transcriptCheckpointSchema,
   toolNodeSchema,
 ]);
 export type TranscriptItem = z.infer<typeof transcriptItemSchema>;

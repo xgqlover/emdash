@@ -40,6 +40,11 @@ export function routeEvent(
   if (event.kind === 'message' || event.kind === 'thinking' || event.kind === 'resource_link') {
     return { turnId: activeTurnId, foreground: true };
   }
+  // [XG-CUSTOM 2026-12-08] 文件检查点只在**已开的回合**里挂行：
+  //   PD 在 prompt 响应之前发它；回合结束后才到的（断线重放）宁可丢，也不新开一轮。
+  if (event.kind === 'checkpoint') {
+    return { turnId: activeTurnId, foreground: false };
+  }
   if (event.kind === 'plan') {
     return { turnId: planTurnId ?? activeTurnId, foreground: false };
   }

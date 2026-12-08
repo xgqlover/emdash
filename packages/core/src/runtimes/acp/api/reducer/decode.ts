@@ -140,10 +140,56 @@ function extractInputSummary(update: SessionUpdate): string | undefined {
 }
 
 /**
+ * [XG-CUSTOM 2026-12-08] PD 扩展 `checkpoint_update` → 文件检查点行。
+ *
+ * 载荷来自 PD 自己的 ACP 桥（见 `pd/src/cli/xgCheckpointRows.ts`），形状固定；
+ * 这里仍然逐字段收敛类型（数字非负、枚举受限），坏数据退化成 `ignored`，
+ * 不让一行检查点把整轮更新打断。别的 agent 不发这个 variant，老客户端也会忽略。
+ */
+function decodeCheckpointUpdate(update: Record<string, unknown>): NormalizedEvent {
+  const num = (value: unknown): number =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  const checkpointId = typeof update.checkpointId === 'string' ? update.checkpointId : '';
+  if (!checkpointId) return { kind: 'ignored' };
+  const rawTotals = (update.totals || {}) as Record<string, unknown>;
+  const files = (Array.isArray(update.files) ? update.files : [])
+    .map((file) => file as Record<string, unknown>)
+    .map((file) => ({
+      path: typeof file.path === 'string' ? file.path : '',
+      operation: (file.operation === 'created' || file.operation === 'deleted'
+        ? file.operation
+        : 'updated') as 'created' | 'updated' | 'deleted',
+      added: num(file.added),
+      removed: num(file.removed),
+      restorable: file.restorable !== false,
+      binary: file.binary === true,
+    }))
+    .filter((file) => file.path !== '');
+  return {
+    kind: 'checkpoint',
+    checkpointId,
+    turnId: typeof update.turnId === 'string' ? update.turnId : '',
+    createdAt: typeof update.createdAt === 'string' ? update.createdAt : '',
+    files,
+    totals: {
+      files: num(rawTotals.files) || files.length,
+      added: num(rawTotals.added),
+      removed: num(rawTotals.removed),
+      unprotected: num(rawTotals.unprotected),
+    },
+    ...(num(update.omitted) ? { omitted: num(update.omitted) } : {}),
+  };
+}
+
+/**
  * Decode a raw ACP SessionUpdate into a NormalizedEvent.
  * Stateless — does not depend on turn or session context.
  */
 export function decodeSessionUpdate(update: SessionUpdate): NormalizedEvent {
+  // [XG-CUSTOM 2026-12-08] 自定义 variant 不在 SDK 的 SessionUpdate 联合里，先按裸记录收。
+  if ((update as unknown as { sessionUpdate?: string }).sessionUpdate === 'checkpoint_update') {
+    return decodeCheckpointUpdate(update as unknown as Record<string, unknown>);
+  }
   switch (update.sessionUpdate) {
     case 'user_message_chunk': {
       if (update.content.type !== 'text' || !update.content.text) return { kind: 'ignored' };

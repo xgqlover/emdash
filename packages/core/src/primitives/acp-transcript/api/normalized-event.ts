@@ -211,6 +211,24 @@ export type NormalizedEvent =
       /** Size of the linked resource in bytes, when ACP supplied one. */
       size?: number;
     }
+  // [XG-CUSTOM 2026-12-08] PD 扩展：一轮结束时的文件检查点摘要
+  //   （`sessionUpdate: "checkpoint_update"`；别的 agent 不发就没有这一行）。
+  | {
+      kind: 'checkpoint';
+      checkpointId: string;
+      turnId: string;
+      createdAt: string;
+      files: Array<{
+        path: string;
+        operation: 'created' | 'updated' | 'deleted';
+        added: number;
+        removed: number;
+        restorable: boolean;
+        binary: boolean;
+      }>;
+      totals: { files: number; added: number; removed: number; unprotected: number };
+      omitted?: number;
+    }
   | { kind: 'ignored' };
 
 export type EnrichHook = (event: NormalizedEvent, raw: SessionUpdate) => NormalizedEvent;

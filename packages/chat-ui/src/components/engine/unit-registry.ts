@@ -15,6 +15,7 @@
  *   3. Register the UnitDef in UNIT_REGISTRY.
  */
 
+import { checkpointUnitDef } from '@components/rows/checkpoint/checkpoint.def';
 import { messageFromItem, messageUnitDef } from '@components/rows/message/message.def';
 import { notificationUnitDef } from '@components/rows/notification/notification.def';
 import { planFromItem, planUnitDef } from '@components/rows/plan/plan.def';
@@ -196,6 +197,8 @@ export const SEGMENTERS: Record<string, ItemSegmenter> = {
   plan: nativePassthrough<ChatItem>('plan', (item) => item, COMPOSITE_CHROME),
   subagent: nativePassthrough<ChatItem>('subagent', (item) => item, COMPOSITE_CHROME),
   'resource-link': nativePassthrough<ChatItem>('resource-link', (item) => item, COMPOSITE_CHROME),
+  // [XG-CUSTOM 2026-12-08] 文件检查点（每轮一条，只读）
+  checkpoint: nativePassthrough<ChatItem>('checkpoint', (item) => item, COMPOSITE_CHROME),
   'execute-tool-call': toolNodeSegment('execute-tool-call'),
   'read-tool-call': toolNodeSegment('read-tool-call'),
   'create-file-tool-call': toolNodeSegment('create-file-tool-call'),
@@ -238,6 +241,7 @@ export const UNIT_REGISTRY: Record<string, RegistryUnitDef> = {
   tool: toolUnitDef as unknown as RegistryUnitDef,
   execute: executeUnitDef as unknown as RegistryUnitDef,
   'resource-link': resourceLinkUnitDef as unknown as RegistryUnitDef,
+  checkpoint: checkpointUnitDef as unknown as RegistryUnitDef,
   // Hierarchical composite: parent tool call with nested children
   'tool-group': toolGroupUnitDef as unknown as RegistryUnitDef,
   working: workingUnitDef as unknown as RegistryUnitDef,

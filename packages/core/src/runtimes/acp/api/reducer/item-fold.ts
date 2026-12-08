@@ -686,6 +686,29 @@ export function foldItem(
       return normalizeToolStructure([...base, newMsg], turnId);
     }
 
+    // [XG-CUSTOM 2026-12-08] 文件检查点：一轮一条，按 checkpointId 幂等 upsert
+    //   （重放/重连时同一条更新可能再来一次，不能再插一行）。
+    case 'checkpoint': {
+      const idx = flatItems.findIndex(
+        (it) => it.kind === 'checkpoint' && it.checkpointId === event.checkpointId
+      );
+      const next = {
+        kind: 'checkpoint' as const,
+        id: `${turnId}:checkpoint:${event.checkpointId}`,
+        seq: idx >= 0 ? flatItems[idx].seq : nextSeq(flatItems),
+        checkpointId: event.checkpointId,
+        turnId: event.turnId,
+        createdAt: event.createdAt,
+        files: event.files,
+        totals: event.totals,
+        ...(event.omitted !== undefined ? { omitted: event.omitted } : {}),
+      };
+      return normalizeToolStructure(
+        idx >= 0 ? flatItems.map((it, i) => (i === idx ? next : it)) : [...flatItems, next],
+        turnId
+      );
+    }
+
     // [XG-CUSTOM 2026-10-10] ACP-native `resource_link`: one standalone row per
     // block (never merged into a message bubble, never upserted onto another row).
     case 'resource_link': {
@@ -913,6 +936,8 @@ export function finalizeItems(items: TranscriptItem[], at: number): TranscriptIt
       case 'notification':
       case 'message':
       case 'resource-link':
+      // [XG-CUSTOM 2026-12-08] 检查点是终态行，没有 in-progress 状态要收。
+      case 'checkpoint':
         return item;
       case 'thinking':
         return item.status === 'thinking'
