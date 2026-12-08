@@ -77,6 +77,23 @@ describe('buildInitialConversation', () => {
     ]);
   });
 
+  it('uses the task name as the initial conversation title', () => {
+    const conversation = buildInitialConversation(
+      makeInitialConversationState(agent('pd-sxsj'), false, { useChatUi: true }),
+      '握力器'
+    );
+
+    expect(conversation?.title).toBe('握力器');
+  });
+
+  it('falls back to the provider default title without a task name', () => {
+    const conversation = buildInitialConversation(
+      makeInitialConversationState(agent('pd-sxsj'), false, { useChatUi: true })
+    );
+
+    expect(conversation?.title).toBe('Pd-sxsj (1)');
+  });
+
   it('omits PTY initial prompt when the selected agent cannot receive one', () => {
     const conversation = buildInitialConversation(
       makeInitialConversationState(agent('jules'), false, {

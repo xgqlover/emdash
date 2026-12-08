@@ -1,6 +1,7 @@
 import type { PullRequest } from '@emdash/plugins/pull-requests/schemas';
 import { nextDefaultConversationTitle } from '@core/features/conversations/api/browser/conversation-title-utils';
 import type { InitialConversationState } from '@core/features/tasks/contributions/browser/task-config/initial-conversation-section';
+import { MAX_CONVERSATION_TITLE_LENGTH } from '@core/primitives/conversations/api';
 import { extractIssueMentionTargets } from '@core/primitives/issues/api';
 import type { TaskConfig } from '@core/primitives/tasks/api';
 import type { TaskLifecycleStatus } from '@core/primitives/tasks/api';
@@ -32,16 +33,21 @@ function buildInitialQueue(state: InitialConversationState) {
 }
 
 export function buildInitialConversation(
-  state: InitialConversationState
+  state: InitialConversationState,
+  // [XG-CUSTOM 2026-12-08] 任务名即标签：首条会话直接用任务名做标题（不再叫 "Pd-sxsj (1)"）。
+  taskName?: string
 ): NonNullable<TaskConfig['initialConversation']> | undefined {
   const { provider } = state;
   if (!provider) return undefined;
   const type = state.useChatUi ? 'acp' : 'pty';
+  const scope = String(taskName ?? '')
+    .trim()
+    .slice(0, MAX_CONVERSATION_TITLE_LENGTH);
 
   return {
     id: crypto.randomUUID(),
     provider,
-    title: nextDefaultConversationTitle(provider, []),
+    title: scope || nextDefaultConversationTitle(provider, []),
     ...(type === 'acp'
       ? { initialQueue: buildInitialQueue(state) }
       : state.initialPromptSupported

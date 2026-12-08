@@ -1,6 +1,5 @@
 import { AgentStatus } from '@emdash/ui/react/components';
 import { observer } from 'mobx-react-lite';
-import { formatConversationTitleForDisplay } from '@core/features/conversations/api/browser/conversation-title-utils';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
 import type { TaskTabContext } from '@core/features/workbench/api/browser/tabs/task-tab-context';
 import { MAX_CONVERSATION_TITLE_LENGTH } from '@core/primitives/conversations/api';
@@ -18,6 +17,7 @@ import {
   GenericTabItem,
 } from '@core/primitives/workbench-shell/browser/tabs/tab-bar/generic-tab-item';
 import { ConversationAgentIcon } from '../conversation-agent-icon';
+import { conversationLabel } from '../conversation-label';
 import { AcpChatPanel } from './acp-chat-panel';
 import { getAcpChatResourceManager } from './acp-chat-resource-manager';
 import { AcpChatTabResource } from './acp-chat-tab-resource';
@@ -41,9 +41,7 @@ export const AcpChatTabBarItem = observer(function AcpChatTabBarItem({
     ?.conversations.get(store.conversationId);
   const providerId = conversation?.data.providerId ?? '';
   const rawTitle = conversation?.data.title ?? '';
-  const label = conversation
-    ? formatConversationTitleForDisplay(conversation.data.providerId, conversation.data.title)
-    : 'ACP Chat';
+  const label = conversation ? conversationLabel(conversation.data) : 'ACP Chat';
 
   return (
     <GenericTabItem
@@ -84,9 +82,7 @@ export const AcpChatTabBarItemDragPreview = observer(function AcpChatTabBarItemD
     .get(store.taskId)
     ?.conversations.get(store.conversationId);
   const providerId = conversation?.data.providerId ?? '';
-  const label = conversation
-    ? formatConversationTitleForDisplay(conversation.data.providerId, conversation.data.title)
-    : 'ACP Chat';
+  const label = conversation ? conversationLabel(conversation.data) : 'ACP Chat';
 
   return (
     <GenericTabDragPreview

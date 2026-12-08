@@ -4,9 +4,12 @@ import { GitBranch, MessageSquare } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { AgentIcon } from '@core/features/agents/contributions/browser/agent-icon';
 import { taskAgentStatus } from '@core/features/conversations/api/browser/conversation-selectors';
-import { formatConversationTitleForDisplay } from '@core/features/conversations/api/browser/conversation-title-utils';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
-import { getTaskStore } from '@core/features/tasks/api/browser/task-state/task-selectors';
+import { conversationLabelForTask } from '@core/features/conversations/api/browser/conversation-title-utils';
+import {
+  getTaskStore,
+  taskDisplayName,
+} from '@core/features/tasks/api/browser/task-state/task-selectors';
 import { taskViewDef } from '@core/features/tasks/contributions/views';
 import { getTaskComposition } from '@core/features/workbench/api/browser/task-composition-selectors';
 import { useNavigate } from '@core/primitives/navigation/browser/navigation-hooks';
@@ -58,15 +61,17 @@ export const TaskPaletteRow = observer(function TaskPaletteRow({
       .get(target.taskId)
       ?.conversations.get(target.conversationId);
     if (conversation) {
+      // [XG-CUSTOM 2026-12-08] 标签直接用任务名；tasks 不能深引 conversations/browser，故在这里拼。
+      const taskName = taskDisplayName(getTaskStore(target.projectId, target.taskId));
+      const label = conversationLabelForTask(
+        conversation.data.providerId,
+        conversation.data.title ?? '',
+        taskName
+      );
       return (
         <Command.Item value={value} onSelect={handleSelect} className={PALETTE_ITEM_CLASS}>
           <AgentIcon id={conversation.data.providerId} size={16} />
-          <span className="flex-1 truncate">
-            {formatConversationTitleForDisplay(
-              conversation.data.providerId,
-              conversation.data.title ?? ''
-            )}
-          </span>
+          <span className="flex-1 truncate">{label}</span>
           <AgentStatus status={conversation.indicatorStatus} />
         </Command.Item>
       );

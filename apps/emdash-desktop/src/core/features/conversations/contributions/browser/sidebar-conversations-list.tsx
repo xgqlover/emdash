@@ -24,9 +24,9 @@ import type {
   ConversationStore,
 } from '@core/features/conversations/api/browser/conversation-manager';
 import { conversationTabKind } from '@core/features/conversations/api/browser/conversation-tab-kind';
-import { formatConversationTitleForDisplay } from '@core/features/conversations/api/browser/conversation-title-utils';
 import { getAcpChatResourceManager } from '@core/features/conversations/browser/acp/acp-chat-resource-manager';
 import { ConversationAgentIcon } from '@core/features/conversations/browser/conversation-agent-icon';
+import { conversationLabel } from '@core/features/conversations/browser/conversation-label';
 import { ConversationSelectionControl } from '@core/features/conversations/browser/conversation-selection-control';
 import { deleteConversationBatch } from '@core/features/conversations/browser/delete-conversation-batch';
 // TODO(conversations-extraction): Pass task scope into the sidebar instead of importing task hooks.
@@ -113,10 +113,7 @@ const ConversationRow = observer(function ConversationRow({
   const { isActive, open: openConversation } = useTabSelection(tabKind, conversationId);
 
   if (!conversation) return null;
-  const displayTitle = formatConversationTitleForDisplay(
-    conversation.data.providerId,
-    conversation.data.title
-  );
+  const displayTitle = conversationLabel(conversation.data);
   const rawTitle = conversation.data.title ?? '';
   const commitRename = (value: string) => {
     if (committedRef.current) return;
@@ -460,9 +457,7 @@ const SidebarConversationsListContent = observer(function SidebarConversationsLi
         conversations.isSessionActive(conversation.data.id)
       ).length;
       const singleTarget = targets.length === 1 ? targets[0] : undefined;
-      const singleTitle = singleTarget
-        ? formatConversationTitleForDisplay(singleTarget.data.providerId, singleTarget.data.title)
-        : null;
+      const singleTitle = singleTarget ? conversationLabel(singleTarget.data) : null;
       const activeDescription =
         activeCount > 0
           ? ` ${activeCount} active ${activeCount === 1 ? 'conversation is' : 'conversations are'} included.`

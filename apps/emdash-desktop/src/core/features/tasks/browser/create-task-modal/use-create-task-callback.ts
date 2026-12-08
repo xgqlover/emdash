@@ -48,7 +48,11 @@ export function useCreateTaskCallback({
           name: state.taskName.effectiveTaskName,
           linkedIssue: state.linkedType === 'issue' ? (state.linkedIssue ?? undefined) : undefined,
           initialStatus: deriveInitialStatus(state.linkedType, state.linkedPR),
-          initialConversation: buildInitialConversation(initialConversation),
+          // [XG-CUSTOM 2026-12-08] 首条会话标题 = 任务名（任务名即标签）。
+          initialConversation: buildInitialConversation(
+            initialConversation,
+            state.taskName.effectiveTaskName
+          ),
         },
         workspaceConfig: state.workspaceConfig.resolvedConfig,
       })

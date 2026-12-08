@@ -4,8 +4,8 @@ import { MessageSquare } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { AgentIcon } from '@core/features/agents/contributions/browser/agent-icon';
 import type { ConversationStore } from '@core/features/conversations/api/browser/conversation-manager';
-import { formatConversationTitleForDisplay } from '@core/features/conversations/api/browser/conversation-title-utils';
 import { conversationRegistry } from '@core/features/conversations/api/browser/stores/conversation-registry';
+import { conversationLabel } from '@core/features/conversations/browser/conversation-label';
 import { taskViewDef } from '@core/features/tasks/contributions/views';
 import { getTaskComposition } from '@core/features/workbench/api/browser/task-composition-selectors';
 import { useNavigate } from '@core/primitives/navigation/browser/navigation-hooks';
@@ -30,10 +30,7 @@ const ConversationPaletteItem = observer(function ConversationPaletteItem({
   value: string;
   onSelect: () => void;
 }) {
-  const title = formatConversationTitleForDisplay(
-    conversation.data.providerId,
-    conversation.data.title ?? ''
-  );
+  const title = conversationLabel(conversation.data);
   return (
     <Command.Item value={value} onSelect={onSelect} className={PALETTE_ITEM_CLASS}>
       <AgentIcon id={conversation.data.providerId} size={16} />
