@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 563,
-    "markers": 3315,
-    "newFiles": 185,
-    "modifiedFiles": 378
+    "files": 571,
+    "markers": 3336,
+    "newFiles": 189,
+    "modifiedFiles": 382
   },
   "files": {
     ".githooks/post-merge": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "17e1c3350a5262e0412a7ef691836a2198d4ae0d",
+      "hash": "e80478ce60f70fdbc7d30fc8185e04498c6b1956",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -1970,14 +1970,20 @@
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/conversations/api/browser/conversation-title-utils.ts": {
-      "markers": 1,
+      "markers": 4,
       "lines": [
-        35
+        33,
+        53,
+        75,
+        88
       ],
       "anchors": [
-        "scopeLabel?: string ⏎ ): string {"
+        "function parseAutoTitleIndex(title: string, providerId: AgentProviderId): number | null {",
+        "export function conversationLabelForTask(",
+        "scopeLabel?: string ⏎ ): string {",
+        "else if (scope && conversation.title.trim() === scope) used.add(1);"
       ],
-      "hash": "f7855cb608d37bbf197fe149992348ce2d01ecaa",
+      "hash": "5c8a83f473654a9e3075dde05ff34ac4e3a5d945",
       "origin": "modified",
       "firstCommit": "b71eda75f|2026-11-27|[XG] 会话标题继承窗口：<任务名> · Deepseek (N)，治不同任务窗口下撞名（不用改宿主）",
       "lastCommit": "b71eda75f|2026-11-27|[XG] 会话标题继承窗口：<任务名> · Deepseek (N)，治不同任务窗口下撞名（不用改宿主）",
@@ -2273,6 +2279,20 @@
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
+    "apps/emdash-desktop/src/core/features/conversations/browser/conversation-label.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { conversationLabelForTask } from '@core/features/conversations/api/browser/conversation-title-utils';"
+      ],
+      "hash": "3d6363aa13372922164291ba8528c09c6c5e6d62",
+      "origin": "new",
+      "firstCommit": "727eeaedb|2026-12-08|[XG-CUSTOM 2026-12-08] 任务名即标签：会话标签直接用任务名（新任务首会话=任务名；老任务按 task_id 换当前名）；bump 1.2.202",
+      "lastCommit": "727eeaedb|2026-12-08|[XG-CUSTOM 2026-12-08] 任务名即标签：会话标签直接用任务名（新任务首会话=任务名；老任务按 task_id 换当前名）；bump 1.2.202",
+      "note": "会话/ACP 定制（专家交接横条、专家表）"
+    },
     "apps/emdash-desktop/src/core/features/conversations/browser/conversations-panel.tsx": {
       "markers": 1,
       "lines": [
@@ -2433,7 +2453,7 @@
       "anchors": [
         "import { t } from '@renderer/lib/i18n';"
       ],
-      "hash": "ff052b2539f2cb13c5fb21318041429993ee7dc9",
+      "hash": "a84d404c93347c3f72419e8f80a099c83d12d8c6",
       "origin": "modified",
       "firstCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
@@ -2526,14 +2546,15 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/node/wire-controller.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        313
+        313,
+        314
       ],
       "anchors": [
-        "fork: ({ conversationId }, meta) =>"
+        "fork: async ({ conversationId }, meta) => {"
       ],
-      "hash": "5846f016f9f66529666cd7bedded80b2552da797",
+      "hash": "aba4825cdce5408c52ec02306a0c74e4724d3138",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
@@ -5236,6 +5257,20 @@
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "note": "中文化（任务界面）"
     },
+    "apps/emdash-desktop/src/core/features/tasks/browser/create-task-modal/build-create-task-params.ts": {
+      "markers": 1,
+      "lines": [
+        37
+      ],
+      "anchors": [
+        "): NonNullable<TaskConfig['initialConversation']> | undefined {"
+      ],
+      "hash": "d9d4423a2a0068f507ac1883ef5679c412089917",
+      "origin": "modified",
+      "firstCommit": "727eeaedb|2026-12-08|[XG-CUSTOM 2026-12-08] 任务名即标签：会话标签直接用任务名（新任务首会话=任务名；老任务按 task_id 换当前名）；bump 1.2.202",
+      "lastCommit": "727eeaedb|2026-12-08|[XG-CUSTOM 2026-12-08] 任务名即标签：会话标签直接用任务名（新任务首会话=任务名；老任务按 task_id 换当前名）；bump 1.2.202",
+      "note": "中文化（任务界面）"
+    },
     "apps/emdash-desktop/src/core/features/tasks/browser/create-task-modal/create-task-modal.tsx": {
       "markers": 6,
       "lines": [
@@ -5298,6 +5333,20 @@
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "note": "中文化（任务界面）"
     },
+    "apps/emdash-desktop/src/core/features/tasks/browser/create-task-modal/use-create-task-callback.ts": {
+      "markers": 1,
+      "lines": [
+        51
+      ],
+      "anchors": [
+        "initialConversation: buildInitialConversation("
+      ],
+      "hash": "097b4848d1017b0f3956882f17297aae27c6f362",
+      "origin": "modified",
+      "firstCommit": "727eeaedb|2026-12-08|[XG-CUSTOM 2026-12-08] 任务名即标签：会话标签直接用任务名（新任务首会话=任务名；老任务按 task_id 换当前名）；bump 1.2.202",
+      "lastCommit": "727eeaedb|2026-12-08|[XG-CUSTOM 2026-12-08] 任务名即标签：会话标签直接用任务名（新任务首会话=任务名；老任务按 task_id 换当前名）；bump 1.2.202",
+      "note": "中文化（任务界面）"
+    },
     "apps/emdash-desktop/src/core/features/tasks/browser/kaneo-task-badge.tsx": {
       "markers": 2,
       "lines": [
@@ -5340,6 +5389,20 @@
       "origin": "modified",
       "firstCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
+      "note": "中文化（任务界面）"
+    },
+    "apps/emdash-desktop/src/core/features/tasks/browser/palette/task-palette-row.tsx": {
+      "markers": 1,
+      "lines": [
+        64
+      ],
+      "anchors": [
+        "const taskName = taskDisplayName(getTaskStore(target.projectId, target.taskId));"
+      ],
+      "hash": "04b7f2993fd0b3760c5b14233f2ffe4f01363ce1",
+      "origin": "modified",
+      "firstCommit": "727eeaedb|2026-12-08|[XG-CUSTOM 2026-12-08] 任务名即标签：会话标签直接用任务名（新任务首会话=任务名；老任务按 task_id 换当前名）；bump 1.2.202",
+      "lastCommit": "727eeaedb|2026-12-08|[XG-CUSTOM 2026-12-08] 任务名即标签：会话标签直接用任务名（新任务首会话=任务名；老任务按 task_id 换当前名）；bump 1.2.202",
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/tasks/browser/pane-empty-state.tsx": {
@@ -5445,7 +5508,7 @@
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/tasks/browser/task-scope.tsx": {
-      "markers": 11,
+      "markers": 12,
       "lines": [
         5,
         7,
@@ -5453,11 +5516,12 @@
         47,
         86,
         98,
-        100,
-        158,
-        186,
-        208,
-        291
+        113,
+        115,
+        172,
+        200,
+        222,
+        305
       ],
       "anchors": [
         "import { openBrowserTabOrReuse } from '@core/features/browser/api/browser/open-browser-tab';",
@@ -5465,13 +5529,14 @@
         "import { getConversationsClient } from '@core/features/conversations/api/browser/client';",
         "import { t } from '@renderer/lib/i18n';",
         "function plainWireValue<T>(value: T): T {",
+        "function forkErrorDescription(error: {",
         "export async function forkConversationInTask(",
         "async function openUrlInTaskBrowser(params: TaskScopeParams, rawUrl?: string): Promise<void> {",
         "'browser.openUrl': (params) => ({",
         "'task.forkConversation': (params) => ({",
         "openBrowserTabOrReuse(taskView, { reuseExisting: false });"
       ],
-      "hash": "268a53c2a0908227111b38316593bf7b2bc872bc",
+      "hash": "3278ab32f3c964076829e289058993d8e24d8b7c",
       "origin": "modified",
       "firstCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
       "lastCommit": "22e12772d|2026-10-06|feat(browser): [XG-CUSTOM 2026-10-06] 命令面板加「打开网址…」(browser.openUrl)：Ctrl+K 输入/粘贴 URL → 开在当前 task 的浏览器面板",
@@ -10621,6 +10686,34 @@
       "lastCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
       "note": "packages 定制"
     },
+    "packages/chat-ui/src/components/engine/unit-registry.ts": {
+      "markers": 1,
+      "lines": [
+        200
+      ],
+      "anchors": [
+        "checkpoint: nativePassthrough<ChatItem>('checkpoint', (item) => item, COMPOSITE_CHROME),"
+      ],
+      "hash": "f82b7d8270e7a27594c1f0b783ea3acba6856dd9",
+      "origin": "modified",
+      "firstCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
+      "lastCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
+      "note": "packages 定制"
+    },
+    "packages/chat-ui/src/components/rows/checkpoint/checkpoint.def.tsx": {
+      "markers": 1,
+      "lines": [
+        11
+      ],
+      "anchors": [
+        "type CheckpointItem = Extract<TranscriptItem, { kind: 'checkpoint' }>;"
+      ],
+      "hash": "4c3414a44d61244af9c454a39b19dd10459e1f41",
+      "origin": "new",
+      "firstCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
+      "lastCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
+      "note": "packages 定制"
+    },
     "packages/chat-ui/src/components/rows/message/assistant-ask.tsx": {
       "markers": 1,
       "lines": [
@@ -10830,7 +10923,7 @@
       "note": "packages 定制"
     },
     "packages/core/src/primitives/acp-transcript/api/normalized-event.ts": {
-      "markers": 8,
+      "markers": 9,
       "lines": [
         20,
         34,
@@ -10839,7 +10932,8 @@
         80,
         85,
         190,
-        199
+        199,
+        214
       ],
       "anchors": [
         "export type NormalizedImageBlock = {",
@@ -10849,9 +10943,10 @@
         "at?: number;",
         "images?: NormalizedImageBlock[];",
         "/** [XG-CUSTOM 2026-12-04] [XG-PORT] 这颗 usage 属于哪个子代理（_meta.xiangwo.usage.agentI ⏎ agentId?: string;",
-        "kind: 'resource_link';"
+        "kind: 'resource_link';",
+        "kind: 'checkpoint';"
       ],
-      "hash": "7c6050ee74c3729bdd24e380a8e8d6ed2ad2b7e2",
+      "hash": "2c752ede903e43e265a2c4ef863e085fbe63b86c",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -10923,29 +11018,45 @@
       "markers": 3,
       "lines": [
         82,
-        129,
-        188
+        131,
+        190
       ],
       "anchors": [
         "export type ForkUnsupportedError = BaseError<'fork_unsupported'>;",
         "forkUnsupported: (message = 'The provider does not support session/fork.') =>",
         "export const acpForkErrorSchema = z.discriminatedUnion('type', ["
       ],
-      "hash": "418f5f2305cc57591e057ddbbd5bb31639b39329",
+      "hash": "6b1e8d6c974f510807bab0182de257b9f32bb09b",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "packages 定制"
     },
-    "packages/core/src/runtimes/acp/api/models/turns/index.ts": {
+    "packages/core/src/runtimes/acp/api/models/turns/checkpoints.ts": {
       "markers": 1,
       "lines": [
-        2
+        4
       ],
       "anchors": [
+        "export const transcriptCheckpointFileSchema = z.object({"
+      ],
+      "hash": "806b0e7e863d516cbc3aeaf19c50331713cfd6ab",
+      "origin": "new",
+      "firstCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
+      "lastCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/api/models/turns/index.ts": {
+      "markers": 2,
+      "lines": [
+        1,
+        3
+      ],
+      "anchors": [
+        "export * from './checkpoints';",
         "export * from './resource-links';"
       ],
-      "hash": "092218aa157642c5a13ca3942288a15609a9a6da",
+      "hash": "0bc2c32e759195f4074e701c55f594de4e52a204",
       "origin": "modified",
       "firstCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
       "lastCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
@@ -11013,16 +11124,18 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/models/turns/turn.ts": {
-      "markers": 2,
+      "markers": 3,
       "lines": [
-        4,
-        9
+        5,
+        10,
+        17
       ],
       "anchors": [
         "import { transcriptResourceLinkSchema } from './resource-links';",
-        "export const transcriptItemSchema = z.union(["
+        "export const transcriptItemSchema = z.union([",
+        "export type TranscriptItem = z.infer<typeof transcriptItemSchema>;"
       ],
-      "hash": "f84541ae2977185f0732274c93df1fc970b5b3d2",
+      "hash": "371af5c51615957604d8c3ca1eee637be5c9eddc",
       "origin": "modified",
       "firstCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
       "lastCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
@@ -11042,6 +11155,20 @@
       "origin": "modified",
       "firstCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
       "lastCommit": "8b9dd9387|2026-11-28|fix(acp): turn 结束统一收口子代理行；中控台不再用 5/15min TTL 判活",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/api/reducer/checkpoint.test.ts": {
+      "markers": 1,
+      "lines": [
+        2
+      ],
+      "anchors": [
+        "import type { SessionUpdate } from '@agentclientprotocol/sdk';"
+      ],
+      "hash": "9d69c8a260a1bda09de6373abb5a116d44dfab82",
+      "origin": "new",
+      "firstCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
+      "lastCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/decode.test.ts": {
@@ -11068,39 +11195,45 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/decode.ts": {
-      "markers": 7,
+      "markers": 9,
       "lines": [
         26,
         60,
         72,
-        161,
-        167,
-        194,
-        325
+        143,
+        189,
+        207,
+        213,
+        240,
+        371
       ],
       "anchors": [
         "function messageAt(update: { _meta?: unknown }): number | undefined {",
         "function imageMetaValue(meta: unknown, key: string): unknown {",
         "function imageMetaString(value: unknown): string {",
+        "function decodeCheckpointUpdate(update: Record<string, unknown>): NormalizedEvent {",
+        "if ((update as unknown as { sessionUpdate?: string }).sessionUpdate === 'checkpoint_update') {",
         "if (update.content.type === 'image') {",
         "if (update.content.type === 'resource_link') {",
         "case 'subagent_update': {"
       ],
-      "hash": "33dc7d5ada8ee3f3aee22c4b45aeca472aa770ab",
+      "hash": "469a7da0bf3b555e51571b99659d2369b3bef6bf",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/event-routing.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        37
+        37,
+        43
       ],
       "anchors": [
-        "if (event.kind === 'message' || event.kind === 'thinking' || event.kind === 'resource_link') {"
+        "if (event.kind === 'message' || event.kind === 'thinking' || event.kind === 'resource_link') {",
+        "if (event.kind === 'checkpoint') {"
       ],
-      "hash": "69576b476de146c56506f4fe5bc3c6b5ad4288b5",
+      "hash": "5506ac7666b9f0f852770a63c1c5010e732693a8",
       "origin": "modified",
       "firstCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
       "lastCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
@@ -11121,7 +11254,7 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/item-fold.ts": {
-      "markers": 8,
+      "markers": 10,
       "lines": [
         29,
         43,
@@ -11129,8 +11262,10 @@
         639,
         647,
         689,
-        836,
-        912
+        712,
+        859,
+        935,
+        939
       ],
       "anchors": [
         "import { makeDiffId, makePlanId, makeResourceLinkId, makeToolId } from './ids';",
@@ -11138,11 +11273,12 @@
         "// [XG-CUSTOM 2026-12-05] 不再丢 outputText：pi 的 bash/other 单行 tool 行也要能展开看输出。 ⏎ ...(params.outputText !== undefined ? { outputText: params.outputText } : {}),",
         "...(event.images?.length ? { images: appendImages(msg.images, event.images) } : {}),",
         "if (event.role === 'assistant' && event.images?.length && event.text === '') {",
+        "case 'checkpoint': {",
         "case 'resource_link': {",
         "case 'subagent_update': {",
-        "case 'resource-link': ⏎ return item;"
+        "case 'checkpoint': ⏎ return item;"
       ],
-      "hash": "6f3c88615229307bcfb80258de0114f93bc07ef2",
+      "hash": "89877ba569b29d37697fa0fca1297d7c4848c185",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -11242,8 +11378,8 @@
       ],
       "hash": "045b07bea88721e4f7e089ce7aab78caa16c628a",
       "origin": "modified",
-      "firstCommit": "0bf55f442|2026-09-26|Merge remote-tracking branch 'origin/main'",
-      "lastCommit": "4afbbd18d|2026-09-21|feat(attachments)!: scope stored files to conversation and workspace owners",
+      "firstCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
+      "lastCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/connection/acp-agent-connection.test.ts": {
@@ -11390,8 +11526,8 @@
       ],
       "hash": "7799323946cb5b3759dec78db044b1c41d446fd0",
       "origin": "new",
-      "firstCommit": "",
-      "lastCommit": "",
+      "firstCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
+      "lastCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/transcript-store.test.ts": {
@@ -11404,8 +11540,8 @@
       ],
       "hash": "1ac9a0ab002fb7676c210484064342d97df07de8",
       "origin": "new",
-      "firstCommit": "",
-      "lastCommit": "",
+      "firstCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
+      "lastCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/transcript-store.ts": {
@@ -11420,8 +11556,8 @@
       ],
       "hash": "a5d399d2d8da66def5d24750859c333b65d0bbb8",
       "origin": "new",
-      "firstCommit": "",
-      "lastCommit": "",
+      "firstCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
+      "lastCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/types.ts": {
@@ -11434,7 +11570,7 @@
       ],
       "hash": "66ca7d7be74fc3e34fc0aca01a4d94b4297c46cf",
       "origin": "modified",
-      "firstCommit": "0bf55f442|2026-09-26|Merge remote-tracking branch 'origin/main'",
+      "firstCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
       "lastCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "note": "packages 定制"
     },
