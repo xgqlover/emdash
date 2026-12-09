@@ -522,11 +522,18 @@ const ComposerForStore = observer(function ComposerForStore({
     return connectedProviders[0] ?? null;
   }, [connectedProviders, isProviderUsable, issueProviderContext.selectedIssueProvider]);
 
+  // [XG-CUSTOM 2026-12-09] 会话注册是异步的：首帧 registry 里还没有这条会话时 providerId 读到空，
+  //   旧写法把它算在 useMemo 里又没进依赖，@ 补全就永久是 undefined（bot 窗表现为「@ 里
+  //   没有 Dot、整个菜单没反应」，而 / 菜单每次现读所以正常）。改成 observer 订阅 + 依赖。
+  const curProviderId = useObserver(
+    () =>
+      conversationRegistry.get(store.taskId)?.conversations.get(store.conversationId)?.data
+        .providerId ?? ''
+  );
+
   const mentionProvider = useMemo<ContextMentionProvider | undefined>(() => {
     // [XG-CUSTOM] 项我对话即使无 workspace/issue，也提供 @ 专家补全
-    const curProvId =
-      conversationRegistry.get(store.taskId)?.conversations.get(store.conversationId)?.data
-        .providerId ?? '';
+    const curProvId = curProviderId;
     // [XG-CUSTOM 2026-12-06] R2 durable 的 provider=pd-<bot>，同样要提供 @ 补全。
     const isXiangwo = curProvId.startsWith('xiangwo') || curProvId.startsWith('pd-');
     if (!workspaceId && !linkedIssue && !issueProvider && !draftComments && !isXiangwo)
@@ -652,6 +659,7 @@ const ComposerForStore = observer(function ComposerForStore({
       },
     };
   }, [
+    curProviderId,
     workspaceId,
     linkedIssue,
     issueProvider,
@@ -675,9 +683,7 @@ const ComposerForStore = observer(function ComposerForStore({
     [agents]
   );
 
-  const providerId =
-    conversationRegistry.get(store.taskId)?.conversations.get(store.conversationId)?.data
-      .providerId ?? null;
+  const providerId = curProviderId || null;
   const providerOptions = store.providerOptions;
   const { settings } = useProviderSettings(
     providerOptions === undefined && providerId
