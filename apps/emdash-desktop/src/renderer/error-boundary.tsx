@@ -16,12 +16,15 @@ type ErrorBoundaryProps = {
 
 function ErrorFallback({
   message,
+  stack,
   onReload,
   onReset,
   isRecovering,
   recoveryError,
 }: {
   message: string;
+  /** [XG-CUSTOM 2026-12-09] 渲染崩溃只有 message 时没法定位（例："Maximum call stack size exceeded"）。 */
+  stack?: string | null;
   onReload: () => void;
   onReset: () => void;
   isRecovering: boolean;
@@ -57,8 +60,8 @@ function ErrorFallback({
               </Collapsible.Trigger>
             </div>
             <Collapsible.Panel>
-              <pre className="mt-2 rounded-md border border-border bg-background-2 px-3 py-2 font-mono text-xs break-words whitespace-pre-wrap text-foreground-muted">
-                {message}
+              <pre className="mt-2 max-h-64 overflow-auto rounded-md border border-border bg-background-2 px-3 py-2 font-mono text-xs break-words whitespace-pre-wrap text-foreground-muted">
+                {stack || message}
               </pre>
             </Collapsible.Panel>
           </Collapsible.Root>
@@ -155,9 +158,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   render() {
     if (!this.state.hasError) return this.props.children as React.ReactElement;
     const message = this.state.error?.message || 'An unexpected error occurred.';
+    const stack = this.state.error?.stack || null;
     return (
       <ErrorFallback
         message={message}
+        stack={stack}
         onReload={this.handleReload}
         onReset={this.handleReset}
         isRecovering={this.state.isRecovering}
