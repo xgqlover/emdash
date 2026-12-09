@@ -151,6 +151,22 @@ describe('createConversation', () => {
     expect(db.inserted[0]).toMatchObject({ cwd: '/work/repo', workspacePath: '/work/repo' });
   });
 
+  it('stamps task mapping for additional conversations', async () => {
+    const deps = dependencies();
+    await createConversation(baseParams, deps);
+
+    const hostInput = hostConversations.create.mock.calls[0][0] as Record<string, unknown>;
+    expect(hostInput.config).toMatchObject({
+      _xg: { taskId: 'task-1', projectId: 'project-1', taskName: 'Chat' },
+    });
+    const db = deps.db as unknown as ReturnType<typeof fakeDatabase>;
+    expect(db.inserted[0]).toMatchObject({
+      config: expect.objectContaining({
+        _xg: expect.objectContaining({ taskId: 'task-1' }),
+      }),
+    });
+  });
+
   it('stores provider-native ACP configuration defaults', async () => {
     await createConversation(
       {

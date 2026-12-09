@@ -20,7 +20,7 @@ export type CabinBindResult = {
  * task 的正式 owner 仍是 emdash；这里只把同一个 task_id 绑到同一个舱。
  */
 export async function bindTaskCabin(
-  task: Pick<Task, 'id' | 'projectId' | 'name'> & { content?: string }
+  task: Pick<Task, 'id' | 'projectId' | 'name'> & { content?: string; bot?: string }
 ): Promise<CabinBindResult> {
   if (process.env.XG_T5_BIND === '0') return { ok: false, error: 'disabled by XG_T5_BIND=0' };
   if (!task.id || !task.projectId) return { ok: false, error: 'task id/projectId missing' };
@@ -38,7 +38,10 @@ export async function bindTaskCabin(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           task_id: task.id,
-          bot: task.projectId,
+          // [XG-CUSTOM 2026-12-09] bot 必须是业务 bot 名，不是 projectId（UUID）。
+          //   PD 的 provider 已经一 bot 一入口：pd-babado → babado。拿不到真名才退回 projectId，
+          //   由 cabin.py 的 `_resolve_bot` 再从 task 的 conversation provider/cwd 兜一次。
+          bot: task.bot || task.projectId,
           topic: task.name || '',
           // [XG 2026-12-03] 建 task 的**内容**（原生 initialPrompt/initialQueue）→ 舱 meta。
           // 项我在这个 task 第一次干活（拿到 worktree cwd）时用它开主题包；标题仍走 topic。
@@ -79,9 +82,24 @@ export function taskContentFromParams(params: CreateTaskParams | undefined): str
   return String(ic?.initialPrompt || first || '').trim();
 }
 
+/**
+ * [XG-CUSTOM 2026-12-09] 从 task config 的 provider 取业务 bot 名。
+ * 定式：一个 bot 一个入口 `pd-<bot>`（pd-babado / pd-sxsj）。非 pd-* 的 provider
+ * （deepseek/claude/codex…）不是 bot 身份，返回空；调用方退回 projectId，由后端再解析。
+ */
+export function taskBotFromParams(params: CreateTaskParams | undefined): string {
+  const provider = String(params?.taskConfig?.initialConversation?.provider || '').trim();
+  const match = /^pd-(.+)$/.exec(provider);
+  return match ? match[1].trim() : '';
+}
+
 /** 装在 TaskService 上；`task:created` 是已提交事务后触发（第二参就是建 task 的 params）。 */
 export function installTaskCabinBridge(taskService: TaskService): void {
   taskService.on('task:created', (task, params) => {
-    void bindTaskCabin({ ...task, content: taskContentFromParams(params) });
+    void bindTaskCabin({
+      ...task,
+      bot: taskBotFromParams(params),
+      content: taskContentFromParams(params),
+    });
   });
 }

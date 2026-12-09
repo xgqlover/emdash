@@ -65,7 +65,7 @@ export async function createConversation(
     .limit(1);
 
   const [taskRow] = await database
-    .select({ workspaceId: tasks.workspaceId })
+    .select({ workspaceId: tasks.workspaceId, name: tasks.name })
     .from(tasks)
     .where(eq(tasks.id, params.taskId))
     .limit(1);
@@ -105,7 +105,24 @@ export async function createConversation(
           ...(params.model && { model: params.model }),
           ...(params.initialPrompt && { initialPrompt: params.initialPrompt }),
         };
-  const config = configObj;
+  // [XG-CUSTOM 2026-12-09] 同一 task 的**后续会话**也要带 task 映射。
+  //   此前只有 createTask 的 initialConversation 写 `_xg`；第二个会话（如 DeepSeek）
+  //   在 host/conversations.db 里没有 taskId ⇒ T5 分舱/`grep_history --task-id` 认不出它，
+  //   新会话就成了「同 task 内的孤儿」。
+  const botId = params.provider.startsWith('pd-')
+    ? params.provider.slice('pd-'.length)
+    : params.provider.startsWith('xiangwo-')
+      ? params.provider.slice('xiangwo-'.length)
+      : '';
+  const config = {
+    ...configObj,
+    _xg: {
+      taskId: params.taskId,
+      taskName: taskRow?.name || params.title,
+      projectId: params.projectId,
+      botId,
+    },
+  } as unknown as ConversationConfig;
 
   // Host-first ordering (spec §6.2): the index is authoritative for conversation
   // existence, so the client registry link must never precede the record. Live sync
@@ -119,7 +136,7 @@ export async function createConversation(
       type: conversationType,
       title: params.title,
       workspacePath: identity.path,
-      config: configObj,
+      config,
       createdAt: Date.now(),
       ...(params.providerSessionId ? { providerSessionId: params.providerSessionId } : {}),
     })

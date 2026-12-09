@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 573,
-    "markers": 3343,
+    "markers": 3346,
     "newFiles": 189,
     "modifiedFiles": 384
   },
@@ -2490,26 +2490,28 @@
     "apps/emdash-desktop/src/core/features/conversations/node/createConversation.test.ts": {
       "markers": 1,
       "lines": [
-        182
+        198
       ],
       "anchors": [
         "it('writes the forked provider session id at creation', async () => {"
       ],
-      "hash": "fe31a4f07711f2739116cccc3e3feec0150342b3",
+      "hash": "12393323faa09a8d846f652fab8d66206c5ce1e9",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/node/createConversation.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        146
+        108,
+        163
       ],
       "anchors": [
+        "const botId = params.provider.startsWith('pd-')",
         "providerSessionId: params.providerSessionId ?? null,"
       ],
-      "hash": "f360453ae03bc9afc5af092dc02dfae17c8cdfbb",
+      "hash": "c55fc9937dfe9ea8ea154ab23a32f30196e18a5c",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
@@ -5679,16 +5681,20 @@
       "note": "中文化（任务界面）"
     },
     "apps/emdash-desktop/src/core/features/tasks/node/task-cabin-bridge.ts": {
-      "markers": 2,
+      "markers": 4,
       "lines": [
         1,
-        7
+        7,
+        41,
+        86
       ],
       "anchors": [
         "import type { Task } from '@core/primitives/tasks/api';",
-        "import { resolveDotBaseNode } from '@core/services/xg-dot-base/node/dot-base';"
+        "import { resolveDotBaseNode } from '@core/services/xg-dot-base/node/dot-base';",
+        "bot: task.bot || task.projectId,",
+        "export function taskBotFromParams(params: CreateTaskParams | undefined): string {"
       ],
-      "hash": "8f0d2e124567221eecf1b55490a83dcae5931797",
+      "hash": "844b62c5093c77cf496a767ead8de9f09770b96e",
       "origin": "new",
       "firstCommit": "b0af459bd|2026-11-27|fix(client): 统一 8900 基址解析（去掉写死旧 WiFi IP）+ 子代理残影 15min（1.2.175）",
       "lastCommit": "c384bf43c|2026-11-25|feat(t5): task 创建即调用 Linux cabins/bind（1.2.143）",
