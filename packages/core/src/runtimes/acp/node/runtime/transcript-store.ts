@@ -154,6 +154,22 @@ export class TranscriptStore {
 }
 
 /**
+ * [XG-CUSTOM 2026-12-09] provider 在 `session/load` 里**回放**了历史 ⇒ 这次 live 就是权威历史，
+ * 落盘必须**替换**而不是追加。
+ *
+ * 病根：12-08 的合并逻辑假设 provider 不回放，把每次激活的 live 当“新 turn”追加；
+ * 同一天 PD 打开了 loadSession，于是每重开一次就把整段历史再加一份（真机：turn:0 出现 6 次）。
+ */
+export function replaceTranscriptTurns(
+  live: readonly TranscriptTurn[],
+  generation: string
+): StoredTurn[] {
+  return live
+    .map((turn) => ({ ...turn, [GEN_KEY]: generation }))
+    .sort((a, b) => a.seq - b.seq);
+}
+
+/**
  * [XG-CUSTOM 2026-12-08] 旧（落盘）+ 新（本次激活）turn 合并。
  *
  * provider 不回放时，新激活的 turn seq 从 0 重新数，会和旧 seq 撞上。撞上就把

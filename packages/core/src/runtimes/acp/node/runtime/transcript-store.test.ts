@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { TranscriptPosition } from '#runtimes/acp/api';
 import {
   mergeTranscriptTurns,
+  replaceTranscriptTurns,
   TranscriptStore,
   toWireTurns,
   uniquifyPersistedTurns,
@@ -163,5 +164,31 @@ describe('TranscriptStore', () => {
     await store.dispose();
     const files = await readdir(dir);
     expect(files).toEqual(['conv-1.json']);
+  });
+
+  // [XG-CUSTOM 2026-12-09] provider 回放历史时，落盘必须是「替换」而不是「追加」：
+  //   真机病是同一个 turn 被回放 6 次 ⇒ 文件里 turn:0 出现 6 次、聊天窗三段重复。
+  it('replaceTranscriptTurns keeps exactly one copy of a replayed history', () => {
+    const live = [turn('conv:turn:0', 0, '第一轮'), turn('conv:turn:1', 1, '第二轮')];
+    const replaced = replaceTranscriptTurns(live, 'gen-2');
+    expect(replaced).toHaveLength(2);
+    expect(replaced.map((t) => t.id)).toEqual(['conv:turn:0', 'conv:turn:1']);
+    expect(replaced.every((t) => t._xgGen === 'gen-2')).toBe(true);
+  });
+
+  it('replaceTranscriptTurns sorts by seq (paging relies on ascending order)', () => {
+    const replaced = replaceTranscriptTurns(
+      [turn('b', 5), turn('a', 1), turn('c', 3)],
+      'gen-3'
+    );
+    expect(replaced.map((t) => t.seq)).toEqual([1, 3, 5]);
+  });
+
+  it('merge path still appends when the provider did not replay (no regression)', () => {
+    const persisted = [turn('conv:turn:0', 0, '旧')];
+    // 新激活的 turn id 又从 0 开始数；不回放的 provider 必须保留旧历史并平移新 seq。
+    const merged = mergeTranscriptTurns(persisted, [turn('conv:turn:0', 0, '新')], 'gen-9');
+    expect(merged).toHaveLength(2);
+    expect(merged.map((t) => t.seq)).toEqual([0, 1]);
   });
 });

@@ -14,6 +14,8 @@ export interface SessionRecord {
   epoch: number;
   input: AcpStartInput;
   resumeOutcome: 'loaded' | 'replaced-by-new' | null;
+  /** [XG-CUSTOM 2026-12-09] 本次激活是否由 provider 回放了历史（决定落盘替换 vs 追加）。 */
+  replayedHistory?: boolean;
   clearedOptions?: Record<string, string | boolean>;
   processKey: string;
   processGeneration: number;

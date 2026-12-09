@@ -69,6 +69,7 @@ import { SessionsListProjector, type SuspendedIntentListEntry } from './sessions
 import type { AcpRuntimeDeps, AcpStartInput, SendPromptInput } from './types';
 import {
   mergeTranscriptTurns,
+  replaceTranscriptTurns,
   TranscriptStore,
   toWireTurns,
   uniquifyPersistedTurns,
@@ -452,6 +453,10 @@ export class SessionManager {
         record.resumeOutcome === 'loaded'
       );
       if (!prepared.success) return prepared;
+      // [XG-CUSTOM 2026-12-09] load 回放出了历史 ⇒ 本次 live 是权威，落盘要替换不要追加。
+      if (record.resumeOutcome === 'loaded') {
+        record.replayedHistory = record.cell.transcript.history.length > 0;
+      }
       if (entry.pendingEviction()) return acpErr.invalidState('Session startup was stopped.');
       if (record.input.initialQueue?.length) {
         const committedQueue = await entry.commitInitialQueue(record);
@@ -750,6 +755,27 @@ export class SessionManager {
     const position = record
       ? record.cell.transcript.position
       : persisted!.position;
+    // [XG-CUSTOM 2026-12-09] 这次激活是 provider 回放出来的 ⇒ live 即权威历史，
+    //   直接替换落盘（顺带把历史重复一并清掉），不再走“追加 + generation 后缀”。
+    if (record?.replayedHistory) {
+      const replaced = replaceTranscriptTurns(liveTurns, position.generation);
+      if (replaced.length === 0) return live;
+      this.transcripts.save(conversationId, replaced, position);
+      const filteredReplaced =
+        before === undefined ? replaced : replaced.filter((turn) => turn.seq < before);
+      const pageReplaced = [...filteredReplaced].sort((a, b) => b.seq - a.seq).slice(0, limit);
+      const nextCursorReplaced = pageReplaced.length === limit ? pageReplaced.at(-1)!.seq : null;
+      return {
+        kind: 'available',
+        turns: toWireTurns(pageReplaced.reverse()),
+        nextCursor: nextCursorReplaced,
+        position: {
+          ...position,
+          lastCommittedTurnSeq: replaced.at(-1)?.seq ?? position.lastCommittedTurnSeq,
+        },
+        coverage: { fromSeq: nextCursorReplaced, beforeSeq: before ?? null },
+      };
+    }
     const persistedTurns = persisted?.turns ?? [];
     // 文件里只存原始 id/seq（canonical）；返回给客户端前再给撞 id 的旧 turn 加 generation 后缀，
     // 否则客户端按 turn.id 去重会把不同激活的同名 turn 折叠成一条。
@@ -797,7 +823,10 @@ export class SessionManager {
     const persisted = await this.transcripts.load(conversationId);
     if (this.retained.get(conversationId)?.readyRecord() !== record) return;
     const position = record.cell.transcript.position;
-    const merged = mergeTranscriptTurns(persisted?.turns ?? [], live, position.generation);
+    // [XG-CUSTOM 2026-12-09] 回放过的会话：live 覆盖落盘，别把回放再追加成第二份。
+    const merged = record.replayedHistory
+      ? replaceTranscriptTurns(live, position.generation)
+      : mergeTranscriptTurns(persisted?.turns ?? [], live, position.generation);
     this.transcripts.save(conversationId, merged, position);
   }
 
