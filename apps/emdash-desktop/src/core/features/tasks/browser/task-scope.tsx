@@ -95,6 +95,21 @@ function plainWireValue<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+// [XG-CUSTOM 2026-12-08] fork 失败把 pi 的原话带出来：`fork_failed` 的 `cause.message`
+// 才是真正原因（例如 "fork: no transcript entries"），不要只显示 type。
+function forkErrorDescription(error: {
+  type: string;
+  message?: string;
+  cause?: { message?: string; name?: string };
+}): string {
+  if (typeof error.message === 'string' && error.message.trim()) return error.message;
+  const cause = error.cause;
+  if (cause && typeof cause.message === 'string' && cause.message.trim()) {
+    return `${error.type}：${cause.message}`;
+  }
+  return error.type;
+}
+
 // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）：
 // 当前激活会话 → agent 侧 fork 出新 provider session → 同 task 建新 conversation 并打开。
 // [XG-CUSTOM 2026-12-04] 抽出可复用的 fork 执行体：命令面板/快捷键和聊天窗消息尾都用它。
@@ -119,8 +134,7 @@ export async function forkConversationInTask(
     const forked = await client.acp.fork({ conversationId });
     if (!forked.success) {
       toast.error('Fork 失败', {
-        description:
-          'message' in forked.error ? forked.error.message : forked.error.type,
+        description: forkErrorDescription(forked.error),
       });
       return;
     }

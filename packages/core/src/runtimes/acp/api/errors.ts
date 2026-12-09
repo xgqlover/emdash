@@ -107,7 +107,9 @@ export const acpErr = {
     fail('provider_unsupported', { message: `Provider '${providerId}' does not support ACP` }),
 
   conversationNotFound: (conversationId: string) =>
-    fail('conversation_not_found', { message: conversationId }),
+    fail('conversation_not_found', {
+      message: `会话未就绪：先打开这条会话、等历史加载出来再 Fork（${conversationId}）`,
+    }),
 
   invalidState: (message: string) => fail('invalid_state', { message }),
 

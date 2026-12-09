@@ -311,10 +311,26 @@ export function createConversationsWireController(
         });
       },
       // [XG-CUSTOM 2026-11-26] ACP 原生 session/fork（unstable）
-      fork: ({ conversationId }, meta) =>
-        run(conversationId, (client) =>
-          client.acp.fork({ conversationId }, callOptions(meta))
-        ),
+      // [XG-CUSTOM 2026-12-08] fork 前先 materialize：会话没打开时 runtime 里没有 handle，
+      //   旧逻辑直接报 conversation_not_found（提示框只剩一串会话 id）。这里先 startSession
+      //   （resume）把 handle 拉起来；起不来再 fork，由 runtime 给出“会话未就绪”的明确文案。
+      fork: async ({ conversationId }, meta) => {
+        const runtimeTarget = await target(conversationId);
+        const input = runtimeTarget.acpInput;
+        return withConversationRuntime(options, Promise.resolve(runtimeTarget), async (client) => {
+          if (input) {
+            try {
+              await client.acp.startSession(
+                { ...input, mode: 'resume' },
+                { ...callOptions(meta), timeoutMs: 0 }
+              );
+            } catch {
+              // materialize 失败不在这里吞成 fork 错误；交给 fork 返回可读原因
+            }
+          }
+          return client.acp.fork({ conversationId }, callOptions(meta));
+        });
+      },
       loadHistory: (input, meta) =>
         run(input.conversationId, (client) => client.acp.loadHistory(input, callOptions(meta))),
       terminate: (input, meta) =>
