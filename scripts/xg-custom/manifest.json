@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 571,
-    "markers": 3336,
+    "files": 573,
+    "markers": 3343,
     "newFiles": 189,
-    "modifiedFiles": 382
+    "modifiedFiles": 384
   },
   "files": {
     ".githooks/post-merge": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "e80478ce60f70fdbc7d30fc8185e04498c6b1956",
+      "hash": "bace9bfe75db9707be3e99a0213f3ed13a6757fa",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -8660,6 +8660,20 @@
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "note": "renderer/main 侧定制"
     },
+    "apps/emdash-desktop/src/renderer/error-boundary.tsx": {
+      "markers": 1,
+      "lines": [
+        26
+      ],
+      "anchors": [
+        "stack?: string | null;"
+      ],
+      "hash": "9ef4bdf0f09b8f1e60c2387cc724dfc320454705",
+      "origin": "modified",
+      "firstCommit": "8367ec17b|2026-12-09|[XG-CUSTOM 2026-12-09] ErrorBoundary 显示 error.stack（定位 fork 后切窗的 Maximum call stack size exceeded）；bump 1.2.204",
+      "lastCommit": "8367ec17b|2026-12-09|[XG-CUSTOM 2026-12-09] ErrorBoundary 显示 error.stack（定位 fork 后切窗的 Maximum call stack size exceeded）；bump 1.2.204",
+      "note": "renderer/main 侧定制"
+    },
     "apps/emdash-desktop/src/renderer/lib/i18n/index.ts": {
       "markers": 1,
       "lines": [
@@ -11444,6 +11458,20 @@
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
       "note": "packages 定制"
     },
+    "packages/core/src/runtimes/acp/node/runtime/conversation-types.ts": {
+      "markers": 1,
+      "lines": [
+        17
+      ],
+      "anchors": [
+        "replayedHistory?: boolean;"
+      ],
+      "hash": "b399ceca24829e478c09d4f6267c8632843a28e6",
+      "origin": "modified",
+      "firstCommit": "a7db42f83|2026-12-09|[XG-CUSTOM 2026-12-09] 历史重复：provider 回放时落盘用替换而不是追加（每重开一次多一份的根因）",
+      "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
+      "note": "packages 定制"
+    },
     "packages/core/src/runtimes/acp/node/runtime/runtime.ts": {
       "markers": 2,
       "lines": [
@@ -11475,15 +11503,18 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/session-manager.ts": {
-      "markers": 7,
+      "markers": 10,
       "lines": [
-        78,
-        138,
-        238,
-        247,
-        301,
-        357,
-        737
+        79,
+        139,
+        239,
+        248,
+        302,
+        358,
+        456,
+        742,
+        758,
+        826
       ],
       "anchors": [
         "const DEFAULT_EVICT_WAIT_MS = 3_000;",
@@ -11492,9 +11523,12 @@
         "const fork = (agent as unknown as Record<string, unknown>).forkSession",
         "private async awaitEvictionBounded(conversationId: string): Promise<void> {",
         "private disposeStaleHandle( ⏎ conversationId: string,",
-        "async getHistoryPage(conversationId: string, before?: number, limit = 50): Promise<HistoryPage> {"
+        "if (record.resumeOutcome === 'loaded') {",
+        "async getHistoryPage(conversationId: string, before?: number, limit = 50): Promise<HistoryPage> {",
+        "if (record?.replayedHistory) {",
+        "const merged = record.replayedHistory"
       ],
-      "hash": "45301fb19616d44671c05a46d295cd9f68f3d44e",
+      "hash": "a251aadd9b5b2835d7e0aba4731f5c7f9bf6fed1",
       "origin": "modified",
       "firstCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
@@ -11531,30 +11565,34 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/transcript-store.test.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        1
+        1,
+        169
       ],
       "anchors": [
-        "import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';"
+        "import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';",
+        "it('replaceTranscriptTurns keeps exactly one copy of a replayed history', () => {"
       ],
-      "hash": "1ac9a0ab002fb7676c210484064342d97df07de8",
+      "hash": "c371fc959725fe81fd4251495a3837cb4451acbc",
       "origin": "new",
       "firstCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
       "lastCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/transcript-store.ts": {
-      "markers": 2,
+      "markers": 3,
       "lines": [
         1,
-        157
+        157,
+        173
       ],
       "anchors": [
         "import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';",
+        "export function replaceTranscriptTurns(",
         "export function mergeTranscriptTurns("
       ],
-      "hash": "a5d399d2d8da66def5d24750859c333b65d0bbb8",
+      "hash": "6a9224bd528fa12dccab9fb715cdef3ede29632a",
       "origin": "new",
       "firstCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
       "lastCommit": "e2afba587|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗历史不显示：transcript 落盘 + 冷启动回灌",
