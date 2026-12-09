@@ -582,14 +582,18 @@ const ComposerForStore = observer(function ComposerForStore({
                 })
             : Promise.resolve(null);
 
-        const [files, issueResult] = await Promise.all([
-          wsId
-            ? getSearchClient().then((client) =>
-                client.searchWorkspaceFiles({ workspaceId: wsId, query })
-              )
-            : Promise.resolve([]),
-          issueSearch,
-        ]);
+        // [XG-CUSTOM 2026-12-09] 文件搜索失败不能连累专家候选：原来 searchWorkspaceFiles 一旦
+        //   reject（file-search worker 没起来/索引没就绪），整个 search() 就 reject，@ 弹窗
+        //   连「共享子代理 Dot」一起消失，表现为「@ 里什么都没有」。这里降级成空文件列表。
+        const fileSearch = wsId
+          ? getSearchClient()
+              .then((client) => client.searchWorkspaceFiles({ workspaceId: wsId, query }))
+              .catch((error: unknown) => {
+                log.warn('Failed to search file mentions', { error });
+                return [];
+              })
+          : Promise.resolve([]);
+        const [files, issueResult] = await Promise.all([fileSearch, issueSearch]);
 
         const pinnedIssueItems: MentionItem[] = [];
         const searchedIssueItems: MentionItem[] = [];
