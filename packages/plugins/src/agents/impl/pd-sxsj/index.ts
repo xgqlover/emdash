@@ -2,6 +2,7 @@
 //   替代 `xiangwo_acp.py --backend durable`（Python 的第二套 durable 已冻结）。
 //   会话/工具/权限/持久化全在 PD；emdash 只是 ACP 客户端。
 import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';
+import { passthroughMcpAdapter } from '@emdash/core/services/agent-plugins/api/plugins/helpers';
 import { createNativeAcpBehavior } from '../../helpers/acp-stdio';
 import { icon } from '../xiangwo/icon';
 import { enrichXiangwoUpdate } from '../xiangwo/acp-transform';
@@ -22,13 +23,16 @@ export const plugin = definePlugin(
     //   · PD 的 session/new 丢弃 params.mcpServers → emdash 侧 passthrough 的 MCP 不会生效，
     //     不再声明 mcp supported（PD 自己管工具/MCP）。
     sessions: { kind: 'stateless' },
-    mcp: { kind: 'none' },
+    // [XG-CUSTOM 2026-12-09] 与 PD 共用一份配置：~/.pilotdeck/mcp.json（PD 的 loadMcpServerConfig 也读它）
+    mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },
     hostDependency: { id: 'pd-sxsj', binaryNames: ['node'] },
   },
   { icon }
 );
 
 export const provider = registerPluginBehavior(plugin, {
+  // [XG-CUSTOM 2026-12-09] 列表 = PD 实际会加载的那份文件，不再声明 none
+  mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),
   acp: {
     ...createNativeAcpBehavior(() => ({
       command: 'node',
