@@ -276,6 +276,46 @@ export function UnitRow(props: UnitRowProps) {
     }
   });
 
+  // ── [XG-CUSTOM 2026-12-10] 行高自校正（measure 与 DOM 不一致的兜底）─────────
+  //
+  // 行的纵向位置由 virt 的前缀和决定，而高度来自 measure()（纯计算，不是 DOM）。
+  // 一旦两者差一行（图片/表格/字体/旧 heightmap），这一行本身按真实高度画出来，
+  // 下一行却从“偏小的高度”起算 ⇒ 后一条消息压在前一条上（截图里正文互相叠字）。
+  // 静止态用真实 offsetHeight 回写 virt，把误差当场吃掉；动画/流式中不插手
+  // （那两种状态的高度本来就该由 tween / measure 驱动）。
+  let reconcileRaf = 0;
+  const reconcileHeight = () => {
+    reconcileRaf = 0;
+    if (!rowEl || animating() || props.isActiveTurn) return;
+    // assistant 根节点把 height 钉在 measure 值上（`assistantRoot`），正文溢出时
+    // offsetHeight 仍等于保留高度 ⇒ 必须取 scrollHeight（它包含溢出内容）。
+    const h = Math.max(rowEl.offsetHeight, rowEl.scrollHeight);
+    if (h <= 0) return;
+    const delta = props.virt.setSize(props.index, h);
+    if (delta !== 0) props.onHeightChanged(props.index, delta);
+  };
+  const scheduleReconcile = () => {
+    if (reconcileRaf) cancelAnimationFrame(reconcileRaf);
+    reconcileRaf = requestAnimationFrame(reconcileHeight);
+  };
+
+  onMount(() => {
+    if (!rowEl || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(scheduleReconcile);
+    ro.observe(rowEl);
+    onCleanup(() => {
+      ro.disconnect();
+      if (reconcileRaf) cancelAnimationFrame(reconcileRaf);
+    });
+  });
+
+  createEffect(() => {
+    // 依赖：折叠动画结束 / clip 释放 / 重新 flatten 后行下标变化。
+    if (animating() || !clipReleased()) return;
+    props.index;
+    scheduleReconcile();
+  });
+
   // ── DISPLAY state — lags logical while collapsing ──────────────────────────
   // While the animated height is larger than the logical target (shrinking),
   // we are collapsing. Keep the expanded DOM mounted during this window so the
@@ -338,6 +378,7 @@ export function UnitRow(props: UnitRowProps) {
       ref={(e) => {
         rowEl = e;
       }}
+      data-unit-id={props.unit.id}
       style={{ position: 'relative' }}
     >
       <Show when={def()}>

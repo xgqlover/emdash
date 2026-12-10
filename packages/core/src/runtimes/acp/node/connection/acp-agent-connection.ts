@@ -230,7 +230,8 @@ function onceProcessClosed(handle: AcpProcessHandle, logger: Logger): Promise<Pr
 function initializeAgent(agent: AcpAgentApi, host: AcpAgentProcessHost) {
   return agent.initialize({
     protocolVersion: 1,
-    clientInfo: { name: 'emdash', version: '1' },
+    // [XG 2026-12-10] 报真实构建号（workspace-server 版本），不再硬编码 '1'。
+    clientInfo: { name: 'emdash', version: process.env.EMDASH_WS_APP_VERSION ?? '1' },
     clientCapabilities: {
       ...{ session: { configOptions: { boolean: {} } } },
       fs: { readTextFile: true, writeTextFile: true },

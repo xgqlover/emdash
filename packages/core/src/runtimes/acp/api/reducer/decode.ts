@@ -24,6 +24,13 @@ import type {
 } from './normalized-event';
 
 /** [XG-CUSTOM 2026-10-28] 从 ACP `_meta.xg.ts` 取消息时间；**只认有限数字**，其它一律 undefined。 */
+/** [XG 2026-12-10] PD 的稳定 turnId；没有就 undefined（其它 agent 不受影响）。 */
+function xgTurnIdOf(update: { _meta?: unknown }): string | undefined {
+  const meta = update._meta as { xg?: { turnId?: unknown } } | undefined;
+  const value = meta?.xg?.turnId;
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
 function messageAt(update: { _meta?: unknown }): number | undefined {
   const meta = update._meta as { xg?: { ts?: unknown } } | undefined;
   const ts = meta?.xg?.ts;
@@ -200,6 +207,7 @@ export function decodeSessionUpdate(update: SessionUpdate): NormalizedEvent {
         messageId: update.messageId ?? null,
         text: update.content.text,
         ...(messageAt(update) !== undefined ? { at: messageAt(update) } : {}),
+        ...(xgTurnIdOf(update) !== undefined ? { xgTurnId: xgTurnIdOf(update) } : {}),
       };
     }
 
@@ -266,6 +274,7 @@ export function decodeSessionUpdate(update: SessionUpdate): NormalizedEvent {
         messageId: update.messageId ?? null,
         text: update.content.text,
         ...(messageAt(update) !== undefined ? { at: messageAt(update) } : {}),
+        ...(xgTurnIdOf(update) !== undefined ? { xgTurnId: xgTurnIdOf(update) } : {}),
       };
     }
 
@@ -275,6 +284,7 @@ export function decodeSessionUpdate(update: SessionUpdate): NormalizedEvent {
         kind: 'thinking',
         messageId: update.messageId ?? null,
         text: update.content.text,
+        ...(xgTurnIdOf(update) !== undefined ? { xgTurnId: xgTurnIdOf(update) } : {}),
       };
     }
 

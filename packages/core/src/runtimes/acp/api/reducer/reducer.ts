@@ -109,9 +109,15 @@ function nextTurnSeq(t: TranscriptSlice): number {
 function openTurn(
   t: TranscriptSlice,
   deps: ReducerDeps,
-  initiator: TranscriptTurnInitiator
+  initiator: TranscriptTurnInitiator,
+  forcedId?: string
 ): TranscriptSlice {
-  const id = makeTurnId(deps.conversationId, nextTurnIndex(t));
+  // [XG 2026-12-10] PD 带稳定 turnId 时优先用它；位置 id 只做无 meta 的兜底。
+  const base = forcedId ?? makeTurnId(deps.conversationId, nextTurnIndex(t));
+  let id = base;
+  for (let n = 2; t.committed.some((turn) => turn.id === id) || t.active?.id === id; n += 1) {
+    id = `${base}#${n}`;
+  }
   const turn: TranscriptTurn = { id, seq: nextTurnSeq(t), initiator, items: [] };
   return { ...t, active: turn };
 }
@@ -575,11 +581,18 @@ function reduceInput(s: ParserState, input: ReducerInput, deps: ReducerDeps): Pa
   let segment = s.segment;
   const plan = updatePlanSlice(s.plan, event, input.at);
 
+  // [XG 2026-12-10] 回放去重：这条 turn 已经在 committed 里（session/load/reconnect），
+  //   整段跳过，别再按位置开一条同 id 的 turn。
+  const xgTurnId = (event as { xgTurnId?: string }).xgTurnId;
+  if (xgTurnId && !t.active && t.committed.some((turn) => turn.id === xgTurnId)) {
+    return s;
+  }
+
   // OPEN boundary: a new user message starts a new turn.
   if (event.kind === 'message' && event.role === 'user') {
     if (isNewUserMessage(t.active, event, segment)) {
       t = closeActive(t, input.at);
-      t = openTurn(t, deps, 'user');
+      t = openTurn(t, deps, 'user', xgTurnId);
       segment = initialSegment();
     }
   }
@@ -587,7 +600,7 @@ function reduceInput(s: ParserState, input: ReducerInput, deps: ReducerDeps): Pa
   const route = routeEvent(event, s.toolOwners, t.active?.id ?? null, s.planTurnId);
   // Only foreground content or a new root invocation can open an agent turn.
   if (route.turnId === null && route.foreground) {
-    t = openTurn(t, deps, 'agent');
+    t = openTurn(t, deps, 'agent', xgTurnId);
     segment = initialSegment();
   }
   const turnId = route.turnId ?? (route.foreground ? t.active?.id : null);

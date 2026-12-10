@@ -81,6 +81,8 @@ export type NormalizedEvent =
        * 项我 的桥在每条 message chunk 上带它；别的 agent 不带就是 undefined（**不要瞎补当前时间**）。
        */
       at?: number;
+      /** [XG 2026-12-10] PD 的稳定 turnId（`_meta.xg.turnId`）；有它就不再按位置生成。 */
+      xgTurnId?: string;
       attachments?: AttachmentRef[];
       /** [XG-CUSTOM 2026-10-09] Agent-sent inline images (base64 payloads). */
       images?: NormalizedImageBlock[];
@@ -89,6 +91,8 @@ export type NormalizedEvent =
       kind: 'thinking';
       messageId: string | null;
       text: string;
+      /** [XG 2026-12-10] 同 message.xgTurnId。 */
+      xgTurnId?: string;
     }
   | {
       kind: 'tool_call';

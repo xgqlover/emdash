@@ -61,7 +61,7 @@ fi
 echo "=== ①·补 dist 新鲜度闸门（packages/*/dist vs src）==="
 if [ -f ../scripts/xg-dist-fresh-check.py ]; then
   python3 ../scripts/xg-dist-fresh-check.py --root . || { echo "❌ 拒绝打包：先跑根构建 pnpm run build（见 OPS 第一条·五）"; exit 1; }
-elif [ -f "$ROOT/scripts/xg-dist-fresh-check.py" ]; then
+elif [ -f "${ROOT:-}/scripts/xg-dist-fresh-check.py" ]; then
   python3 "$ROOT/scripts/xg-dist-fresh-check.py" --root "$ROOT/.." || { echo "❌ 拒绝打包：先跑根构建"; exit 1; }
 else
   echo "  ⚠️ 找不到 xg-dist-fresh-check.py，跳过该闸门"
