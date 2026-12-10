@@ -235,6 +235,8 @@ function initializeAgent(agent: AcpAgentApi, host: AcpAgentProcessHost) {
       ...{ session: { configOptions: { boolean: {} } } },
       fs: { readTextFile: true, writeTextFile: true },
       terminal: typeof host.spawnTerminal === 'function',
+      // [XG 2026-12-10] ACP 原生问答：声明 form 模式，Agent 才能发 elicitation/create。
+      elicitation: { form: {} },
     },
   });
 }

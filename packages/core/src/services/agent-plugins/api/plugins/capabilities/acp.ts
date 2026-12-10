@@ -1,6 +1,8 @@
 import type { Readable, Writable } from 'node:stream';
 import type {
   CancelNotification,
+  CreateElicitationRequest,
+  CreateElicitationResponse,
   CloseSessionRequest,
   CloseSessionResponse,
   InitializeRequest,
@@ -105,6 +107,10 @@ export interface AcpClientHandlers {
   requestPermission(
     params: RequestPermissionRequest
   ): Promise<RequestPermissionResponse> | RequestPermissionResponse;
+  /** [XG 2026-12-10] ACP 原生表单问答（elicitation/create）。 */
+  elicitationCreate?(
+    params: CreateElicitationRequest
+  ): Promise<CreateElicitationResponse> | CreateElicitationResponse;
   readTextFile?(params: ReadTextFileRequest): Promise<ReadTextFileResponse>;
   writeTextFile?(params: WriteTextFileRequest): Promise<WriteTextFileResponse>;
   createTerminal?(params: CreateTerminalRequest): Promise<CreateTerminalResponse>;

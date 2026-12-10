@@ -197,6 +197,8 @@ describe('createAcpAgentConnection()', () => {
       );
       const initCall = agent.initialize.mock.calls[0]?.[0];
       expect(initCall?.clientCapabilities?.terminal).toBe(expected);
+      // [XG 2026-12-10] 表单问答能力随 initialize 一起声明。
+      expect(initCall?.clientCapabilities?.elicitation?.form).toEqual({});
     }
   });
 

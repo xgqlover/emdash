@@ -1,4 +1,6 @@
 import type {
+  CreateElicitationRequest,
+  CreateElicitationResponse,
   RequestPermissionRequest,
   RequestPermissionResponse,
   SessionConfigOption,
@@ -378,6 +380,53 @@ export class SessionCell {
     });
     this.applyEvent({ type: 'PermissionRequested', request });
     return this.permissions.request(request);
+  }
+
+  /**
+   * [XG 2026-12-10] ACP 原生 elicitation → 复用权限带 UI。
+   *
+   * 表单里的枚举值变成选项（optionId 编码 {field,value}），用户选择后还原成
+   * `accept + content`；取消 → decline。多字段表单先只渲染第一个字段（v1）。
+   */
+  async requestElicitation(params: CreateElicitationRequest): Promise<CreateElicitationResponse> {
+    if (params.mode !== 'form') return { action: 'decline' };
+    const schema = (params as { requestedSchema?: { properties?: Record<string, any> } }).requestedSchema;
+    const entries = Object.entries(schema?.properties ?? {});
+    const [field, raw] = entries[0] ?? [];
+    if (!field || !raw) return { action: 'decline' };
+    const oneOf = Array.isArray(raw.oneOf)
+      ? raw.oneOf
+      : Array.isArray(raw.enum)
+        ? raw.enum.map((value: string) => ({ const: value, title: String(value) }))
+        : [];
+    if (!oneOf.length) return { action: 'decline' };
+    const options = [
+      ...oneOf.map((opt: any) => ({
+        optionId: JSON.stringify({ field, value: opt.const ?? opt.title }),
+        name: String(opt.title ?? opt.const ?? ''),
+        kind: 'allow_once' as const,
+      })),
+      { optionId: JSON.stringify({ __cancel: true }), name: '取消', kind: 'reject_once' as const },
+    ];
+    const response = await this.requestPermission({
+      sessionId: params.sessionId,
+      toolCall: {
+        toolCallId: String((params as { toolCallId?: string }).toolCallId ?? `elicit-${crypto.randomUUID()}`),
+        title: params.message,
+        kind: 'other',
+        status: 'pending',
+        rawInput: {},
+      },
+      options,
+    } as unknown as RequestPermissionRequest);
+    if (response.outcome.outcome !== 'selected') return { action: 'cancel' };
+    try {
+      const parsed = JSON.parse(response.outcome.optionId) as { field?: string; value?: string; __cancel?: boolean };
+      if (parsed.__cancel || !parsed.field) return { action: 'decline' };
+      return { action: 'accept', content: { [parsed.field]: String(parsed.value ?? '') } };
+    } catch {
+      return { action: 'decline' };
+    }
   }
 
   async setOption(

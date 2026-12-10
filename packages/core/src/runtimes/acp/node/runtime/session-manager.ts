@@ -1,4 +1,6 @@
 import type {
+  CreateElicitationRequest,
+  CreateElicitationResponse,
   CreateTerminalRequest,
   CreateTerminalResponse,
   RequestPermissionRequest,
@@ -68,6 +70,7 @@ import { routeOwnerId, SessionRouter } from './session-router';
 import { SessionsListProjector, type SuspendedIntentListEntry } from './sessions-list-projector';
 import type { AcpRuntimeDeps, AcpStartInput, SendPromptInput } from './types';
 import {
+  dedupeTurnIds,
   mergeTranscriptTurns,
   replaceTranscriptTurns,
   TranscriptStore,
@@ -153,6 +156,8 @@ export class SessionManager {
           this.handleSessionUpdate(conversationId, connection, params, event),
         onPermissionRequest: (conversationId, connection, params) =>
           this.handlePermissionRequest(conversationId, connection, params),
+        onElicitationRequest: (conversationId, connection, params) =>
+          this.handleElicitationRequest(conversationId, connection, params),
         onCreateTerminal: (conversationId, connection, params) =>
           this.handleCreateTerminal(conversationId, connection, params),
       },
@@ -758,7 +763,8 @@ export class SessionManager {
     // [XG-CUSTOM 2026-12-09] 这次激活是 provider 回放出来的 ⇒ live 即权威历史，
     //   直接替换落盘（顺带把历史重复一并清掉），不再走“追加 + generation 后缀”。
     if (record?.replayedHistory) {
-      const replaced = replaceTranscriptTurns(liveTurns, position.generation);
+      // [XG-CUSTOM 2026-12-10] 回放也可能撞 id（provider 每轮从 turn:0 数）⇒ 落盘/回给客户端前先去重。
+      const replaced = dedupeTurnIds(replaceTranscriptTurns(liveTurns, position.generation));
       if (replaced.length === 0) return live;
       this.transcripts.save(conversationId, replaced, position);
       const filteredReplaced =
@@ -779,10 +785,13 @@ export class SessionManager {
     const persistedTurns = persisted?.turns ?? [];
     // 文件里只存原始 id/seq（canonical）；返回给客户端前再给撞 id 的旧 turn 加 generation 后缀，
     // 否则客户端按 turn.id 去重会把不同激活的同名 turn 折叠成一条。
-    const merged = mergeTranscriptTurns(
-      uniquifyPersistedTurns(persistedTurns, liveTurns),
-      liveTurns,
-      position.generation
+    // [XG-CUSTOM 2026-12-10] 再兜一层“同一份历史内部就撞 id”的旧库（12-09 只处理了旧 vs live）。
+    const merged = dedupeTurnIds(
+      mergeTranscriptTurns(
+        uniquifyPersistedTurns(persistedTurns, liveTurns),
+        liveTurns,
+        position.generation
+      )
     );
     if (merged.length === 0) return live;
     const mergedPosition = {
@@ -793,7 +802,7 @@ export class SessionManager {
     if (liveTurns.length > 0) {
       this.transcripts.save(
         conversationId,
-        mergeTranscriptTurns(persistedTurns, liveTurns, position.generation),
+        dedupeTurnIds(mergeTranscriptTurns(persistedTurns, liveTurns, position.generation)),
         position
       );
     }
@@ -824,9 +833,11 @@ export class SessionManager {
     if (this.retained.get(conversationId)?.readyRecord() !== record) return;
     const position = record.cell.transcript.position;
     // [XG-CUSTOM 2026-12-09] 回放过的会话：live 覆盖落盘，别把回放再追加成第二份。
-    const merged = record.replayedHistory
-      ? replaceTranscriptTurns(live, position.generation)
-      : mergeTranscriptTurns(persisted?.turns ?? [], live, position.generation);
+    const merged = dedupeTurnIds(
+      record.replayedHistory
+        ? replaceTranscriptTurns(live, position.generation)
+        : mergeTranscriptTurns(persisted?.turns ?? [], live, position.generation)
+    );
     this.transcripts.save(conversationId, merged, position);
   }
 
@@ -897,6 +908,19 @@ export class SessionManager {
     if (!record) return Promise.resolve({ outcome: { outcome: 'cancelled' } });
     this.lifecycle.recordOutput(conversationId);
     const response = record.cell.requestPermission(params);
+    record.conversation.syncRecord(record);
+    return response;
+  }
+
+  private handleElicitationRequest(
+    conversationId: string,
+    _connection: AcpConnectionContext,
+    params: CreateElicitationRequest
+  ): Promise<CreateElicitationResponse> {
+    const record = this.recordForCallbacks(conversationId);
+    if (!record) return Promise.resolve({ action: 'cancel' });
+    this.lifecycle.recordOutput(conversationId);
+    const response = record.cell.requestElicitation(params);
     record.conversation.syncRecord(record);
     return response;
   }

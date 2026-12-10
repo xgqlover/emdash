@@ -67,6 +67,11 @@ export function connectStdioAcp(io: AcpProcessIo, toClient: AcpClientFactory): A
       handlers.requestPermission!(params)
     );
   }
+  if (handlers.elicitationCreate) {
+    app.onRequest(methods.client.elicitation.create, ({ params }) =>
+      handlers.elicitationCreate!(params)
+    );
+  }
   if (handlers.readTextFile) {
     app.onRequest(methods.client.fs.readTextFile, ({ params }) => handlers.readTextFile!(params));
   }
