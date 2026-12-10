@@ -348,3 +348,57 @@ describe('[XG-CUSTOM 2026-12-10] duplicate turn ids', () => {
     expect(tx.state.committedTurns).toHaveLength(1);
   });
 });
+
+describe('[XG-CUSTOM 2026-12-10] ghost copies after reconnect', () => {
+  const um = (id: string, text: string): ChatMessage => ({
+    kind: 'message',
+    id,
+    seq: 0,
+    role: 'user',
+    text,
+  });
+  const am = (id: string, text: string): ChatMessage => ({
+    kind: 'message',
+    id,
+    seq: 1,
+    role: 'assistant',
+    text,
+  });
+  const pageOf = (turns: TranscriptTurn[]) => ({
+    kind: 'available' as const,
+    turns,
+    nextCursor: null,
+    position: { generation: 'g1', historyRevision: 1, lastCommittedTurnSeq: turns.at(-1)?.seq ?? 0 },
+    coverage: { fromSeq: 0, beforeSeq: null },
+  });
+
+  it('drops an active turn that duplicates a committed turn', () => {
+    const tx = createTranscript();
+    const committed = turn('t1', 0, um('u1', '在不在'), am('a1', '在。'));
+    tx.history.seed([committed]);
+    tx.activeTurn.set(turn('ghost', 1, um('gu', '在不在'), am('ga', '在。')), 'done');
+    expect(tx.state.activeTurnSnapshot?.id).toBe('ghost');
+    tx.applyPage(pageOf([committed]));
+    expect(tx.state.activeTurnSnapshot).toBeNull();
+    expect(tx.state.displayTurns.map((t) => t.id)).toEqual(['t1']);
+  });
+
+  it('drops a retained ghost too', () => {
+    const tx = createTranscript();
+    const committed = turn('t1', 0, um('u1', '在不在'), am('a1', '在。'));
+    tx.history.seed([committed]);
+    tx.activeTurn.set(turn('ghost-a', 1, um('gu', '在不在'), am('ga', '在。')), 'done');
+    tx.activeTurn.set(turn('ghost-b', 2, um('gu2', '在不在'), am('ga2', '在。')), 'done');
+    tx.applyPage(pageOf([committed]));
+    expect(tx.state.displayTurns.map((t) => t.id)).toEqual(['t1']);
+  });
+
+  it('keeps a repeated prompt when the answer differs', () => {
+    const tx = createTranscript();
+    const committed = turn('t1', 0, um('u1', '在不在'), am('a1', '在。'));
+    tx.history.seed([committed]);
+    tx.activeTurn.set(turn('again', 1, um('u2', '在不在'), am('a2', '这次我在，刚才断线了。')), 'done');
+    tx.applyPage(pageOf([committed]));
+    expect(tx.state.activeTurnSnapshot?.id).toBe('again');
+  });
+});

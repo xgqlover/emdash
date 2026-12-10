@@ -146,6 +146,22 @@ function ensureUniqueTurnIds(turns: readonly TranscriptTurn[]): readonly Transcr
   return out;
 }
 
+// [XG-CUSTOM 2026-12-10] 提交事件丢失留下的“幽灵回合”：内容与已提交的一轮完全相同，
+// 但 id/seq 不同（断线重连前后各生成了一份）。它不是新消息，只是同一段被渲染两次。
+// 判据用“首条 user 文本 + 末条 assistant 文本”整体相等 + seq 距离 <= 8，避免误伤
+// 正常重复提问（回答通常不同）。
+function turnSignature(turn: TranscriptTurn): string | null {
+  const items = turn.items as { kind?: string; role?: string; text?: string }[];
+  const user = items.find((item) => item.kind === 'message' && item.role === 'user');
+  const assistant = [...items]
+    .reverse()
+    .find((item) => item.kind === 'message' && item.role === 'assistant');
+  const u = (user?.text ?? '').trim();
+  const a = (assistant?.text ?? '').trim();
+  if (!u || !a) return null;
+  return `${turn.initiator}|${u}|${a}`;
+}
+
 function assertOrderedTurns(turns: readonly TranscriptTurn[], source: string): void {
   if (!import.meta.env.DEV) return;
   for (let i = 1; i < turns.length; i++) {
@@ -205,6 +221,34 @@ export function createTranscript(): TranscriptApi {
   let displayGeneration: string | undefined;
   let appliedRevision = -1;
   const retiredGenerations = new Set<string>();
+
+  /**
+   * 清掉与已提交回合内容重复的幽灵（retained + 当前 active）。
+   * 正在生成时不动：那可能是同一句话的正常重问，提交前 content 还不完整。
+   */
+  const pruneCommittedCopies = (turns: readonly TranscriptTurn[], force = false): void => {
+    if ((!force && live.turnStatus === 'generating') || turns.length === 0) return;
+    const sigs = new Map<string, number[]>();
+    for (const turn of turns) {
+      const key = turnSignature(turn);
+      if (!key) continue;
+      const seqs = sigs.get(key);
+      if (seqs) seqs.push(turn.seq);
+      else sigs.set(key, [turn.seq]);
+    }
+    if (sigs.size === 0) return;
+    const isGhost = (turn: TranscriptTurn): boolean => {
+      const key = turnSignature(turn);
+      if (!key) return false;
+      const seqs = sigs.get(key);
+      return !!seqs && seqs.some((seq) => Math.abs(seq - turn.seq) <= 8);
+    };
+    batch(() => {
+      setRetained((previous) => previous.filter((turn) => !isGhost(turn)));
+      const active = live.activeTurn;
+      if (active && isGhost(active)) setLive({ activeTurn: null, turnStatus: 'done' });
+    });
+  };
 
   // activeTurn + turnStatus mutate in place during streaming; fine-grained
   // store tracking is warranted here.
@@ -390,6 +434,7 @@ export function createTranscript(): TranscriptApi {
           turn && turn.seq > (snapshot.lastCommittedTurnSeq ?? -Infinity) ? turn : null
         );
       }
+      pruneCommittedCopies(committed());
       return (
         (snapshot.generation !== historyGeneration || snapshot.historyRevision > appliedRevision) &&
         (previous
@@ -433,7 +478,8 @@ export function createTranscript(): TranscriptApi {
         displayGeneration = position.generation;
         historyGeneration = position.generation;
         appliedRevision = position.historyRevision;
-        history.replace([...next.values()].sort((a, b) => a.seq - b.seq));
+        const replaced = [...next.values()].sort((a, b) => a.seq - b.seq);
+        history.replace(replaced);
         if (head && !unavailable) {
           const turn = head.activeTurn;
           activeTurnApi.set(
@@ -447,6 +493,9 @@ export function createTranscript(): TranscriptApi {
               : null
           );
         }
+        // 历史页是权威：即便 turnStatus 还挂着 generating，只要 active/retained 与
+        // 已提交的一轮内容完全相同，就是重连留下的幽灵，清掉。
+        pruneCommittedCopies(replaced, true);
       });
       return true;
     },
