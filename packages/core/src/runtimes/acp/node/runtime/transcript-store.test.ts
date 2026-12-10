@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { TranscriptPosition } from '#runtimes/acp/api';
 import {
+  dedupeTurnIds,
   mergeTranscriptTurns,
   replaceTranscriptTurns,
   TranscriptStore,
@@ -190,5 +191,30 @@ describe('TranscriptStore', () => {
     const merged = mergeTranscriptTurns(persisted, [turn('conv:turn:0', 0, '新')], 'gen-9');
     expect(merged).toHaveLength(2);
     expect(merged.map((t) => t.seq)).toEqual([0, 1]);
+  });
+});
+
+describe('dedupeTurnIds', () => {
+  it('renames the older duplicate and its item ids, keeping the newest canonical', () => {
+    const older = { ...turn('c:turn:0', 0, 'old'), _xgGen: 'aaaaaaaa-1111' };
+    const newer = { ...turn('c:turn:0', 1, 'new'), _xgGen: 'bbbbbbbb-2222' };
+    const out = dedupeTurnIds([older, newer]);
+    expect(out.map((t) => [t.id, t.seq])).toEqual([
+      ['c:turn:0@aaaaaaaa', 0],
+      ['c:turn:0', 1],
+    ]);
+    // 以 turn id 为前缀的 item id 必须一起改，否则高度缓存/锚点仍撞车。
+    expect(out[0].items[0].id).toBe('c:turn:0@aaaaaaaa:m');
+    expect(out[1].items[0].id).toBe('c:turn:0:m');
+  });
+
+  it('keeps going when three activations reuse the same turn id', () => {
+    const out = dedupeTurnIds([
+      { ...turn('c:turn:0', 0), _xgGen: 'gen-a' },
+      { ...turn('c:turn:0', 1), _xgGen: 'gen-a' },
+      { ...turn('c:turn:0', 2), _xgGen: 'gen-b' },
+    ]);
+    expect(new Set(out.map((t) => t.id)).size).toBe(3);
+    expect(out[2].id).toBe('c:turn:0');
   });
 });

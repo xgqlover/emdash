@@ -99,6 +99,53 @@ function finalizeCompatItem(item: ChatItem): ChatItem {
   return item;
 }
 
+// [XG-CUSTOM 2026-12-10] 历史撞 id 兜底：同一会话不同激活的 turn 都从
+// `<conversation>:turn:0` 重新数，落盘/回放会带出两条同 id 的 turn；服务端 12-09
+// 只处理了「旧 vs 本次 live」，同一份历史内部撞 id 仍会漏过来。客户端按 turn.id
+// 去重（applyPage 的 Map）会吞掉一条，两条 assistant 的 item id 也同名 ⇒ 高度
+// 缓存/滚动锚点共用一个槽位，整段消息叠在一起。这里在入库前再兜一层。
+function renameIdsDeep<T>(value: T, from: string, to: string): T {
+  if (Array.isArray(value)) {
+    return value.map((entry) => renameIdsDeep(entry, from, to)) as unknown as T;
+  }
+  if (!value || typeof value !== 'object') return value;
+  const source = value as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(source)) {
+    if (
+      key === 'id' &&
+      typeof entry === 'string' &&
+      (entry === from || entry.startsWith(`${from}:`))
+    ) {
+      out[key] = `${to}${entry.slice(from.length)}`;
+    } else {
+      out[key] = renameIdsDeep(entry, from, to);
+    }
+  }
+  return out as T;
+}
+
+function ensureUniqueTurnIds(turns: readonly TranscriptTurn[]): readonly TranscriptTurn[] {
+  if (turns.length < 2) return turns;
+  const seen = new Set<string>();
+  const out: TranscriptTurn[] = new Array(turns.length);
+  // 从尾部（最新）往前保 id：正在用的 active 引用都是最新那条。
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const turn = turns[i];
+    if (!seen.has(turn.id)) {
+      seen.add(turn.id);
+      out[i] = turn;
+      continue;
+    }
+    let nextId = `${turn.id}@${i}`;
+    let n = 1;
+    while (seen.has(nextId)) nextId = `${turn.id}@${i}-${++n}`;
+    seen.add(nextId);
+    out[i] = renameIdsDeep(turn, turn.id, nextId);
+  }
+  return out;
+}
+
 function assertOrderedTurns(turns: readonly TranscriptTurn[], source: string): void {
   if (!import.meta.env.DEV) return;
   for (let i = 1; i < turns.length; i++) {
@@ -143,7 +190,9 @@ export function createTranscript(): TranscriptApi {
     const history = committed();
     const outgoing = retained();
     if (displayedHistory !== history || displayedRetained !== outgoing) {
-      const pending = outgoing.filter((turn) => !history.some((entry) => entry.id === turn.id));
+      const pending = outgoing.filter(
+        (turn) => !history.some((entry) => entry.id === turn.id || entry.seq === turn.seq)
+      );
       displayed = pending.length ? [...history, ...pending].sort((a, b) => a.seq - b.seq) : history;
       displayedHistory = history;
       displayedRetained = outgoing;
@@ -216,6 +265,7 @@ export function createTranscript(): TranscriptApi {
     },
 
     seed(turns) {
+      turns = ensureUniqueTurnIds(turns);
       assertOrderedTurns(turns, 'history.seed');
       batch(() => {
         setCommitted(turns);
@@ -226,6 +276,7 @@ export function createTranscript(): TranscriptApi {
     },
 
     replace(turns) {
+      turns = ensureUniqueTurnIds(turns);
       assertOrderedTurns(turns, 'history.replace');
       rebuildItemMap(turns);
       batch(() => {
@@ -242,7 +293,7 @@ export function createTranscript(): TranscriptApi {
     prepend(turns) {
       if (turns.length === 0) return;
       setCommitted((prev) => {
-        const next = [...turns, ...prev];
+        const next = ensureUniqueTurnIds([...turns, ...prev]);
         assertOrderedTurns(next, 'history.prepend');
         return next;
       });
@@ -252,7 +303,11 @@ export function createTranscript(): TranscriptApi {
     append(turns) {
       if (turns.length === 0) return;
       setCommitted((prev) => {
-        const next = [...prev, ...turns];
+        // 同一 turn 被提交两次（或按 seq 撞上）时丢掉后到的那份，别变成两行。
+        const ids = new Set(prev.map((turn) => turn.id));
+        const seqs = new Set(prev.map((turn) => turn.seq));
+        const fresh = turns.filter((turn) => !ids.has(turn.id) && !seqs.has(turn.seq));
+        const next = ensureUniqueTurnIds([...prev, ...fresh]);
         assertOrderedTurns(next, 'history.append');
         return next;
       });

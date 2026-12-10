@@ -203,6 +203,37 @@ export function mergeTranscriptTurns(
 }
 
 /**
+ * [XG-CUSTOM 2026-12-10] 同一份历史里就有撞 id 的 turn（旧+新都被 merge 进落盘，而
+ * 当前激活时 live 为空/回放），`uniquifyPersistedTurns` 的“旧 vs 本次 live”覆盖不到，
+ * 于是两条 turn 带着同一个 id 发给客户端：`applyPage` 的 `Map<turn.id>` 会吞掉一条，
+ * 两条 assistant 的 item id 也同名 ⇒ 高度缓存/锚点共用一个槽位，消息叠在一起。
+ *
+ * 这里按 seq 从后往前保 id（最新那条保留 canonical id，正在用的引用不失效），
+ * 给更早的重复 turn 加 `<gen>` 后缀，并把以 turn id 为前缀的 item id 一起改掉。
+ */
+export function dedupeTurnIds(turns: readonly StoredTurn[]): StoredTurn[] {
+  if (turns.length < 2) return [...turns];
+  const ordered = [...turns].sort((a, b) => a.seq - b.seq);
+  const seen = new Set<string>();
+  const out: StoredTurn[] = new Array(ordered.length);
+  for (let i = ordered.length - 1; i >= 0; i--) {
+    const turn = ordered[i];
+    if (!seen.has(turn.id)) {
+      seen.add(turn.id);
+      out[i] = turn;
+      continue;
+    }
+    const base = `${turn.id}@${(turn._xgGen ?? 'dup').slice(0, 8)}`;
+    let nextId = base;
+    let n = 1;
+    while (seen.has(nextId)) nextId = `${base}-${++n}`;
+    seen.add(nextId);
+    out[i] = renameIds(turn, turn.id, nextId);
+  }
+  return out;
+}
+
+/**
  * 同一会话不同激活的 turn id 都会从 `<conversation>:turn:0` 重新数，直接拼在一起
  * 会被客户端按 id 去重而丢掉旧的。这里给“和本次激活撞 id”的旧 turn 加 generation 后缀，
  * 并把 item 里以 turn id 为前缀的 id 一起改掉（聊天窗按 item id 做锚点/查找）。

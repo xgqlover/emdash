@@ -325,3 +325,26 @@ describe('versioned transcript reconciliation', () => {
     expect(tx.state.displayTurns).toHaveLength(1);
   });
 });
+
+describe('[XG-CUSTOM 2026-12-10] duplicate turn ids', () => {
+  it('renames duplicate turn ids on seed and keeps item lookups working', () => {
+    const tx = createTranscript();
+    tx.history.seed([
+      turn('c:turn:0', 0, msg('c:turn:0:m', 0, 'old')),
+      turn('c:turn:0', 1, msg('c:turn:0:m', 0, 'new')),
+    ]);
+    const ids = tx.state.committedTurns.map((t) => t.id);
+    expect(new Set(ids).size).toBe(2);
+    expect(ids[1]).toBe('c:turn:0'); // 最新那条保留 canonical id
+    expect(ids[0]).toBe('c:turn:0@0');
+    expect(tx.findItemById('c:turn:0@0:m')?.id).toBe('c:turn:0@0:m');
+    expect(tx.findItemById('c:turn:0:m')?.id).toBe('c:turn:0:m');
+  });
+
+  it('drops a duplicate commit that repeats an id or seq', () => {
+    const tx = createTranscript();
+    tx.history.seed([turn('t1', 0, msg('a'))]);
+    tx.history.append([turn('t1', 0, msg('a'))]);
+    expect(tx.state.committedTurns).toHaveLength(1);
+  });
+});
