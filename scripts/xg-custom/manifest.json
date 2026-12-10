@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 573,
-    "markers": 3348,
+    "markers": 3368,
     "newFiles": 189,
     "modifiedFiles": 384
   },
@@ -12113,142 +12113,182 @@
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-babado/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "d9311c92019e6a8a7df155b94de50f426fdb985e",
+      "hash": "c2b9cfac4b22fd71659087338c64681d7617156d",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-caiwuzongguan/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "9d2bbbdc666fc7ba508a36c57f95d9ac06aa4695",
+      "hash": "05ee2bef09a775385c725ddf69623a1cce323375",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-ceo/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "8d333bd47fd55a24ec2bc3878ff626d27f1dc6cb",
+      "hash": "6f9cb7b8173980a04fd2eabad799462f4e3df771",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-chief-engineer/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "b6e3e281f59fa3e3f57985db401bff8597fd5d5d",
+      "hash": "41f2a146b34dfab6fd724f8d220df374706c018b",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-dayi/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "4474b6d2fbf209da5d5e546674c6686140bb599b",
+      "hash": "0f13ad458a1d1cf834d07a0378c22762a9e69ea5",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-scout/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "9cafe87be7c907c04e017392e414e50ac061338f",
+      "hash": "a43d252b5b28f95ec6dc98d32479dc98ca97aae1",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-shangcha/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "a8c0c1d64a4f4fac08601a472344a6955e75383a",
+      "hash": "5188c4335f4c991784d2e4375537c5da20c7c983",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-shuobo/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "712ba7bfd3cfbbe47d41c432ac31aa252b3477c8",
+      "hash": "e539cef1c5c2809f3f54f3f2df5aa81fdf04cc95",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-sxsj/index.ts": {
-      "markers": 2,
+      "markers": 4,
       "lines": [
         1,
-        19
+        20,
+        26,
+        34
       ],
       "anchors": [
         "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
-        "sessions: { kind: 'stateless' },"
+        "sessions: { kind: 'stateless' },",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "00c6723942fdfd0d0018de5f3f9e508a9b67922f",
+      "hash": "15afba1a68c6b4542a0b159d5ffe11fbb1f286d6",
       "origin": "new",
       "firstCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
       "lastCommit": "01532b3d3|2026-12-05|[XG-CUSTOM 2026-12-05] pd-sxsj 入账：PD 原生入口声明对齐（stateless / mcp none）",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/pd-yunyou/index.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        21,
+        29
       ],
       "anchors": [
-        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';"
+        "import { definePlugin, registerPluginBehavior } from '@emdash/core/services/agent-plugins/api/plugins';",
+        "mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },",
+        "mcp: passthroughMcpAdapter('.pilotdeck/mcp.json'),"
       ],
-      "hash": "378650f609ca9c41b62e0e52826ddd7c657a00dc",
+      "hash": "6a344c3da4bbfab192ddcfb504ef85dcadb35204",
       "origin": "new",
       "firstCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
       "lastCommit": "356faefbb|2026-12-05|[XG-CUSTOM 2026-12-05] 新建对话/设置列表隐藏 legacy python 入口（LEGACY_AGENT_IDS）；bump 1.2.198",
