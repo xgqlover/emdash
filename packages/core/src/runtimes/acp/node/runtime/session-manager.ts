@@ -156,6 +156,7 @@ export class SessionManager {
           this.handleSessionUpdate(conversationId, connection, params, event),
         onPermissionRequest: (conversationId, connection, params) =>
           this.handlePermissionRequest(conversationId, connection, params),
+        // [XG 2026-12-10] ACP 原生 elicitation 入站路由。
         onElicitationRequest: (conversationId, connection, params) =>
           this.handleElicitationRequest(conversationId, connection, params),
         onCreateTerminal: (conversationId, connection, params) =>

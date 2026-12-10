@@ -67,6 +67,7 @@ export function connectStdioAcp(io: AcpProcessIo, toClient: AcpClientFactory): A
       handlers.requestPermission!(params)
     );
   }
+  // [XG 2026-12-10] ACP 原生 elicitation：把 elicitation/create 注册到 client app。
   if (handlers.elicitationCreate) {
     app.onRequest(methods.client.elicitation.create, ({ params }) =>
       handlers.elicitationCreate!(params)

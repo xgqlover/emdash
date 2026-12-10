@@ -35,6 +35,7 @@ export interface InboundRouter {
     connection: AcpConnectionContext,
     params: RequestPermissionRequest
   ): Promise<RequestPermissionResponse>;
+  /** [XG 2026-12-10] ACP 原生 elicitation：Agent 反向问用户，客户端返回 accept/decline。 */
   onElicitationRequest(
     connection: AcpConnectionContext,
     params: CreateElicitationRequest
@@ -62,6 +63,11 @@ export function buildAgentClient(
 
     requestPermission: (params: RequestPermissionRequest): Promise<RequestPermissionResponse> => {
       return router.onPermissionRequest(connection, params);
+    },
+
+    /** [XG 2026-12-10] elicitation/create → 会话管理器 → 权限带表单。 */
+    elicitationCreate: (params: CreateElicitationRequest): Promise<CreateElicitationResponse> => {
+      return router.onElicitationRequest(connection, params);
     },
 
     elicitationCreate: (params: CreateElicitationRequest): Promise<CreateElicitationResponse> => {
