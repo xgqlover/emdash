@@ -7,9 +7,9 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 577,
-    "markers": 3389,
-    "newFiles": 190,
+    "files": 576,
+    "markers": 3384,
+    "newFiles": 189,
     "modifiedFiles": 387
   },
   "files": {
@@ -12071,28 +12071,6 @@
       "origin": "modified",
       "firstCommit": "af361c579|2026-10-09|fix(skills): [XG-CUSTOM 2026-10-09] 中央技能库正确接入（逐项容错 / 只读语义 / 分类分组生效）",
       "lastCommit": "af361c579|2026-10-09|fix(skills): [XG-CUSTOM 2026-10-09] 中央技能库正确接入（逐项容错 / 只读语义 / 分类分组生效）",
-      "note": "packages 定制"
-    },
-    "packages/plugins/src/agents/helpers/acp-stdio.test.ts": {
-      "markers": 5,
-      "lines": [
-        6,
-        43,
-        113,
-        191,
-        247
-      ],
-      "anchors": [
-        "describe('connectStdioAcp', () => {",
-        "describe('connectStdioAcp (SDK 2.x app API)', () => {",
-        "describe('connectStdioAcp (SDK 2.x all AcpAgentApi methods)', () => {",
-        "describe('connectStdioAcp (SDK 2.x terminal handlers)', () => {",
-        "describe('connectStdioAcp (session/list)', () => {"
-      ],
-      "hash": "a5d401c04f3da3e4dfd22e9c0b0a78c5471502f5",
-      "origin": "new",
-      "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
-      "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/helpers/acp-stdio.ts": {
