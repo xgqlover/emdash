@@ -7,9 +7,9 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 576,
-    "markers": 3384,
-    "newFiles": 189,
+    "files": 577,
+    "markers": 3389,
+    "newFiles": 190,
     "modifiedFiles": 387
   },
   "files": {
@@ -12085,6 +12085,28 @@
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
+      "note": "packages 定制"
+    },
+    "packages/plugins/src/agents/helpers/acp-stdio.xg.test.ts": {
+      "markers": 5,
+      "lines": [
+        6,
+        43,
+        113,
+        191,
+        247
+      ],
+      "anchors": [
+        "describe('connectStdioAcp', () => {",
+        "describe('connectStdioAcp (SDK 2.x app API)', () => {",
+        "describe('connectStdioAcp (SDK 2.x all AcpAgentApi methods)', () => {",
+        "describe('connectStdioAcp (SDK 2.x terminal handlers)', () => {",
+        "describe('connectStdioAcp (session/list)', () => {"
+      ],
+      "hash": "a5d401c04f3da3e4dfd22e9c0b0a78c5471502f5",
+      "origin": "new",
+      "firstCommit": "5a805a5d4|2026-12-11|fix(xg-custom): 解开 acp-stdio.test.ts 撞车，定制测试改名 xg",
+      "lastCommit": "5a805a5d4|2026-12-11|fix(xg-custom): 解开 acp-stdio.test.ts 撞车，定制测试改名 xg",
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/deepseek/icon.ts": {
