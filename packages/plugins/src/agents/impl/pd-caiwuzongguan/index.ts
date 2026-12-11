@@ -16,8 +16,9 @@ export const plugin = definePlugin(
   {
     prompt: { kind: 'none' },
     acp: { kind: 'supported' },
-    // 与 PD ACP 实现一致：loadSession=false（stateless）、session/new 丢弃 mcpServers（PD 自己管工具）
-    sessions: { kind: 'stateless' },
+    // [XG-CUSTOM 2026-12-11] PD ACP 已实现 session/load + loadSession=true，改为 resumable；
+    // session/new 会接收 mcpServers（PD 侧合并自己的 mcp.json）
+    sessions: { kind: 'resumable' },
     // [XG-CUSTOM 2026-12-09] 与 PD 共用一份配置：~/.pilotdeck/mcp.json（PD 的 loadMcpServerConfig 也读它）
     mcp: { kind: 'supported', scope: 'global', supportedTransports: ['stdio', 'http'] },
     hostDependency: { id: 'pd-caiwuzongguan', binaryNames: ['node'] },
