@@ -19,7 +19,7 @@ export const plugin = definePlugin(
     acp: { kind: 'supported' },
     // [XG-CUSTOM 2026-12-05] 声明必须与 PD ACP 实现一致，别再说得好听：
     //   · PD initialize 现回 loadSession:true，session/load 已实现 → 可续接；
-    //     所以是 stateless（这个字段只影响设置页 "Supports: …" 文案，运行时看 loadSession）；
+    //     所以是 resumable（这个字段只影响设置页 "Supports: …" 文案，运行时看 loadSession）；
     //   · PD 的 session/new 丢弃 params.mcpServers → emdash 侧 passthrough 的 MCP 不会生效，
     //     不再声明 mcp supported（PD 自己管工具/MCP）。
     sessions: { kind: 'resumable' },
