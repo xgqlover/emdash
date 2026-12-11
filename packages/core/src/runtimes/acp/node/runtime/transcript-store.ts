@@ -72,6 +72,12 @@ export class TranscriptStore {
     } catch {
       // missing / unreadable / corrupt: treat as no history.
     }
+    // [XG-CUSTOM 2026-12-11] 旧文件里可能已经有“同 items 的克隆 turn”（见 dedupeTurnBodies）。
+    // 读盘时清一次：缓存/回给客户端都是干净的；正常退出 dispose 落盘时写回，文件自愈。
+    if (value) {
+      const turns = dedupeTurnBodies(value.turns);
+      if (turns.length !== value.turns.length) value = { ...value, turns };
+    }
     if (!this.disposed) this.cache.set(conversationId, value);
     return value;
   }
@@ -203,6 +209,47 @@ export function mergeTranscriptTurns(
 }
 
 /**
+ * [XG-CUSTOM 2026-12-11] 同一条 turn 被回放/克隆成多条：turn id 和 seq 不同，但 items
+ * **逐字相同**（连 item id、user 的 provider message id 都一样）。
+ *
+ * 真机：47a94d4c 的 turn:0/turn:1/turn:2 共用同一组 item id，聊天窗把第一问第一答
+ * 显示了三遍，用户以为后面的问题丢了（durable 里其实 4 问全答）。
+ *
+ * item id 是 turn 作用域合成的（`${turnId}:message:...`），跨 turn 不可能合法相同 ⇒
+ * 用 item id 集合做身份。重复的只保留 seq 最大的一条（最新状态最全），其余丢弃。
+ * 没有 item 的 turn（纯占位）不参与，避免误删。
+ */
+export function dedupeTurnBodies(turns: readonly StoredTurn[]): StoredTurn[] {
+  if (turns.length < 2) return [...turns];
+  const ordered = [...turns].sort((a, b) => a.seq - b.seq);
+  const kept = new Map<string, { index: number; turnId: string }>();
+  const dropped = new Set<number>();
+  for (let i = 0; i < ordered.length; i++) {
+    const turn = ordered[i];
+    const signature = turnBodySignature(turn);
+    if (signature === null) continue;
+    const previous = kept.get(signature);
+    // 同 turn id 的多条是“跨激活重号”（dedupeTurnIds 会加后缀区分），不是克隆，不能丢。
+    // 只有 id 不同、items 却逐字相同，才是同一条被回放/克隆。
+    if (previous !== undefined && previous.turnId !== turn.id) dropped.add(previous.index);
+    kept.set(signature, { index: i, turnId: turn.id });
+  }
+  if (dropped.size === 0) return ordered;
+  return ordered.filter((_, index) => !dropped.has(index));
+}
+
+function turnBodySignature(turn: StoredTurn): string | null {
+  const items = Array.isArray(turn.items) ? turn.items : [];
+  if (items.length === 0) return null;
+  const ids = items
+    .map((item) => (item && typeof item === 'object' ? (item as { id?: unknown }).id : null))
+    .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    .sort();
+  if (ids.length === 0) return null;
+  return ids.join('\u0000');
+}
+
+/**
  * [XG-CUSTOM 2026-12-10] 同一份历史里就有撞 id 的 turn（旧+新都被 merge 进落盘，而
  * 当前激活时 live 为空/回放），`uniquifyPersistedTurns` 的“旧 vs 本次 live”覆盖不到，
  * 于是两条 turn 带着同一个 id 发给客户端：`applyPage` 的 `Map<turn.id>` 会吞掉一条，
@@ -212,8 +259,9 @@ export function mergeTranscriptTurns(
  * 给更早的重复 turn 加 `<gen>` 后缀，并把以 turn id 为前缀的 item id 一起改掉。
  */
 export function dedupeTurnIds(turns: readonly StoredTurn[]): StoredTurn[] {
-  if (turns.length < 2) return [...turns];
-  const ordered = [...turns].sort((a, b) => a.seq - b.seq);
+  const bodies = dedupeTurnBodies(turns);
+  if (bodies.length < 2) return bodies;
+  const ordered = bodies;
   const seen = new Set<string>();
   const out: StoredTurn[] = new Array(ordered.length);
   for (let i = ordered.length - 1; i >= 0; i--) {

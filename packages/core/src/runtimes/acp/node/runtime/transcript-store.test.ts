@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { TranscriptPosition } from '#runtimes/acp/api';
 import {
+  dedupeTurnBodies,
   dedupeTurnIds,
   mergeTranscriptTurns,
   replaceTranscriptTurns,
@@ -216,5 +217,84 @@ describe('dedupeTurnIds', () => {
     ]);
     expect(new Set(out.map((t) => t.id)).size).toBe(3);
     expect(out[2].id).toBe('c:turn:0');
+  });
+});
+
+// [XG-CUSTOM 2026-12-11] 真机 47a94d4c：turn id/seq 不同，items 逐字相同（item id 也相同）。
+// 病象：聊天窗把第一问第一答显示三遍，用户以为后面的问题丢了。
+describe('dedupeTurnBodies', () => {
+  function clone(id: string, seq: number): StoredTurn {
+    return {
+      id,
+      seq,
+      initiator: 'user',
+      items: [
+        {
+          kind: 'message',
+          id: 'conv:turn:0:message:user:provider:"-2-user"',
+          seq: 0,
+          role: 'user',
+          text: '你有什么技能',
+        },
+        {
+          kind: 'message',
+          id: 'conv:turn:0:message:assistant:generated:0',
+          seq: 1,
+          role: 'assistant',
+          text: '技能清单…',
+        },
+      ],
+      outcome: { kind: 'done' },
+    } as StoredTurn;
+  }
+
+  it('drops cloned turns that repeat the same items, keeping the newest', () => {
+    const older = { ...turn('conv:turn:0@old', 0, '第一问'), _xgGen: 'gen-old' };
+    const out = dedupeTurnBodies([
+      older,
+      clone('conv:turn:0', 1),
+      clone('conv:turn:1', 2),
+      clone('conv:turn:2', 3),
+    ]);
+    expect(out.map((t) => [t.id, t.seq])).toEqual([
+      ['conv:turn:0@old', 0],
+      ['conv:turn:2', 3],
+    ]);
+  });
+
+  it('keeps two legit turns that only share the same text', () => {
+    const out = dedupeTurnBodies([
+      turn('conv:turn:0', 0, '同样的问题'),
+      turn('conv:turn:1', 1, '同样的问题'),
+    ]);
+    expect(out).toHaveLength(2);
+  });
+
+  it('dedupeTurnIds applies body dedupe on the wire path', () => {
+    const out = dedupeTurnIds([
+      clone('conv:turn:0', 1),
+      clone('conv:turn:1', 2),
+      clone('conv:turn:2', 3),
+    ]);
+    expect(out).toHaveLength(1);
+    expect(out[0].id).toBe('conv:turn:2');
+  });
+
+  it('TranscriptStore.load self-heals a persisted file that already has clones', async () => {
+    const dir = await makeDir();
+    await writeFile(
+      join(dir, 'conv-1.json'),
+      JSON.stringify({
+        version: 1,
+        position: position(),
+        savedAt: Date.now(),
+        turns: [clone('conv:turn:0', 1), clone('conv:turn:1', 2)],
+      }),
+      'utf8'
+    );
+    const store = new TranscriptStore(dir);
+    const loaded = await store.load('conv-1');
+    expect(loaded?.turns).toHaveLength(1);
+    expect(loaded?.turns[0].id).toBe('conv:turn:1');
   });
 });
