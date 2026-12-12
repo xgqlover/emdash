@@ -842,6 +842,25 @@ function LoopsCard() {
       <div className="truncate text-xs text-foreground-muted">
         表 {d?.counts?.tables ?? '—'} 张 · 产物 {loops.reduce((a, l) => a + (l.artifacts ?? 0), 0)} · 契约 {loops.reduce((a, l) => a + (l.needles ?? 0), 0)}
       </div>
+      <div className="mt-1 max-h-28 overflow-auto rounded border border-border-subtle bg-surface-subtle/30">
+        <div className="sticky top-0 z-[1] flex items-center gap-1 border-b border-border-subtle bg-surface-subtle px-1.5 py-0.5 text-[9px] text-foreground-muted/70">
+          <span>L0.6 闭环（{d?.loops?.n ?? 0}）</span>
+          <span className="ml-auto truncate opacity-60">{d?.loops?.pool ?? 'l06-edg'}</span>
+        </div>
+        {(d?.loops?.items ?? []).map((l) => (
+          <div
+            key={l.id}
+            className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] hover:bg-surface-hover"
+            title={`${l.id} · owner=${l.owner} · ${l.status} · ${l.points} 点 / ${l.guards} 守 · ${l.gap ?? ''} · ${l.source ?? ''}`}
+          >
+            <span className={l.status === 'active' ? 'text-emerald-500' : l.status === 'partial' ? 'text-amber-500' : 'text-foreground-muted/40'}>●</span>
+            <span className="truncate text-foreground-muted">{l.id}</span>
+            <span className="ml-auto shrink-0 text-[8px] text-foreground-muted/60">{l.status}</span>
+            <span className="w-12 shrink-0 text-right text-[8px] tabular-nums text-foreground-muted/60">{l.points}/{l.guards}</span>
+          </div>
+        ))}
+        {!d?.loops?.items?.length && <div className="px-1.5 py-1 text-[10px] text-foreground-muted">l06-edg 池未读到</div>}
+      </div>
       <div className="mt-1 max-h-32 overflow-auto rounded border border-border-subtle bg-surface-subtle/30">
         <div className="sticky top-0 z-[1] grid grid-cols-[1fr_52px_40px] gap-1 border-b border-border-subtle bg-surface-subtle px-1.5 py-0.5 text-[9px] text-foreground-muted/70">
           <span>id</span><span>owner</span><span className="text-right">产物</span>
@@ -863,6 +882,7 @@ function LoopsCard() {
 /** [XG 2026-12-04] 网络执行块：读 8916 /v1/dot/egress（registry 注册数 + 活体探针）。 */
 function EgressBlockCard() {
   type Unit = { id: string; name: string; kind: string; mode?: string; state: string; detail?: string; since?: number; changes?: number };
+  type Loop = { id: string; owner: string; status: string; points: number; guards: number; nodes: number; gap?: string; source?: string };
   type PmFlow = {
     id: string; title: string; scene?: string; worker: string; engine?: string;
     members: string[]; accept?: Record<string, unknown>;
@@ -873,6 +893,7 @@ function EgressBlockCard() {
     layer?: number; registered?: number; running?: number; ready?: number; off?: number;
     groups?: Record<string, number>; unknown?: number; units?: Unit[];
     loop?: { ok?: boolean; missing?: string[]; dangling?: string[]; tracked?: number; transitions?: number };
+    loops?: { ok?: boolean; n?: number; items?: Loop[]; error?: string; pool?: string };
   } | null>(null);
   const [pm, setPm] = useState<{ ok?: boolean; n?: number; running?: number; flows?: PmFlow[] } | null>(null);
   const [sel, setSel] = useState('');
