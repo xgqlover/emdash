@@ -1,4 +1,5 @@
-import type { HostFileRef } from '@emdash/core/primitives/path/api';
+import { encodeResourceUri, type HostFileRef } from '@emdash/core/primitives/path/api';
+import { getFilesClient } from '@core/features/files/api/browser/client';
 import type { FileTabResource } from '@core/features/editor/api/browser/task-editor/stores/file-tab-resource';
 import {
   asProvisioned,
@@ -23,7 +24,7 @@ import { log } from '@core/primitives/logging/browser/logger';
  * HostFileRefs on the same host (spec §5/§10); null only for spellings that
  * cannot form a path at all.
  */
-function resolveTaskFileRef(
+export function resolveTaskFileRef(
   workspacePath: string,
   sshConnectionId: string | undefined,
   filePath: string
@@ -44,6 +45,46 @@ function resolveTaskFileRef(
  * the store's not-found placeholder, which auto-recovers once the file is
  * created.
  */
+/**
+ * [XG-CUSTOM 2026-12-20] Download a task/workspace file to the desktop client.
+ * Fetches bytes through the workspace files RPC (works for remote/WSL hosts),
+ * then triggers a renderer-side anchor download so Chromium saves it in the
+ * Windows/macOS/Linux Downloads folder — same as a normal chat attachment.
+ */
+export async function downloadFileInTask(
+  projectId: string,
+  taskId: string,
+  filePath: string,
+  fileName?: string
+): Promise<boolean> {
+  const provisioned = asProvisioned(getTaskStore(projectId, taskId));
+  if (!provisioned) return false;
+  const workspace = workspaceRegistry.get(provisioned.workspaceId);
+  if (!workspace) return false;
+  const ref = resolveTaskFileRef(workspace.path, workspace.sshConnectionId, filePath);
+  if (ref === null) return false;
+  const client = await getFilesClient();
+  const result = await client.fs.readBytes({ uri: encodeResourceUri(ref) });
+  if (!result.success) throw new Error(String(result.error ?? 'readBytes failed'));
+  const bytes = await result.data.bytes();
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  const view = new Uint8Array(buffer);
+  view.set(bytes);
+  const mime = result.data.meta.mimeType || 'application/octet-stream';
+  const blob = new Blob([buffer], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const name = fileName || filePath.split(/[\\/]/).pop() || 'download';
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return true;
+}
+
 export async function openFileInTaskEditor(
   projectId: string,
   taskId: string,

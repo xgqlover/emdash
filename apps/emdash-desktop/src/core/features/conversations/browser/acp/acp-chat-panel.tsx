@@ -44,6 +44,7 @@ import {
 } from '@core/features/conversations/contributions/browser/provider-composer-options';
 // TODO(conversations-extraction): Inject task editor/file-opening behavior into ACP chat.
 import {
+  downloadFileInTask,
   openFileInAdjacentPane,
   openFileInTaskEditor,
 } from '@core/features/editor/api/browser/open-file-in-file-editor';
@@ -1158,6 +1159,13 @@ export const AcpChatPanel = observer(function AcpChatPanel() {
         const open = arg.source === 'diff' ? openFileInAdjacentPane : openFileInTaskEditor;
         void open(store.projectId, store.taskId, arg.path);
       },
+      onDownloadFile: (arg) => {
+        if (!store) return;
+        void downloadFileInTask(store.projectId, store.taskId, arg.path, arg.name).catch((error: unknown) => {
+          console.error('[downloadFileInTask] failed', error);
+        });
+      },
+
       // [XG-CUSTOM 2026-10-16] 把「链接是不是本地文件路径」的判定交回 chat-ui：
       //   判成 workspace-file 就由 chat-ui 拦下、交给编辑器，**不再走 `<a target="_blank">`**。
       classifyLink: fileCommands?.classifyLink,

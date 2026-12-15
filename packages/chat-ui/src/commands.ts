@@ -51,6 +51,18 @@ export type ChatCommands = {
    * a transcript message. Host decides what "fork" means (new conversation,
    * same task) — chat-ui only reports which message was clicked.
    */
+  /**
+   * [XG-CUSTOM 2026-12-20] Called when the user clicks "下载" on a resource-link
+   * row pointing at a workspace file. Host fetches bytes through the workspace
+   * runtime and saves them to the desktop client's Downloads directory.
+   */
+  onDownloadFile?: (arg: {
+    path: string;
+    name?: string;
+    itemId: string;
+    source: 'resource-link';
+  }) => void;
+
   onForkMessage?: (arg: { itemId: string; role: string }) => void;
 
   /**

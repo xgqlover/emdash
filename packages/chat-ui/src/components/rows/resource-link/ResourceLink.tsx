@@ -93,6 +93,21 @@ export function ResourceLink(props: ResourceLinkProps) {
     }
   };
 
+  // [XG-CUSTOM 2026-12-20] bot 发来的文件行：除"点开预览"外加显式「下载到本机」按钮。
+  const canDownload = () =>
+    resolvedTarget().kind === 'workspace-file' && Boolean(commands().onDownloadFile);
+  const handleDownload = (e: MouseEvent) => {
+    e.stopPropagation();
+    const target = resolvedTarget();
+    if (target.kind !== 'workspace-file') return;
+    commands().onDownloadFile?.({
+      path: target.path,
+      name: props.item.name ?? props.item.title,
+      itemId: props.item.id,
+      source: 'resource-link',
+    });
+  };
+
   return (
     <div
       class={isClickable() ? rowClickable : rowStatic}
@@ -107,6 +122,26 @@ export function ResourceLink(props: ResourceLinkProps) {
       </div>
       <span class={titleText}>{displayName()}</span>
       <span class={pathText}>{secondary()}</span>
+      <Show when={canDownload()}>
+        <button
+          type="button"
+          title="下载到本机"
+          aria-label="下载到本机"
+          onClick={handleDownload}
+          style={{
+            'flex-shrink': '0',
+            'margin-left': 'auto',
+            background: 'transparent',
+            border: '1px solid rgba(128,128,128,0.45)',
+            'border-radius': '6px',
+            color: 'inherit',
+            cursor: 'pointer',
+            'font-size': '0.72rem',
+            'line-height': '1.2',
+            padding: '2px 7px',
+          }}
+        >下载</button>
+      </Show>
       <Show when={props.item.size !== undefined}>
         <span class={sizeText}>{formatSize(props.item.size!)}</span>
       </Show>

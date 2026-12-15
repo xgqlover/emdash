@@ -2326,3 +2326,14 @@ sha256 `81be6991e907b13470afaf5854e413cbdbd96a1049de766ed08601b7d70f23a9`；`xg-
 asar `package.json` = `1.2.187-xiangwo`。
 ⚠️ `xg-console/console-view.tsx` 的 pi-tasks WIP 属别人，打包前 `git stash`、打完 `stash pop` 还原，**未进包**。
 manifest：`~/Desktop/emdash-1.2.187-xiangwo-x64.exe.manifest.txt`。拷到 Windows 覆盖安装即可。
+
+
+## [XG-CUSTOM 2026-12-20] bot 文件行「下载到本机」（Windows exe 1.2.208-xiangwo）
+
+- 背景：`xiangwo-files` → ACP `resource_link` → emdash 文件行只打开 workspace 预览；`.docx` 等二进制在 remote/WSL 主机只显示 `Binary file — no preview` 且无 `Open in default app`，用户无法像聊天附件一样下载到 Windows。
+- 改动：
+  - `packages/chat-ui/src/commands.ts` 新增 `onDownloadFile`；
+  - `packages/chat-ui/src/components/rows/resource-link/ResourceLink.tsx`：workspace-file 文件行右侧加「下载」按钮（`stopPropagation`，不触发预览）；
+  - `apps/emdash-desktop/src/core/features/editor/api/browser/open-file-in-file-editor.ts`：`downloadFileInTask()` 经 `getFilesClient().fs.readBytes` 拉字节（支持 remote/WSL），用 renderer Blob + `<a download>` 保存到桌面客户端 Downloads；
+  - `apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx` 注入 `onDownloadFile`。
+- 验证：`@emdash/chat-ui` build + typecheck 通过；`@emdash/emdash-desktop` typecheck 中本次改动文件无错（其余为既有 spine-archive/xg-console/orb WIP）；打成 `emdash-1.2.208-xiangwo-x64.exe` 走 `scripts/xg-package-win.sh`。
