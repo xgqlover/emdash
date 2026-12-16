@@ -42,6 +42,9 @@ function secondaryLabel(uri: string, target: ResourceTarget): string {
       return target.url;
     }
   }
+  if (target.kind === 'mcp-app') {
+    return 'MCP App · ' + target.appId;
+  }
   // opaque: show the scheme or the raw uri, capped
   const colon = uri.indexOf(':');
   return colon > 0 ? uri.slice(0, colon + 1) + '//' + '…' : uri;
@@ -90,6 +93,8 @@ export function ResourceLink(props: ResourceLinkProps) {
       });
     } else if (target.kind === 'external') {
       window.open(target.url, '_blank', 'noopener,noreferrer');
+    } else if (target.kind === 'mcp-app') {
+      commands().onOpenMcpApp?.({ appId: target.appId, itemId: props.item.id });
     }
   };
 

@@ -289,6 +289,8 @@ export type ChatDiff = {
 export type ResourceTarget =
   | { kind: 'workspace-file'; path: string }
   | { kind: 'external'; url: string }
+  // [XG-CUSTOM 2026-12-20] MCP App 行：mcp-app://<appId> 由 host 打开 mcpApp 视图
+  | { kind: 'mcp-app'; appId: string }
   | { kind: 'opaque' };
 
 /**

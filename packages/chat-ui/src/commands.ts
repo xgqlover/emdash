@@ -63,6 +63,9 @@ export type ChatCommands = {
     source: 'resource-link';
   }) => void;
 
+  /** [XG-CUSTOM 2026-12-20] MCP App resource_link clicked → host opens mcpApp view. */
+  onOpenMcpApp?: (arg: { appId: string; itemId: string }) => void;
+
   onForkMessage?: (arg: { itemId: string; role: string }) => void;
 
   /**

@@ -78,6 +78,7 @@ import { issueMentionToken, parseIssueMentionToken } from '@core/primitives/issu
 import { resolveIssueMentionSource } from '@core/primitives/issues/api/issue-context';
 import { linkedIssueMentionName, type LinkedIssue } from '@core/primitives/linked-issues/api';
 import { log } from '@core/primitives/logging/browser/logger';
+import { mcpAppViewDef } from '@core/features/mcp-app/contributions/views';
 import { usePaneContext } from '@core/primitives/workbench-shell/browser/tabs/pane-context';
 import type { AcpChatStore, AcpPromptAttachment } from './acp-chat-store';
 import type { AcpChatTabResource } from './acp-chat-tab-resource';
@@ -900,6 +901,7 @@ const XG_CARD_PATH_TAIL_RE = /(?:共享维基中心|知识交换中心|bots)\/.*
 const XG_DOT_EXIT_ACK_RE = /Dot 先退开/;
 
 export const AcpChatPanel = observer(function AcpChatPanel() {
+  const { navigate } = useNavigate();
   const { pane } = usePaneContext();
 
   const activeTab = pane.resolvedTabs.find((t) => t.isActive && t.kind === 'acp-chat');
@@ -1158,6 +1160,10 @@ export const AcpChatPanel = observer(function AcpChatPanel() {
         if (!store) return;
         const open = arg.source === 'diff' ? openFileInAdjacentPane : openFileInTaskEditor;
         void open(store.projectId, store.taskId, arg.path);
+      },
+      // [XG-CUSTOM 2026-12-20] MCP App 行点击 → 打开 emdash mcpApp 视图（sandbox iframe，走 8900 /v1/dot/mcp-app）
+      onOpenMcpApp: (arg) => {
+        navigate(mcpAppViewDef({ app: arg.appId }));
       },
       onDownloadFile: (arg) => {
         if (!store) return;

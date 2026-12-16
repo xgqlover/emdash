@@ -20,6 +20,7 @@ import type {
 
 const HTTP_URI = /^https?:\/\//i;
 const FILE_URI = /^file:\/\//i;
+const MCP_APP_URI = /^mcp-app:\/\//i;
 
 /** Percent-decoding that never throws (malformed escapes are kept verbatim). */
 function decodePercent(value: string): string {
@@ -57,6 +58,11 @@ export function fileUriToPath(uri: string): string | null {
 export function resolveResourceTarget(uri: string): ResourceTarget {
   const raw = (uri ?? '').trim();
   if (HTTP_URI.test(raw)) return { kind: 'external', url: raw };
+  // [XG-CUSTOM 2026-12-20] xiagnwo-app 块 → mcp-app://<appId>（ACP resource_link）
+  if (MCP_APP_URI.test(raw)) {
+    const appId = decodePercent(raw.replace(MCP_APP_URI, '').split(/[?#]/)[0]);
+    return appId ? { kind: 'mcp-app', appId } : { kind: 'opaque' };
+  }
   if (FILE_URI.test(raw)) {
     const path = fileUriToPath(raw);
     return path === null ? { kind: 'opaque' } : { kind: 'workspace-file', path };
