@@ -12,8 +12,9 @@ import { defineViewRuntime } from "@core/primitives/views/react";
 import { mcpAppViewDef } from "../contributions/views";
 import { handleRpc, isRpc, type RpcCtx } from "./mcp-app-rpc";
 
-const DEFAULT_BASE = "http://127.0.0.1:8900";
+const DEFAULT_BASE = "http://127.0.0.1:8096";
 const LS_KEY = "xg.agentBase";
+const LS_TOKEN_KEY = "xg.appToken";
 const MODES = ["inline", "fullscreen", "pip"] as const;
 type Mode = (typeof MODES)[number];
 
@@ -62,6 +63,16 @@ function McpAppPanel() {
   const [base, setBase] = useState(
     () => localStorage.getItem(LS_KEY) || DEFAULT_BASE,
   );
+  const [token, setToken] = useState(
+    () => localStorage.getItem(LS_TOKEN_KEY) || "",
+  );
+  // [XG-CUSTOM 2026-12-20] MCP App host 已迁 8096：远程访问 8096 要 token（?token=），本机回环免。
+  const appUrl = (path: string): string => {
+    const b = base.replace(/\/$/, "");
+    const t = token.trim();
+    if (!t) return `${b}${path}`;
+    return `${b}${path}${path.includes("?") ? "&" : "?"}token=${encodeURIComponent(t)}`;
+  };
   const [src, setSrc] = useState("");
   const [last, setLast] = useState("");
   const [mode, setMode] = useState<Mode>("inline");
@@ -71,7 +82,7 @@ function McpAppPanel() {
   const modeRef = useRef<Mode>("inline");
   modeRef.current = mode;
 
-  // 跨机：Windows 连 Linux 时把 base 改成 http://<linux-ip>:8900
+  // 跨机：Windows 连 Linux 时 base 填 http://<linux-ip>:8096，token 填 8096 kb-token（本机回环免）
   const origin = (() => {
     try {
       return new URL(base).origin;
@@ -89,10 +100,11 @@ function McpAppPanel() {
 
   const load = () => {
     localStorage.setItem(LS_KEY, base);
+    localStorage.setItem(LS_TOKEN_KEY, token.trim());
     if (src) teardown();
     sinceRef.current = 0;
     setSrc(
-      `${base.replace(/\/$/, "")}/v1/dot/mcp-app/sandbox?app=${encodeURIComponent(appId)}`,
+      appUrl(`/v1/dot/mcp-app/sandbox?app=${encodeURIComponent(appId)}`),
     );
   };
 
@@ -151,7 +163,7 @@ function McpAppPanel() {
           appId,
           callTool: async (tool, args) => {
             const r = await fetch(
-              `${base.replace(/\/$/, "")}/v1/dot/mcp-app/invoke`,
+              appUrl("/v1/dot/mcp-app/invoke"),
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -167,7 +179,7 @@ function McpAppPanel() {
           },
           sendMessage: async (text) => {
             const r = await fetch(
-              `${base.replace(/\/$/, "")}/v1/dot/mcp-app/message`,
+              appUrl("/v1/dot/mcp-app/message"),
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -178,7 +190,7 @@ function McpAppPanel() {
           },
           patchCtx: async (patch) => {
             const r = await fetch(
-              `${base.replace(/\/$/, "")}/v1/dot/mcp-app/ctx`,
+              appUrl("/v1/dot/mcp-app/ctx"),
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -208,7 +220,7 @@ function McpAppPanel() {
       try {
         if (t === "ui/message") {
           const r = await fetch(
-            `${base.replace(/\/$/, "")}/v1/dot/mcp-app/message`,
+            appUrl("/v1/dot/mcp-app/message"),
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -218,7 +230,7 @@ function McpAppPanel() {
           setLast(`ui/message → ${r.status}`);
         } else if (t === "ui/update-model-context") {
           const r = await fetch(
-            `${base.replace(/\/$/, "")}/v1/dot/mcp-app/ctx`,
+            appUrl("/v1/dot/mcp-app/ctx"),
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -238,7 +250,7 @@ function McpAppPanel() {
           );
         } else if (t === "ui/notifications/sandbox-proxy-ready") {
           const r = await fetch(
-            `${base.replace(/\/$/, "")}/v1/dot/mcp-app/html?app=${encodeURIComponent(appId)}`,
+            appUrl(`/v1/dot/mcp-app/html?app=${encodeURIComponent(appId)}`),
           );
           const d2 = await r.json();
           if (!d2.ok || !d2.html) {
@@ -274,7 +286,7 @@ function McpAppPanel() {
     const timer = window.setInterval(async () => {
       try {
         const r = await fetch(
-          `${base.replace(/\/$/, "")}/v1/dot/mcp-app/events?app=${encodeURIComponent(appId)}&since=${sinceRef.current}`,
+          appUrl(`/v1/dot/mcp-app/events?app=${encodeURIComponent(appId)}&since=${sinceRef.current}`),
         );
         const d = await r.json();
         for (const ev of d.events || []) {
@@ -390,8 +402,14 @@ function McpAppPanel() {
       <Input
         value={base}
         onChange={(e) => setBase(e.target.value)}
-        placeholder="agent 地址"
+        placeholder="MCP App 地址（8096）"
         className="max-w-[240px]"
+      />
+      <Input
+        value={token}
+        onChange={(e) => setToken(e.target.value)}
+        placeholder="8096 token（远程填；本机免）"
+        className="max-w-[200px]"
       />
       <Button onClick={load}>加载</Button>
       <div className="flex items-center gap-1">
