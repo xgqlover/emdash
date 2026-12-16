@@ -27,6 +27,7 @@ import {
   Circle,
   Copy,
   CopyMinus,
+  Download,
   FilePen,
   FilePlus,
   FileText,
@@ -54,6 +55,7 @@ import { getFilesClient } from '@core/features/files/api/browser/client';
 import { useAppSettingsKey } from '@core/features/settings/api/browser/use-app-settings-key';
 import { gitCheckoutStoreToken } from '@core/features/source-control/contributions/browser/workspace-store-tokens';
 import { openFile as openWorkbenchFile } from '@core/features/workbench/api/browser/open-file';
+import { downloadFileInTask } from '@core/features/editor/api/browser/open-file-in-file-editor';
 import {
   useTaskComposition,
   useWorkspace,
@@ -701,6 +703,19 @@ export const EditorFileTree = observer(function EditorFileTree() {
         label: t('copy_contents'),
         icon: <FileText size={14} />,
         onSelect: () => void copyFile(node),
+      });
+    }
+    // [XG-CUSTOM 2026-12-20] 右侧文件树右键：任意文件可下载到本机（files.readBytes 支持 remote/SSH）。
+    if (!isExpandableFileTreeNode(node)) {
+      items.push({
+        id: 'download-to-local',
+        label: '下载到本机',
+        icon: <Download size={14} />,
+        onSelect: () => {
+          void downloadFileInTask(taskView.projectId, taskView.taskId, node.path).catch((err) => {
+            toast.error('下载失败', { description: err instanceof Error ? err.message : String(err) });
+          });
+        },
       });
     }
     items.push(
