@@ -35,6 +35,11 @@ import {
 import type { ChangesViewStore } from '@core/features/source-control/browser/diff-view/stores/changes-view-store';
 import { gitCheckoutStoreToken } from '@core/features/source-control/contributions/browser/workspace-store-tokens';
 import { useTaskViewContext } from '@core/features/tasks/contributions/browser/task-view-context';
+// [XG-CUSTOM 2026-12-20] Changes 面板 PD 检查点快捷入口
+import { acpChatRegistry } from '@core/features/conversations/browser/acp/acp-chat-registry';
+import { conversationIdFromTabResource } from '@core/features/conversations/api/browser/fork-conversation';
+import type { TaskComposition } from '@core/features/workbench/api/browser/task-composition';
+import { pickCheckpointChatTarget } from './changes-panel-pd-checkpoints';
 import { taskPanelLayoutsMemento } from '@core/features/tasks/contributions/mementos';
 import {
   useTaskComposition,
@@ -193,12 +198,63 @@ export const ChangesPanel = observer(function ChangesPanel() {
  * only at group mount, so the Group is keyed by the combination — sibling
  * bodies remounting on any toggle is the accepted cost.
  */
+// [XG-CUSTOM 2026-12-20] 右栏「PD 检查点」快捷入口：把 /diff 或 /undo 预览送回当前 ACP 对话；
+//   恢复仍走对话里 /undo 预览 + /undo --yes，不在这里直接动盘。
+const PdCheckpointBar = observer(function PdCheckpointBar({
+  taskId,
+  taskView,
+}: {
+  taskId: string;
+  taskView: TaskComposition;
+}) {
+  const { toast } = useToast();
+  const entries = [...(acpChatRegistry.getAll(taskId)?.entries() ?? [])] as Array<[string, NonNullable<ReturnType<typeof acpChatRegistry.get>>]>;
+  const activeTab = taskView.activePane?.resolvedTabs.find((candidate) => candidate.isActive);
+  const activeId = conversationIdFromTabResource(activeTab?.resource);
+  const target = pickCheckpointChatTarget(activeId, entries);
+
+  const send = (command: string, label: string) => {
+    if (!target) return;
+    target.store.submitPrompt(command, []);
+    taskView.paneLayout.open('acp-chat', { conversationId: target.conversationId }, { preview: false });
+    toast(`已发送 ${label} 到对话`);
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-3 py-2 text-xs">
+      <span className="font-medium">PD 检查点</span>
+      <Button
+        variant="secondary"
+        size="sm"
+        type="button"
+        disabled={!target}
+        onClick={() => send('/diff', '最近检查点 diff')}
+      >
+        看最近 diff
+      </Button>
+      <Button
+        variant="secondary"
+        size="sm"
+        type="button"
+        disabled={!target}
+        onClick={() => send('/undo', '撤销上一轮预览')}
+      >
+        撤销上一轮…
+      </Button>
+      <span className="text-fg-muted">
+        {target ? '在对话里确认 /undo --yes' : '打开 ACP 对话后可用'}
+      </span>
+    </div>
+  );
+});
+
 const ChangesPanelSections = observer(function ChangesPanelSections({
   changesView,
 }: {
   changesView: ChangesViewStore;
 }) {
   const taskView = useTaskComposition();
+  const { taskId } = useTaskViewContext();
   // One storage facade per composition. The panel renders below the task
   // view's space.isHydrated gate, so synchronous reads are safe by contract.
   const layoutStorage = useMemo(
@@ -257,6 +313,8 @@ const ChangesPanelSections = observer(function ChangesPanelSections({
 
   return (
     <div className="flex h-full flex-col">
+      {/* [XG-CUSTOM 2026-12-20] PD 检查点：/diff 与 /undo 预览入口（与对话里 checkpoint 行同一份快照） */}
+      <PdCheckpointBar taskId={taskId} taskView={taskView} />
       {/* [XG-CUSTOM 2026-11-17] 第四个折叠块：中控台运行情况（数据单源 /v1/dot/status） */}
       <XgConsoleSection />
       <Resizable.Group

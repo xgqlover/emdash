@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 579,
-    "markers": 3404,
+    "markers": 3407,
     "newFiles": 191,
     "modifiedFiles": 388
   },
@@ -5126,16 +5126,22 @@
       "note": "中文化（变更面板 / PR 区块 / diff 工具条）"
     },
     "apps/emdash-desktop/src/core/features/source-control/contributions/browser/changes-panel.tsx": {
-      "markers": 2,
+      "markers": 5,
       "lines": [
-        45,
-        260
+        38,
+        50,
+        201,
+        316,
+        318
       ],
       "anchors": [
+        "import { acpChatRegistry } from '@core/features/conversations/browser/acp/acp-chat-registry';",
         "import { t } from '@renderer/lib/i18n';",
+        "const PdCheckpointBar = observer(function PdCheckpointBar({",
+        "<PdCheckpointBar taskId={taskId} taskView={taskView} />",
         "<XgConsoleSection />"
       ],
-      "hash": "9b26f79a11b2bdd12d8592d0cc7927970a062871",
+      "hash": "5b98d63c8476ab8a0970e054ffc789824c68487d",
       "origin": "modified",
       "firstCommit": "217a41909|2026-09-29|[XG-CUSTOM] 变更面板/PR 区块/任务标题栏中文化",
       "lastCommit": "217a41909|2026-09-29|[XG-CUSTOM] 变更面板/PR 区块/任务标题栏中文化",
