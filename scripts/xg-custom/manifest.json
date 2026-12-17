@@ -7,9 +7,9 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 582,
-    "markers": 3408,
-    "newFiles": 194,
+    "files": 583,
+    "markers": 3412,
+    "newFiles": 195,
     "modifiedFiles": 388
   },
   "files": {
@@ -11433,7 +11433,7 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/reducer/item-fold.ts": {
-      "markers": 10,
+      "markers": 11,
       "lines": [
         29,
         43,
@@ -11443,8 +11443,9 @@
         689,
         712,
         859,
-        935,
-        939
+        877,
+        939,
+        943
       ],
       "anchors": [
         "import { makeDiffId, makePlanId, makeResourceLinkId, makeToolId } from './ids';",
@@ -11455,9 +11456,10 @@
         "case 'checkpoint': {",
         "case 'resource_link': {",
         "case 'subagent_update': {",
+        "// [XG-CUSTOM 2026-12-17] P10：base 是 flatten 后的平表；不重跑树结构会把子代理的子工具行拍平丢层级。 ⏎ return normalizeToolStructure(",
         "case 'checkpoint': ⏎ return item;"
       ],
-      "hash": "89877ba569b29d37697fa0fca1297d7c4848c185",
+      "hash": "cc21b9a8809ff80327a78f1df29211a1e42941d5",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
@@ -12480,17 +12482,35 @@
       "note": "packages 定制"
     },
     "packages/plugins/src/agents/impl/xiangwo/acp-transform.ts": {
+      "markers": 3,
+      "lines": [
+        1,
+        19,
+        37
+      ],
+      "anchors": [
+        "import type { SessionUpdate } from '@agentclientprotocol/sdk';",
+        "parentToolCallId?: string;",
+        "if (parentToolCallId) return { ...update, parentToolCallId };"
+      ],
+      "hash": "41d3b1bcd21d6426b3c2f023b08f4bb77949df5d",
+      "origin": "new",
+      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
+      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
+      "note": "项我 agent plugin（CLI 桥 8900）"
+    },
+    "packages/plugins/src/agents/impl/xiangwo/acp-transform.xg.test.ts": {
       "markers": 1,
       "lines": [
         1
       ],
       "anchors": [
-        "import type { SessionUpdate } from '@agentclientprotocol/sdk';"
+        "import { describe, expect, it } from 'vitest';"
       ],
-      "hash": "b73de0ab5922a7ca5c06278541c6b3914003b056",
+      "hash": "c171a716bb8316d4ed15c164e23ea7781a47bace",
       "origin": "new",
-      "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
-      "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
+      "firstCommit": "aa6af38e6|2026-12-17|[XG-CUSTOM 2026-12-17] P10 子代理展开：parentToolCallId 透传到嵌套 tool 行 + subagent_update 保持树结构",
+      "lastCommit": "aa6af38e6|2026-12-17|[XG-CUSTOM 2026-12-17] P10 子代理展开：parentToolCallId 透传到嵌套 tool 行 + subagent_update 保持树结构",
       "note": "项我 agent plugin（CLI 桥 8900）"
     },
     "packages/plugins/src/agents/impl/xiangwo/icon.ts": {
