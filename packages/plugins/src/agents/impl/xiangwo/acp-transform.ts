@@ -16,6 +16,8 @@ type XiangwoMeta = {
     tokens?: number;
     tokenCount?: number;
     nodeType?: 'agent' | 'agent_session' | 'agent_session_fork' | 'human' | 'human_session';
+    /** [XG-CUSTOM 2026-12-17] PD 子代理子工具：挂到父工具/子代理行下（emdash 原生嵌套渲染）。 */
+    parentToolCallId?: string;
   };
 };
 
@@ -27,7 +29,16 @@ function tokenCountOf(meta: NonNullable<NonNullable<XiangwoMeta['xiangwo']>>): n
 export function enrichXiangwoUpdate(update: NormalizedEvent, raw: SessionUpdate): NormalizedEvent {
   if (update.kind !== 'tool_call' && update.kind !== 'tool_update') return update;
   const meta = (raw._meta as XiangwoMeta | null | undefined)?.xiangwo;
-  if (!meta?.subagent) return update;
+  const parentToolCallId =
+    typeof meta?.parentToolCallId === 'string' && meta.parentToolCallId.trim()
+      ? meta.parentToolCallId.trim()
+      : undefined;
+  if (!meta?.subagent) {
+    // [XG-CUSTOM 2026-12-17] 子代理子工具行：PD 用 `_meta.xiangwo.parentToolCallId` 声明父行，
+    //   decode 默认 parentToolCallId=null，这里补回 emdash 原生树结构（展开子代理可见子工具）。
+    if (parentToolCallId) return { ...update, parentToolCallId };
+    return update;
+  }
 
   const tokens = tokenCountOf(meta);
   const model = typeof meta.model === 'string' && meta.model.trim() ? meta.model.trim() : undefined;
@@ -39,7 +50,7 @@ export function enrichXiangwoUpdate(update: NormalizedEvent, raw: SessionUpdate)
       toolCallId: update.toolCallId,
       title: update.title,
       status: update.status,
-      parentToolCallId: update.parentToolCallId,
+      parentToolCallId: parentToolCallId ?? update.parentToolCallId,
       inputSummary: meta.inputSummary ?? update.inputSummary,
       background: meta.background ?? false,
       agentId: meta.agentId,

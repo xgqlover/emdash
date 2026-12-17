@@ -874,7 +874,11 @@ export function foldItem(
           status: mapped,
           ...(event.summary ? { summary: event.summary } : {}),
         };
-        return base.map((it) => (it.id === existing.id ? updated : it));
+        // [XG-CUSTOM 2026-12-17] P10：base 是 flatten 后的平表；不重跑树结构会把子代理的子工具行拍平丢层级。
+        return normalizeToolStructure(
+          base.map((it) => (it.id === existing.id ? updated : it)),
+          turnId
+        );
       }
       const toolCallId = event.toolCallId ?? `subagent:${event.agentId ?? 'unknown'}`;
       const name = event.agentId ?? 'Subagent';
