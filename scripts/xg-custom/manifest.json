@@ -7,9 +7,9 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 585,
-    "markers": 3433,
-    "newFiles": 195,
+    "files": 586,
+    "markers": 3440,
+    "newFiles": 196,
     "modifiedFiles": 390
   },
   "files": {
@@ -2165,28 +2165,32 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-store.ts": {
-      "markers": 8,
+      "markers": 10,
       "lines": [
         14,
         77,
-        343,
-        360,
-        553,
-        704,
-        883,
-        1015
+        139,
+        345,
+        362,
+        565,
+        716,
+        902,
+        1034,
+        1180
       ],
       "anchors": [
         "const ACP_BOOTSTRAP_MAX_CONCURRENT = 3;",
         "import { enrichResourceLinks } from './resource-link-enrichment';",
+        "private lastUnknownPrompt: { promptId: string; signature: string } | null = null;",
         "get supportsQueuedSteer(): boolean {",
         "private async _runBootstrapGated(mode?: 'resume' | 'fresh'): Promise<void> {",
         "const detail = (() => {",
         "const applied = this.chatState.transcript.applyPage(enrichResourceLinks(history.data));",
         "if (shouldCancelActiveTurn && typeof this.session?.steerQueuedPrompt === 'function') {",
-        "let iterations = 0;"
+        "let iterations = 0;",
+        "function promptSignature(text: string, attachmentIds: readonly string[]): string {"
       ],
-      "hash": "4e7f9a6be4f6247b159818efe52531419b592135",
+      "hash": "14d47794f39e1aed195dee9a36c1a070c9235d2a",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -9853,14 +9857,16 @@
       "note": "项我球 orb（球壳 + 聊天/图片网格渲染）"
     },
     "apps/emdash-desktop/src/renderer/tests/browser/acp-chat-store-submission.test.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        741
+        741,
+        786
       ],
       "anchors": [
-        "it('steers a queued prompt while working and falls back to cancel when unsupported', async () => {"
+        "it('steers a queued prompt while working and falls back to cancel when unsupported', async () => {",
+        "it('reuses the same promptId when retrying an unconfirmed submission with identical content', async () => {"
       ],
-      "hash": "49ea6560b84963d65726257bcd7c6a6ea3465491",
+      "hash": "cd960c258dea88d8cf8530c877a5149fe538c960",
       "origin": "modified",
       "firstCommit": "27914874a|2026-12-17|[XG-CUSTOM 2026-12-17] P11 队列立即发送接 /steer：steerQueuedPrompt 契约/runtime/UI，不先 cancelTurn",
       "lastCommit": "27914874a|2026-12-17|[XG-CUSTOM 2026-12-17] P11 队列立即发送接 /steer：steerQueuedPrompt 契约/runtime/UI，不先 cancelTurn",
@@ -11683,6 +11689,20 @@
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
       "note": "packages 定制"
     },
+    "packages/core/src/runtimes/acp/node/runtime/prompt-idempotency.xg.test.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { describe, expect, it } from 'vitest';"
+      ],
+      "hash": "20d07885d2b2ea157a0aaaab734955ec1bd2f614",
+      "origin": "new",
+      "firstCommit": "4e27325e8|2026-12-17|[XG-CUSTOM 2026-12-17] P14 幂等：promptId 作 ACP idempotencyKey，丢确认同内容重发复用 promptId",
+      "lastCommit": "4e27325e8|2026-12-17|[XG-CUSTOM 2026-12-17] P14 幂等：promptId 作 ACP idempotencyKey，丢确认同内容重发复用 promptId",
+      "note": "packages 定制"
+    },
     "packages/core/src/runtimes/acp/node/runtime/runtime.ts": {
       "markers": 3,
       "lines": [
@@ -11840,30 +11860,35 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/session/cell.test.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        606
+        162,
+        224,
+        610
       ],
       "anchors": [
+        "// [XG-CUSTOM 2026-12-17] P14：promptId 同时作为 ACP idempotencyKey 下发 ⏎ expect(agent.prompt).toHaveBeenCalledWith({",
         "it('steers a queued prompt into the active PD turn without cancelling', async () => {"
       ],
-      "hash": "d2c984d25141c20234c92684c464c3e8397a93c2",
+      "hash": "36a29d9c2b539010b92af1686f29a22876bd7b1d",
       "origin": "modified",
       "firstCommit": "27914874a|2026-12-17|[XG-CUSTOM 2026-12-17] P11 队列立即发送接 /steer：steerQueuedPrompt 契约/runtime/UI，不先 cancelTurn",
       "lastCommit": "27914874a|2026-12-17|[XG-CUSTOM 2026-12-17] P11 队列立即发送接 /steer：steerQueuedPrompt 契约/runtime/UI，不先 cancelTurn",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/session/cell.ts": {
-      "markers": 2,
+      "markers": 3,
       "lines": [
         115,
-        329
+        329,
+        679
       ],
       "anchors": [
         "get agent(): SessionCellDeps['agent'] {",
-        "async steerQueuedPrompt("
+        "async steerQueuedPrompt(",
+        "idempotencyKey: prompt.id,"
       ],
-      "hash": "095572f16337c5ca724376212b06861cefe14dc5",
+      "hash": "7063bbf3dbd50488bcb2fbb3848eaad726bca474",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
