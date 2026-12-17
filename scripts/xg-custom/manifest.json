@@ -7,9 +7,9 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 579,
-    "markers": 3407,
-    "newFiles": 191,
+    "files": 582,
+    "markers": 3408,
+    "newFiles": 194,
     "modifiedFiles": 388
   },
   "files": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "24c3148438b3428bc90a7a3dd68aeac02296faa2",
+      "hash": "02d85d7eda024b60bdf689d92310a6f7622696fe",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5125,6 +5125,34 @@
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "note": "中文化（变更面板 / PR 区块 / diff 工具条）"
     },
+    "apps/emdash-desktop/src/core/features/source-control/contributions/browser/changes-panel-pd-checkpoints.test.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { describe, expect, it } from 'vitest';"
+      ],
+      "hash": "aa670ed79034d797d3b10072421354fd862ba1ba",
+      "origin": "new",
+      "firstCommit": "7069b54cb|2026-12-17|[XG-CUSTOM 2026-12-20] Changes 面板加「PD 检查点」快捷入口：/diff 与 /undo 预览送回当前 ACP 对话",
+      "lastCommit": "7069b54cb|2026-12-17|[XG-CUSTOM 2026-12-20] Changes 面板加「PD 检查点」快捷入口：/diff 与 /undo 预览送回当前 ACP 对话",
+      "note": "中文化（变更面板 / PR 区块 / diff 工具条）"
+    },
+    "apps/emdash-desktop/src/core/features/source-control/contributions/browser/changes-panel-pd-checkpoints.ts": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import type { AcpChatStore } from '@core/features/conversations/browser/acp/acp-chat-store';"
+      ],
+      "hash": "6c47e19b9f06177327e6170fc91551f99d372df7",
+      "origin": "new",
+      "firstCommit": "7069b54cb|2026-12-17|[XG-CUSTOM 2026-12-20] Changes 面板加「PD 检查点」快捷入口：/diff 与 /undo 预览送回当前 ACP 对话",
+      "lastCommit": "7069b54cb|2026-12-17|[XG-CUSTOM 2026-12-20] Changes 面板加「PD 检查点」快捷入口：/diff 与 /undo 预览送回当前 ACP 对话",
+      "note": "中文化（变更面板 / PR 区块 / diff 工具条）"
+    },
     "apps/emdash-desktop/src/core/features/source-control/contributions/browser/changes-panel.tsx": {
       "markers": 5,
       "lines": [
@@ -6331,14 +6359,14 @@
         2,
         17,
         26,
-        47,
-        159,
-        251,
-        466,
-        1074,
-        1197,
-        2214,
-        2603
+        46,
+        158,
+        250,
+        465,
+        1073,
+        1196,
+        2209,
+        2598
       ],
       "anchors": [
         "// 顺序：显式覆盖 → 解析器缓存（services/xg-dot-base 探到后写）→ ZeroTier 地址。 ⏎ try {",
@@ -6353,7 +6381,7 @@
         "function WorkspaceCard() {",
         "function CardsPanel() {"
       ],
-      "hash": "cf3bca8b3e2770a54bd23c55cef8e90937b1de84",
+      "hash": "60f065948fa1e8ffb726f68d52b1f62d904b5a55",
       "origin": "new",
       "firstCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
       "lastCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
@@ -7058,7 +7086,7 @@
       "note": "renderer/main 侧定制"
     },
     "apps/emdash-desktop/src/entry/preload.ts": {
-      "markers": 11,
+      "markers": 10,
       "lines": [
         35,
         37,
@@ -7069,8 +7097,7 @@
         60,
         83,
         105,
-        110,
-        114
+        110
       ],
       "anchors": [
         "captureCurrentTab: () => ipcRenderer.invoke('xiangwo:capture-current-tab'),",
@@ -7082,10 +7109,9 @@
         "callback: (",
         "onXiangwoOrbMsg: (",
         "taskSpaceList: () => ipcRenderer.invoke('xiangwo:task-space-list'),",
-        "resolveXiangwoChatUrl: () => ipcRenderer.invoke('xiangwo:resolve-chat-url'),",
-        "herdrState: () => ipcRenderer.invoke('xiangwo:herdr-state'),"
+        "resolveXiangwoChatUrl: () => ipcRenderer.invoke('xiangwo:resolve-chat-url'),"
       ],
-      "hash": "b0ab62415b575462c816bd34389cc14e3e1e45e6",
+      "hash": "f83fb555cbb8c569580a4bcfaa3edced23076a6c",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -8114,45 +8140,43 @@
       "note": "禁用自动更新（fork 不许被上游覆盖）"
     },
     "apps/emdash-desktop/src/main/host/window.ts": {
-      "markers": 31,
+      "markers": 30,
       "lines": [
         2,
         17,
         19,
-        44,
-        214,
-        218,
-        269,
-        339,
-        371,
-        373,
-        379,
-        411,
-        417,
-        432,
-        503,
-        525,
-        546,
-        571,
-        575,
-        583,
-        589,
-        626,
-        633,
-        643,
-        681,
-        720,
-        761,
-        799,
-        839,
-        878,
-        934
+        169,
+        173,
+        224,
+        294,
+        326,
+        328,
+        334,
+        366,
+        372,
+        387,
+        458,
+        480,
+        501,
+        526,
+        530,
+        538,
+        544,
+        581,
+        588,
+        598,
+        636,
+        675,
+        716,
+        754,
+        794,
+        833,
+        889
       ],
       "anchors": [
         "import { spawn } from 'node:child_process';",
         "import { createXiangwoOrbWindow } from './xiangwo-orb';",
         "// [XG-CUSTOM] 项我球/浮窗的聊天地址解析（渲染进程不猜主机；规则见该文件头） ⏎ import {",
-        "const HERDR_PY =",
         "let xiangwoFloatingWindow: BrowserWindow | null = null;",
         "const CDP_BASE = 'http://127.0.0.1:9222';",
         "type XiangwoPageInfo = { id: string; title: string; url: string };",
@@ -8180,7 +8204,7 @@
         "let t8Window: BrowserWindow | null = null;",
         "2026-10-12] 把主窗**只在用户看不见它时**提上来，且**绝不抢焦点**。"
       ],
-      "hash": "57ae377510ec50be29e86a0f2d4e8d912e4bcea5",
+      "hash": "e925ec78c12bec341084b984b1e1f452c9c64d7c",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -10742,6 +10766,20 @@
       "origin": "modified",
       "firstCommit": "bfdda0318|2026-12-08|[XG-CUSTOM 2026-12-08] 聊天窗复制：选区存活期间不卸载行 + 读屏镜像退出选区",
       "lastCommit": "7faf96162|2026-11-29|feat(chat-ui): 流式更新不再毁掉选区——有活动选区时跳过行内重排",
+      "note": "packages 定制"
+    },
+    "packages/chat-ui/src/checkpoint.contract.test.tsx": {
+      "markers": 1,
+      "lines": [
+        1
+      ],
+      "anchors": [
+        "import { DEFAULT_THEME } from '@core/theme';"
+      ],
+      "hash": "0c88ddd406cf1ca44a99db1fe79b3d24999030b1",
+      "origin": "new",
+      "firstCommit": "ec930bd88|2026-12-17|[XG-CUSTOM 2026-12-20] checkpoint 行加「看 diff / 撤销本轮」动作：宿主提交 /diff 与 /undo 预览命令",
+      "lastCommit": "ec930bd88|2026-12-17|[XG-CUSTOM 2026-12-20] checkpoint 行加「看 diff / 撤销本轮」动作：宿主提交 /diff 与 /undo 预览命令",
       "note": "packages 定制"
     },
     "packages/chat-ui/src/commands.ts": {
