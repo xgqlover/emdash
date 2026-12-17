@@ -159,8 +159,10 @@ describe('SessionCell prompts', () => {
     agent.prompt = vi.fn().mockResolvedValue({ stopReason: 'end_turn' });
     const result = await cell.prompt({ text: 'hello' });
     expect(result).toEqual({ success: true, data: { queued: false } });
+    // [XG-CUSTOM 2026-12-17] P14：promptId 同时作为 ACP idempotencyKey 下发
     expect(agent.prompt).toHaveBeenCalledWith({
       sessionId: 'session-1',
+      idempotencyKey: expect.any(String),
       prompt: [{ type: 'text', text: 'hello' }],
     });
     const history = cell.history();
@@ -219,8 +221,10 @@ describe('SessionCell prompts', () => {
     expect(cell.transcript.agents).toMatchObject([{ agentId: 'agent-1', status: 'failed' }]);
     expect(cell.sessionState.backgroundAgentCount).toBe(0);
     expect(cell.sessionState.queuedPrompts).toHaveLength(0);
+    // [XG-CUSTOM 2026-12-17] P14：promptId 同时作为 ACP idempotencyKey 下发
     expect(agent.prompt).toHaveBeenCalledWith({
       sessionId: 'session-1',
+      idempotencyKey: expect.any(String),
       prompt: [{ type: 'text', text: 'queued' }],
     });
   });

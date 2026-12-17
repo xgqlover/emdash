@@ -136,6 +136,8 @@ export class AcpChatStore {
   }
   draftAttachments: AcpPromptAttachment[] = [];
   unconfirmedPromptIds: string[] = [];
+  // [XG-CUSTOM 2026-12-17] P14：丢确认后同内容重发复用同一 promptId，配合 ACP idempotencyKey 防重复落库。
+  private lastUnknownPrompt: { promptId: string; signature: string } | null = null;
 
   private _view: ChatView | null = null;
   private _bootstrapped = false;
@@ -466,7 +468,14 @@ export class AcpChatStore {
       return;
     const promptAttachments = attachments.map((attachment) => attachment.ref);
     const submissionSequence = ++this._submissionSequence;
-    const promptId = crypto.randomUUID();
+    const signature = promptSignature(
+      text,
+      promptAttachments.map((attachment) => attachment.id)
+    );
+    const promptId =
+      this.lastUnknownPrompt?.signature === signature
+        ? this.lastUnknownPrompt.promptId
+        : crypto.randomUUID();
     let optimisticId: string | undefined;
     this.composerModel.clear();
     this.draftAttachments = [];
@@ -484,7 +493,10 @@ export class AcpChatStore {
     }
 
     void this._submitPrompt(promptId, text, promptAttachments, hiddenContext).then((outcome) => {
-      if (outcome === 'accepted') onAccepted?.();
+      if (outcome === 'accepted') {
+        if (this.lastUnknownPrompt?.promptId === promptId) this.lastUnknownPrompt = null;
+        onAccepted?.();
+      }
       if (outcome !== 'rejected') return;
       runInAction(() => {
         if (this._disposed || submissionSequence !== this._submissionSequence) return;
@@ -866,6 +878,13 @@ export class AcpChatStore {
         if (this._disposed) return 'unknown';
         runInAction(() => {
           this.unconfirmedPromptIds = [...this.unconfirmedPromptIds, error.promptId];
+          this.lastUnknownPrompt = {
+            promptId: error.promptId,
+            signature: promptSignature(
+              text,
+              attachments.map((attachment) => attachment.id)
+            ),
+          };
           this._syncMessageCount();
         });
         return 'unknown';
@@ -1140,6 +1159,12 @@ export class AcpChatStore {
         }
       }
       this.unconfirmedPromptIds = this.unconfirmedPromptIds.filter((id) => !accepted.has(id));
+      if (
+        this.lastUnknownPrompt &&
+        !this.unconfirmedPromptIds.includes(this.lastUnknownPrompt.promptId)
+      ) {
+        this.lastUnknownPrompt = null;
+      }
     }
     const committedCount = state.displayTurns.reduce((count, turn) => count + turn.items.length, 0);
     const activeCount = state.activeTurnSnapshot?.items.length ?? 0;
@@ -1150,6 +1175,11 @@ export class AcpChatStore {
   private _toastError(title: string, error: unknown): void {
     toast.error(title, { description: error instanceof Error ? error.message : undefined });
   }
+}
+
+// [XG-CUSTOM 2026-12-17] P14：同内容重试判定（文本 + 附件 id；附件内容变化也会换 key）。
+function promptSignature(text: string, attachmentIds: readonly string[]): string {
+  return `${text}\u0000${attachmentIds.join(",")}`;
 }
 
 function toPendingAttachment(attachment: AcpPromptAttachment): ChatImageAttachment {

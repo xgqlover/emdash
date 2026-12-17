@@ -676,6 +676,8 @@ export class SessionCell {
         : '';
       const promptRequest = {
         sessionId: this.acpSessionId,
+        // [XG-CUSTOM 2026-12-17] P14：ACP 原生 idempotencyKey = promptId；PD 按它稳定 runId/durable requestId 去重。
+        idempotencyKey: prompt.id,
         prompt: [
           ...(await Promise.all(
             resolvedAttachments.map(async (attachment) => {

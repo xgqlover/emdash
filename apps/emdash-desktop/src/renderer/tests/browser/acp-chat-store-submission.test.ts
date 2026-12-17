@@ -783,6 +783,33 @@ describe('AcpChatStore prompt submission', () => {
     }
   });
 
+  // [XG-CUSTOM 2026-12-17] P14：丢确认后同内容重发复用同一 promptId；改了内容则换新 id。
+  it('reuses the same promptId when retrying an unconfirmed submission with identical content', async () => {
+    const ids: string[] = [];
+    let attempt = 0;
+    const sendPrompt = vi.fn(async (_prompt, _placement, promptId: string) => {
+      ids.push(promptId);
+      if (attempt++ === 0) {
+        throw new AcpPromptDeliveryUnknownError(promptId, new Error('lost ack'));
+      }
+      return { success: true as const, data: { queued: false } };
+    });
+    const store = createStore(idleState(), sendPrompt);
+    try {
+      store.submitPrompt('same text');
+      await vi.waitFor(() => expect(sendPrompt).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(store.unconfirmedPromptIds).toHaveLength(1));
+      store.submitPrompt('same text');
+      await vi.waitFor(() => expect(sendPrompt).toHaveBeenCalledTimes(2));
+      expect(ids[1]).toBe(ids[0]);
+      store.submitPrompt('changed text');
+      await vi.waitFor(() => expect(sendPrompt).toHaveBeenCalledTimes(3));
+      expect(ids[2]).not.toBe(ids[0]);
+    } finally {
+      store.dispose();
+    }
+  });
+
   it('clears draft text and attachments on submit', async () => {
     const sendPrompt = vi.fn(async () => ({ success: true, data: { queued: false } }));
     const store = createStore(idleState(), sendPrompt);
