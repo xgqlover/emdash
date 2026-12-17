@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 585,
-    "markers": 3427,
+    "markers": 3433,
     "newFiles": 195,
     "modifiedFiles": 390
   },
@@ -2020,56 +2020,57 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx": {
-      "markers": 54,
+      "markers": 55,
       "lines": [
-        18,
-        20,
-        39,
-        72,
-        76,
-        86,
-        90,
-        97,
-        101,
-        108,
-        209,
-        245,
-        249,
-        290,
-        344,
-        349,
-        392,
-        398,
-        452,
-        491,
-        528,
-        538,
-        540,
-        547,
+        19,
+        21,
+        40,
+        73,
+        77,
+        87,
+        91,
+        98,
+        102,
+        109,
+        210,
+        246,
+        250,
+        291,
+        345,
+        350,
+        393,
+        399,
+        453,
+        492,
+        529,
+        539,
+        541,
         548,
-        552,
-        595,
-        629,
-        654,
-        734,
-        739,
-        746,
-        748,
-        751,
-        754,
+        549,
+        553,
+        596,
+        630,
+        655,
+        735,
+        740,
+        747,
+        749,
+        752,
         755,
-        758,
-        779,
-        794,
-        876,
-        894,
-        898,
-        919,
-        940,
-        1065,
-        1132,
-        1139,
-        1144,
+        756,
+        759,
+        780,
+        795,
+        877,
+        895,
+        899,
+        920,
+        941,
+        1066,
+        1133,
+        1140,
+        1145,
+        1146,
         1172,
         1183,
         1240,
@@ -2127,7 +2128,7 @@
         "{agent?.name ?? '此 agent'} 需要你登录。 ⏎ </span>",
         "onClick={() => viewRef.current?.scrollToBottom({ behavior: 'smooth' })}"
       ],
-      "hash": "62d1e79b2320b9918317f27ae209103f76bf9f04",
+      "hash": "e0730a780e002e81751002ec9d5a5859ecb491cd",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5138,41 +5139,48 @@
       "note": "中文化（变更面板 / PR 区块 / diff 工具条）"
     },
     "apps/emdash-desktop/src/core/features/source-control/contributions/browser/changes-panel-pd-checkpoints.test.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        1
+        1,
+        30
       ],
       "anchors": [
-        "import { describe, expect, it } from 'vitest';"
+        "import { describe, expect, it } from 'vitest';",
+        "describe('collectRecentCheckpoints', () => {"
       ],
-      "hash": "aa670ed79034d797d3b10072421354fd862ba1ba",
+      "hash": "ddb6dcb6c2305c9d51eb60f74afa7c1b87c302d0",
       "origin": "new",
       "firstCommit": "7069b54cb|2026-12-17|[XG-CUSTOM 2026-12-20] Changes 面板加「PD 检查点」快捷入口：/diff 与 /undo 预览送回当前 ACP 对话",
       "lastCommit": "7069b54cb|2026-12-17|[XG-CUSTOM 2026-12-20] Changes 面板加「PD 检查点」快捷入口：/diff 与 /undo 预览送回当前 ACP 对话",
       "note": "中文化（变更面板 / PR 区块 / diff 工具条）"
     },
     "apps/emdash-desktop/src/core/features/source-control/contributions/browser/changes-panel-pd-checkpoints.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        1
+        1,
+        20,
+        61
       ],
       "anchors": [
-        "import type { AcpChatStore } from '@core/features/conversations/browser/acp/acp-chat-store';"
+        "import type { AcpChatStore } from '@core/features/conversations/browser/acp/acp-chat-store';",
+        "export type RecentCheckpointRow = {",
+        "export type CheckpointAction = 'diff' | 'undo' | 'restore' | 'confirm' | 'cancel';"
       ],
-      "hash": "6c47e19b9f06177327e6170fc91551f99d372df7",
+      "hash": "bae8fd060afe65529d65fd584e47054b7db69a6a",
       "origin": "new",
       "firstCommit": "7069b54cb|2026-12-17|[XG-CUSTOM 2026-12-20] Changes 面板加「PD 检查点」快捷入口：/diff 与 /undo 预览送回当前 ACP 对话",
       "lastCommit": "7069b54cb|2026-12-17|[XG-CUSTOM 2026-12-20] Changes 面板加「PD 检查点」快捷入口：/diff 与 /undo 预览送回当前 ACP 对话",
       "note": "中文化（变更面板 / PR 区块 / diff 工具条）"
     },
     "apps/emdash-desktop/src/core/features/source-control/contributions/browser/changes-panel.tsx": {
-      "markers": 5,
+      "markers": 6,
       "lines": [
         38,
         50,
         201,
-        316,
-        318
+        202,
+        393,
+        395
       ],
       "anchors": [
         "import { acpChatRegistry } from '@core/features/conversations/browser/acp/acp-chat-registry';",
@@ -5181,7 +5189,7 @@
         "<PdCheckpointBar taskId={taskId} taskView={taskView} />",
         "<XgConsoleSection />"
       ],
-      "hash": "5b98d63c8476ab8a0970e054ffc789824c68487d",
+      "hash": "bb62c4794bfadf2336d9e43cfeccc717ca417790",
       "origin": "modified",
       "firstCommit": "217a41909|2026-09-29|[XG-CUSTOM] 变更面板/PR 区块/任务标题栏中文化",
       "lastCommit": "217a41909|2026-09-29|[XG-CUSTOM] 变更面板/PR 区块/任务标题栏中文化",
@@ -10802,7 +10810,7 @@
       "anchors": [
         "import { DEFAULT_THEME } from '@core/theme';"
       ],
-      "hash": "0c88ddd406cf1ca44a99db1fe79b3d24999030b1",
+      "hash": "2519a3432d891bbfd7956376a00f60126e95acbe",
       "origin": "new",
       "firstCommit": "ec930bd88|2026-12-17|[XG-CUSTOM 2026-12-20] checkpoint 行加「看 diff / 撤销本轮」动作：宿主提交 /diff 与 /undo 预览命令",
       "lastCommit": "ec930bd88|2026-12-17|[XG-CUSTOM 2026-12-20] checkpoint 行加「看 diff / 撤销本轮」动作：宿主提交 /diff 与 /undo 预览命令",
@@ -10821,7 +10829,7 @@
         "onOpenMcpApp?: (arg: { appId: string; itemId: string }) => void;",
         "onCheckpointAction?: (arg: {"
       ],
-      "hash": "c7be6b390294cf7088810fc6044200e4e254aaff",
+      "hash": "a2c2b32af25c7e2baf0154d698a8dca4bfdf966b",
       "origin": "modified",
       "firstCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
       "lastCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
@@ -10856,15 +10864,17 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/components/rows/checkpoint/checkpoint.def.tsx": {
-      "markers": 2,
+      "markers": 3,
       "lines": [
         12,
-        15
+        15,
+        99
       ],
       "anchors": [
-        "type CheckpointItem = Extract<TranscriptItem, { kind: 'checkpoint' }>;"
+        "type CheckpointItem = Extract<TranscriptItem, { kind: 'checkpoint' }>;",
+        "const [confirming, setConfirming] = createSignal(false);"
       ],
-      "hash": "b1c3768bd097fc4c041f410eaa48fa087f3da6cf",
+      "hash": "dd53d1799d49ce225b61f8002614467de7af4a77",
       "origin": "new",
       "firstCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
       "lastCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
