@@ -39,7 +39,7 @@ import { useTaskViewContext } from '@core/features/tasks/contributions/browser/t
 import { acpChatRegistry } from '@core/features/conversations/browser/acp/acp-chat-registry';
 import { conversationIdFromTabResource } from '@core/features/conversations/api/browser/fork-conversation';
 import type { TaskComposition } from '@core/features/workbench/api/browser/task-composition';
-import { pickCheckpointChatTarget } from './changes-panel-pd-checkpoints';
+import { collectRecentCheckpoints, pickCheckpointChatTarget, type RecentCheckpointRow } from './changes-panel-pd-checkpoints';
 import { taskPanelLayoutsMemento } from '@core/features/tasks/contributions/mementos';
 import {
   useTaskComposition,
@@ -198,8 +198,8 @@ export const ChangesPanel = observer(function ChangesPanel() {
  * only at group mount, so the Group is keyed by the combination — sibling
  * bodies remounting on any toggle is the accepted cost.
  */
-// [XG-CUSTOM 2026-12-20] 右栏「PD 检查点」快捷入口：把 /diff 或 /undo 预览送回当前 ACP 对话；
-//   恢复仍走对话里 /undo 预览 + /undo --yes，不在这里直接动盘。
+// [XG-CUSTOM 2026-12-20] 右栏「PD 检查点」快捷入口：把 /diff /undo /restore 预览送回当前 ACP 对话；
+//   [XG-CUSTOM 2026-12-17] P12：补检查点列表选择 + 确认/取消按钮；仍然先预览、二次确认才动盘。
 const PdCheckpointBar = observer(function PdCheckpointBar({
   taskId,
   taskView,
@@ -208,42 +208,119 @@ const PdCheckpointBar = observer(function PdCheckpointBar({
   taskView: TaskComposition;
 }) {
   const { toast } = useToast();
+  const [listOpen, setListOpen] = useState(false);
+  const [checkpoints, setCheckpoints] = useState<RecentCheckpointRow[]>([]);
+  const [pendingPreview, setPendingPreview] = useState<string | null>(null);
   const entries = [...(acpChatRegistry.getAll(taskId)?.entries() ?? [])] as Array<[string, NonNullable<ReturnType<typeof acpChatRegistry.get>>]>;
   const activeTab = taskView.activePane?.resolvedTabs.find((candidate) => candidate.isActive);
   const activeId = conversationIdFromTabResource(activeTab?.resource);
   const target = pickCheckpointChatTarget(activeId, entries);
 
-  const send = (command: string, label: string) => {
+  const send = (command: string, label: string, nextPending?: string | null) => {
     if (!target) return;
     target.store.submitPrompt(command, []);
     taskView.paneLayout.open('acp-chat', { conversationId: target.conversationId }, { preview: false });
+    if (nextPending !== undefined) setPendingPreview(nextPending);
     toast(`已发送 ${label} 到对话`);
   };
 
+  const toggleList = () => {
+    if (!target) return;
+    if (!listOpen) setCheckpoints(collectRecentCheckpoints(target.store));
+    setListOpen((open) => !open);
+  };
+
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-3 py-2 text-xs">
-      <span className="font-medium">PD 检查点</span>
-      <Button
-        variant="secondary"
-        size="sm"
-        type="button"
-        disabled={!target}
-        onClick={() => send('/diff', '最近检查点 diff')}
-      >
-        看最近 diff
-      </Button>
-      <Button
-        variant="secondary"
-        size="sm"
-        type="button"
-        disabled={!target}
-        onClick={() => send('/undo', '撤销上一轮预览')}
-      >
-        撤销上一轮…
-      </Button>
-      <span className="text-fg-muted">
-        {target ? '在对话里确认 /undo --yes' : '打开 ACP 对话后可用'}
-      </span>
+    <div className="border-b border-border-subtle">
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
+        <span className="font-medium">PD 检查点</span>
+        <Button
+          variant="secondary"
+          size="sm"
+          type="button"
+          disabled={!target}
+          onClick={() => send('/diff', '最近检查点 diff')}
+        >
+          看最近 diff
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          type="button"
+          disabled={!target}
+          onClick={toggleList}
+        >
+          {listOpen ? '收起列表' : '检查点列表'}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          type="button"
+          disabled={!target}
+          onClick={() => send('/undo', '撤销上一轮预览', 'latest')}
+        >
+          撤销上一轮…
+        </Button>
+        {pendingPreview && (
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              type="button"
+              onClick={() => send('/undo --yes', '确认恢复', null)}
+            >
+              确认恢复
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              type="button"
+              onClick={() => send('/undo --no', '取消恢复', null)}
+            >
+              取消
+            </Button>
+          </>
+        )}
+        <span className="text-fg-muted">
+          {target ? '先预览，再点确认恢复（仍由 PD 二次确认）' : '打开 ACP 对话后可用'}
+        </span>
+      </div>
+      {listOpen && (
+        <div className="space-y-1 px-3 pb-2 text-xs">
+          {checkpoints.length > 0 ? (
+            checkpoints.map((cp) => (
+              <div key={cp.checkpointId} className="flex items-center gap-2">
+                <span className="font-mono">{cp.checkpointId.slice(0, 8)}</span>
+                <span className="text-fg-muted">
+                  {cp.files} 个文件 +{cp.added}/−{cp.removed}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={() => send(`/diff ${cp.checkpointId}`, '检查点 diff')}
+                >
+                  看 diff
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={() =>
+                    send(`/restore ${cp.checkpointId}`, '恢复到此检查点预览', cp.checkpointId)
+                  }
+                >
+                  恢复到此…
+                </Button>
+              </div>
+            ))
+          ) : (
+            <span className="text-fg-muted">
+              当前对话暂无检查点记录（可先用 /undo list 查看 PD 侧列表）
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 });

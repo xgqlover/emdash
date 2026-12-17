@@ -5,7 +5,7 @@ import { layoutBlockStack } from '@core/layout/block-stack';
 import type { Block, InlineRun } from '@core/markdown/document';
 import { defineUnit } from '@core/units';
 import { vars } from '@styles/theme.css';
-import { Show, createMemo } from 'solid-js';
+import { Show, createMemo, createSignal } from 'solid-js';
 import type { TranscriptItem } from '@/model';
 
 /**
@@ -96,13 +96,17 @@ export const checkpointUnitDef = defineUnit<CheckpointItem, Record<string, never
       return ctx ? layoutBlockStack(blocks(props.data), ctx, { isCollapsed: ctx.isCollapsed }) : null;
     });
     const canAct = () => Boolean(props.data.checkpointId && commands().onCheckpointAction);
-    const act = (action: 'diff' | 'undo', event: MouseEvent) => {
+    // [XG-CUSTOM 2026-12-17] P12：撤销/恢复先发预览，再在行内给确认/取消（仍然由 PD 二次确认才动盘）。
+    const [confirming, setConfirming] = createSignal(false);
+    const act = (action: 'diff' | 'undo' | 'restore' | 'confirm' | 'cancel', event: MouseEvent) => {
       event.stopPropagation();
       commands().onCheckpointAction?.({
         itemId: props.data.id,
         checkpointId: props.data.checkpointId,
         action,
       });
+      if (action === 'undo' || action === 'restore') setConfirming(true);
+      if (action === 'confirm' || action === 'cancel') setConfirming(false);
     };
     const buttonStyle = {
       background: 'transparent',
@@ -121,9 +125,20 @@ export const checkpointUnitDef = defineUnit<CheckpointItem, Record<string, never
           <Show when={stack()}>{(node) => <BlockStackView node={node()} />}</Show>
         </div>
         <Show when={canAct()}>
-          <div style={{ display: 'flex', gap: '6px', 'margin-top': '4px' }}>
-            <button type="button" title="看本轮检查点 diff" onClick={(e) => act('diff', e)} style={buttonStyle}>看 diff</button>
-            <button type="button" title="预览撤销本轮文件改动（仍需 /undo --yes 确认）" onClick={(e) => act('undo', e)} style={buttonStyle}>撤销本轮</button>
+          <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '6px', 'margin-top': '4px' }}>
+            <Show
+              when={confirming()}
+              fallback={(
+                <>
+                  <button type="button" title="看本轮检查点 diff" onClick={(e) => act('diff', e)} style={buttonStyle}>看 diff</button>
+                  <button type="button" title="预览撤销本轮文件改动（仍需二次确认）" onClick={(e) => act('undo', e)} style={buttonStyle}>撤销本轮</button>
+                  <button type="button" title="预览恢复到此检查点之前（仍需二次确认）" onClick={(e) => act('restore', e)} style={buttonStyle}>恢复到此…</button>
+                </>
+              )}
+            >
+              <button type="button" title="确认执行上一条恢复预览（5 分钟内有效，/undo --yes）" onClick={(e) => act('confirm', e)} style={buttonStyle}>确认执行</button>
+              <button type="button" title="取消本次恢复（文件不会改动，/undo --no）" onClick={(e) => act('cancel', e)} style={buttonStyle}>取消</button>
+            </Show>
           </div>
         </Show>
       </div>

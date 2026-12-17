@@ -76,7 +76,7 @@ export type ChatCommands = {
   onCheckpointAction?: (arg: {
     itemId: string;
     checkpointId: string;
-    action: 'diff' | 'undo';
+    action: 'diff' | 'undo' | 'restore' | 'confirm' | 'cancel';
   }) => void;
 
   /**

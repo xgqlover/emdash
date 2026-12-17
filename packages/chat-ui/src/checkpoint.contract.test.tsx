@@ -50,25 +50,43 @@ const checkpointItem = {
 };
 
 describe('checkpoint actions contract', () => {
-  it('renders diff/undo buttons and forwards the checkpoint id to the host', async () => {
+  it('renders diff/undo/restore and a local confirm/cancel step', async () => {
     const onCheckpointAction = vi.fn();
     const host = mount([checkpointItem as unknown as ChatItem], { onCheckpointAction });
     await nextPaint();
     const diff = host.querySelector('button[title="看本轮检查点 diff"]') as HTMLButtonElement | null;
     const undo = host.querySelector('button[title*="预览撤销本轮文件改动"]') as HTMLButtonElement | null;
+    const restore = host.querySelector('button[title*="预览恢复到此检查点之前"]') as HTMLButtonElement | null;
     expect(diff).not.toBeNull();
     expect(undo).not.toBeNull();
+    expect(restore).not.toBeNull();
     diff!.click();
     undo!.click();
-    expect(onCheckpointAction).toHaveBeenNthCalledWith(1, {
-      itemId: 'cp-row-1',
-      checkpointId: '11111111-2222-3333-4444-555555555555',
-      action: 'diff',
-    });
-    expect(onCheckpointAction).toHaveBeenNthCalledWith(2, {
-      itemId: 'cp-row-1',
-      checkpointId: '11111111-2222-3333-4444-555555555555',
-      action: 'undo',
-    });
+    await nextPaint();
+    const confirm = host.querySelector('button[title*="确认执行上一条恢复预览"]') as HTMLButtonElement | null;
+    expect(confirm).not.toBeNull();
+    confirm!.click();
+    await nextPaint();
+    expect(host.querySelector('button[title*="确认执行上一条恢复预览"]')).toBeNull();
+    const restoreAfter = host.querySelector('button[title*="预览恢复到此检查点之前"]') as HTMLButtonElement | null;
+    expect(restoreAfter).not.toBeNull();
+    restoreAfter!.click();
+    await nextPaint();
+    const cancel = host.querySelector('button[title*="取消本次恢复"]') as HTMLButtonElement | null;
+    expect(cancel).not.toBeNull();
+    cancel!.click();
+    expect(onCheckpointAction.mock.calls.map(([arg]) => arg.action)).toEqual([
+      'diff',
+      'undo',
+      'confirm',
+      'restore',
+      'cancel',
+    ]);
+    for (const [arg] of onCheckpointAction.mock.calls) {
+      expect(arg).toMatchObject({
+        itemId: 'cp-row-1',
+        checkpointId: '11111111-2222-3333-4444-555555555555',
+      });
+    }
   });
 });
