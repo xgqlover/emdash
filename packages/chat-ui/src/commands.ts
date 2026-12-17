@@ -69,6 +69,17 @@ export type ChatCommands = {
   onForkMessage?: (arg: { itemId: string; role: string }) => void;
 
   /**
+   * [XG-CUSTOM 2026-12-20] 文件检查点行的操作按钮：看 diff / 撤销预览。
+   * Host 负责把它们翻成 ACP 斜杠命令（`/diff <id>` / `/undo <id>`）；
+   * 恢复仍走 `/undo` 预览 + `/undo --yes` 二次确认，不在这里直接改盘。
+   */
+  onCheckpointAction?: (arg: {
+    itemId: string;
+    checkpointId: string;
+    action: 'diff' | 'undo';
+  }) => void;
+
+  /**
    * Called when the user clicks an image attachment thumbnail inside a user
    * message bubble.
    */

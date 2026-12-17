@@ -1,3 +1,4 @@
+import { useCommands } from '@components/contexts/CommandsContext';
 import { BlockStackView } from '@components/primitives/BlockStackView';
 import { srOnly } from '@components/rows/message/message.css';
 import { layoutBlockStack } from '@core/layout/block-stack';
@@ -10,8 +11,9 @@ import type { TranscriptItem } from '@/model';
 /**
  * [XG-CUSTOM 2026-12-08] 文件检查点行（ACP `checkpoint_update`，PD 扩展）。
  *
- * 每轮结束时 PD 推一条：本轮改了哪些文件、增删多少行。只读展示，
- * 不在这里做恢复 —— 恢复走 `/undo` 斜杠命令（二次确认），避免误点改盘。
+ * 每轮结束时 PD 推一条：本轮改了哪些文件、增删多少行。只读展示；
+ * [XG-CUSTOM 2026-12-20] 行尾加「看 diff / 撤销本轮」两个动作：只把 `/diff <id>` /
+ * `/undo <id>` 发给宿主（恢复仍走 `/undo` 预览 + `/undo --yes`，二次确认才动盘）。
  *
  * 行内最多列 6 个文件（按改动量排序），其余折成「还有 N 个」；高度用与消息
  * 相同的 block 布局测量，所以字号/缩放变化不会把行撑破。
@@ -19,6 +21,7 @@ import type { TranscriptItem } from '@/model';
 type CheckpointItem = Extract<TranscriptItem, { kind: 'checkpoint' }>;
 
 const MAX_FILE_ROWS = 6;
+const ACTION_ROW_H = 26;
 
 function headerText(item: CheckpointItem): string {
   const parts = [`${item.totals.files} 个文件`];
@@ -83,19 +86,46 @@ export const checkpointUnitDef = defineUnit<CheckpointItem, Record<string, never
   margin: { top: 6, bottom: 6 },
   vars: {},
   measure(item, ctx) {
-    return layoutBlockStack(blocks(item), ctx, { isCollapsed: ctx.isCollapsed }).height;
+    const base = layoutBlockStack(blocks(item), ctx, { isCollapsed: ctx.isCollapsed }).height;
+    return base + (item.checkpointId ? ACTION_ROW_H : 0);
   },
   Render(props) {
+    const commands = useCommands();
     const stack = createMemo(() => {
       const ctx = props.ctx.measureCtx?.();
       return ctx ? layoutBlockStack(blocks(props.data), ctx, { isCollapsed: ctx.isCollapsed }) : null;
     });
+    const canAct = () => Boolean(props.data.checkpointId && commands().onCheckpointAction);
+    const act = (action: 'diff' | 'undo', event: MouseEvent) => {
+      event.stopPropagation();
+      commands().onCheckpointAction?.({
+        itemId: props.data.id,
+        checkpointId: props.data.checkpointId,
+        action,
+      });
+    };
+    const buttonStyle = {
+      background: 'transparent',
+      border: '1px solid rgba(128,128,128,0.45)',
+      'border-radius': '6px',
+      color: 'inherit',
+      cursor: 'pointer',
+      'font-size': '0.72rem',
+      'line-height': '1.2',
+      padding: '2px 7px',
+    } as const;
     return (
       <div data-checkpoint role="note" aria-label="File checkpoint" style={{ color: vars.fgMuted }}>
         <div class={srOnly}>{plainText(props.data)}</div>
         <div aria-hidden="true">
           <Show when={stack()}>{(node) => <BlockStackView node={node()} />}</Show>
         </div>
+        <Show when={canAct()}>
+          <div style={{ display: 'flex', gap: '6px', 'margin-top': '4px' }}>
+            <button type="button" title="看本轮检查点 diff" onClick={(e) => act('diff', e)} style={buttonStyle}>看 diff</button>
+            <button type="button" title="预览撤销本轮文件改动（仍需 /undo --yes 确认）" onClick={(e) => act('undo', e)} style={buttonStyle}>撤销本轮</button>
+          </div>
+        </Show>
       </div>
     );
   },

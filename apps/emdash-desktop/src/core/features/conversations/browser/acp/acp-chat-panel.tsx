@@ -1140,6 +1140,13 @@ export const AcpChatPanel = observer(function AcpChatPanel() {
         if (!store) return;
         void forkConversationInTask(store.projectId, store.taskId, store.conversationId);
       },
+      // [XG-CUSTOM 2026-12-20] 检查点行按钮：把 /diff 或 /undo 预览送回当前会话；
+      //   /undo 仍由 PD 预览 + 二次确认（/undo --yes），这里不直接动盘。
+      onCheckpointAction: (arg) => {
+        if (!store || !arg.checkpointId) return;
+        const command = arg.action === 'diff' ? `/diff ${arg.checkpointId}` : `/undo ${arg.checkpointId}`;
+        store.submitPrompt(command, []);
+      },
       onViewImage: (arg) => {
         if (arg.attachment.dataUrl || !store) {
           handleViewerOpen(arg.attachment.dataUrl, arg.attachment.name);

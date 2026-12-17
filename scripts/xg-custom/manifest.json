@@ -8,7 +8,7 @@
   },
   "stats": {
     "files": 579,
-    "markers": 3401,
+    "markers": 3404,
     "newFiles": 191,
     "modifiedFiles": 388
   },
@@ -2018,7 +2018,7 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx": {
-      "markers": 52,
+      "markers": 53,
       "lines": [
         18,
         20,
@@ -2066,12 +2066,13 @@
         1064,
         1131,
         1138,
-        1164,
-        1175,
-        1232,
-        1262,
-        1270,
-        1343
+        1143,
+        1171,
+        1182,
+        1239,
+        1269,
+        1277,
+        1350
       ],
       "anchors": [
         "import { XIANGWO_BOTS, XIANGWO_EXPERTS, XIANGWO_ROLES, XIANGWO_SUBAGENTS } from './xiangwo-experts';",
@@ -2114,6 +2115,7 @@
         "const handoffHandledRef = useRef<string | null>(null);",
         "const fileCommands = store",
         "onForkMessage: () => {",
+        "onCheckpointAction: (arg) => {",
         "onOpenMcpApp: (arg) => {",
         "classifyLink: fileCommands?.classifyLink,",
         "<ChatTranscript",
@@ -2121,7 +2123,7 @@
         "{agent?.name ?? '此 agent'} 需要你登录。 ⏎ </span>",
         "onClick={() => viewRef.current?.scrollToBottom({ behavior: 'smooth' })}"
       ],
-      "hash": "ec4018b78b71d6a45a1b1d8c94dacdb22ac951d4",
+      "hash": "1aaff016ca74a9cd08aff062d899851cc06450f0",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -5716,7 +5718,7 @@
       ],
       "hash": "c2df87d68cc4df08d8aeec5cd14146edf542908e",
       "origin": "new",
-      "firstCommit": "d8504ff30|2026-12-09|[XG-CUSTOM 2026-12-09] T5 task 业务隔离：每条会话带 _xg 作用域、cabin 桥取真 bot（台账 573/3346）",
+      "firstCommit": "659513263|2026-12-17|[XG-CUSTOM 2026-12-20] task-cabin-bridge 退役 8900：改由 PD 会话自动补舱，不再打死端点",
       "lastCommit": "d8504ff30|2026-12-09|[XG-CUSTOM 2026-12-09] T5 task 业务隔离：每条会话带 _xg 作用域、cabin 桥取真 bot（台账 573/3346）",
       "note": "中文化（任务界面）"
     },
@@ -10737,17 +10739,19 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/commands.ts": {
-      "markers": 3,
+      "markers": 4,
       "lines": [
         50,
         55,
-        66
+        66,
+        72
       ],
       "anchors": [
         "onDownloadFile?: (arg: {",
-        "onOpenMcpApp?: (arg: { appId: string; itemId: string }) => void;"
+        "onOpenMcpApp?: (arg: { appId: string; itemId: string }) => void;",
+        "onCheckpointAction?: (arg: {"
       ],
-      "hash": "89fc1b86bd5047503113aae28d0a41938fc4cbb8",
+      "hash": "c7be6b390294cf7088810fc6044200e4e254aaff",
       "origin": "modified",
       "firstCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
       "lastCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
@@ -10782,14 +10786,15 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/components/rows/checkpoint/checkpoint.def.tsx": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        11
+        12,
+        15
       ],
       "anchors": [
         "type CheckpointItem = Extract<TranscriptItem, { kind: 'checkpoint' }>;"
       ],
-      "hash": "4c3414a44d61244af9c454a39b19dd10459e1f41",
+      "hash": "b1c3768bd097fc4c041f410eaa48fa087f3da6cf",
       "origin": "new",
       "firstCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
       "lastCommit": "18b1ff7bd|2026-12-08|[XG-CUSTOM 2026-12-08] checkpoints 进聊天：ACP checkpoint_update → 文件检查点行（只读，恢复走 /undo 二次确认）",
