@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 583,
-    "markers": 3412,
+    "files": 585,
+    "markers": 3427,
     "newFiles": 195,
-    "modifiedFiles": 388
+    "modifiedFiles": 390
   },
   "files": {
     ".githooks/post-merge": {
@@ -2004,21 +2004,23 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/api/contract.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        109
+        109,
+        135
       ],
       "anchors": [
-        "fork: runtimeFallibleProcedure(conversationKey, acpApiContract.fork.output),"
+        "fork: runtimeFallibleProcedure(conversationKey, acpApiContract.fork.output),",
+        "steerQueuedPrompt: runtimeFallibleProcedure("
       ],
-      "hash": "a2ef4e7e7858b209d87f00797b114c3feccca254",
+      "hash": "9c19071dba092bf65929e047533b97de461101b8",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx": {
-      "markers": 53,
+      "markers": 54,
       "lines": [
         18,
         20,
@@ -2036,43 +2038,44 @@
         290,
         344,
         349,
-        397,
-        451,
-        490,
-        527,
-        537,
-        539,
-        546,
+        392,
+        398,
+        452,
+        491,
+        528,
+        538,
+        540,
         547,
-        551,
-        594,
-        628,
-        653,
-        733,
-        738,
-        745,
-        747,
-        750,
-        753,
+        548,
+        552,
+        595,
+        629,
+        654,
+        734,
+        739,
+        746,
+        748,
+        751,
         754,
-        757,
-        778,
-        793,
-        875,
-        893,
-        897,
-        918,
-        939,
-        1064,
-        1131,
-        1138,
-        1143,
-        1171,
-        1182,
-        1239,
-        1269,
-        1277,
-        1350
+        755,
+        758,
+        779,
+        794,
+        876,
+        894,
+        898,
+        919,
+        940,
+        1065,
+        1132,
+        1139,
+        1144,
+        1172,
+        1183,
+        1240,
+        1270,
+        1278,
+        1351
       ],
       "anchors": [
         "import { XIANGWO_BOTS, XIANGWO_EXPERTS, XIANGWO_ROLES, XIANGWO_SUBAGENTS } from './xiangwo-experts';",
@@ -2091,6 +2094,7 @@
         "// [XG-CUSTOM] 方案 B：@bot/专家 后切左侧到对应 bot 大仓 ⏎ const { navigate } = useNavigate();",
         "const mentionMatch = value.match(/@([a-zA-Z0-9_-]+|[\\u4e00-\\u9fff]+)/);",
         "const isBigBot = XIANGWO_BOTS.some((b) => b.id === token || b.name === token);",
+        "if (!store.affordances.isWorking || store.supportsQueuedSteer) {",
         "title: '进行中',",
         "const supportedFiles = files.filter((file) => toAttachmentMimeType(file) !== null);",
         "const images = files.filter((f) => f.type.startsWith('image/'));",
@@ -2123,7 +2127,7 @@
         "{agent?.name ?? '此 agent'} 需要你登录。 ⏎ </span>",
         "onClick={() => viewRef.current?.scrollToBottom({ behavior: 'smooth' })}"
       ],
-      "hash": "1aaff016ca74a9cd08aff062d899851cc06450f0",
+      "hash": "62d1e79b2320b9918317f27ae209103f76bf9f04",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -2160,38 +2164,44 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-store.ts": {
-      "markers": 6,
+      "markers": 8,
       "lines": [
         14,
         77,
-        353,
-        546,
-        697,
-        994
+        343,
+        360,
+        553,
+        704,
+        883,
+        1015
       ],
       "anchors": [
         "const ACP_BOOTSTRAP_MAX_CONCURRENT = 3;",
         "import { enrichResourceLinks } from './resource-link-enrichment';",
+        "get supportsQueuedSteer(): boolean {",
         "private async _runBootstrapGated(mode?: 'resume' | 'fresh'): Promise<void> {",
         "const detail = (() => {",
         "const applied = this.chatState.transcript.applyPage(enrichResourceLinks(history.data));",
+        "if (shouldCancelActiveTurn && typeof this.session?.steerQueuedPrompt === 'function') {",
         "let iterations = 0;"
       ],
-      "hash": "c110ea15633c88e7af1afedd973ac09fe5bff732",
+      "hash": "4e7f9a6be4f6247b159818efe52531419b592135",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-live-session.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        90
+        90,
+        288
       ],
       "anchors": [
-        "const ACP_ATTACH_TIMEOUT_MS = 180_000;"
+        "const ACP_ATTACH_TIMEOUT_MS = 180_000;",
+        "steerQueuedPrompt(id: string): Promise<Result<{ steered: boolean }, unknown>> {"
       ],
-      "hash": "1ccee541ee2894fa4fc5910fd621266856a0baa1",
+      "hash": "aae74965e17f2588c4351cdadb414e39c2e127af",
       "origin": "modified",
       "firstCommit": "f132cf40b|2026-11-15|[XG] 1.2.82 attach 死线 10s -> 180s + 台账刷新（同步上游前的检查点）",
       "lastCommit": "f132cf40b|2026-11-15|[XG] 1.2.82 attach 死线 10s -> 180s + 台账刷新（同步上游前的检查点）",
@@ -2558,15 +2568,17 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/node/wire-controller.ts": {
-      "markers": 2,
+      "markers": 3,
       "lines": [
         313,
-        314
+        314,
+        356
       ],
       "anchors": [
-        "fork: async ({ conversationId }, meta) => {"
+        "fork: async ({ conversationId }, meta) => {",
+        "steerQueuedPrompt: (input, meta) =>"
       ],
-      "hash": "aba4825cdce5408c52ec02306a0c74e4724d3138",
+      "hash": "0d347c3e62aabe8038773e04ad1afe4db502989a",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
@@ -9832,6 +9844,20 @@
       "lastCommit": "8b3ef921b|2026-10-05|feat(orb): [XG-CUSTOM 2026-10-05] MCP 双卡：写操作审批卡 + 工具市场卡",
       "note": "项我球 orb（球壳 + 聊天/图片网格渲染）"
     },
+    "apps/emdash-desktop/src/renderer/tests/browser/acp-chat-store-submission.test.ts": {
+      "markers": 1,
+      "lines": [
+        741
+      ],
+      "anchors": [
+        "it('steers a queued prompt while working and falls back to cancel when unsupported', async () => {"
+      ],
+      "hash": "49ea6560b84963d65726257bcd7c6a6ea3465491",
+      "origin": "modified",
+      "firstCommit": "27914874a|2026-12-17|[XG-CUSTOM 2026-12-17] P11 队列立即发送接 /steer：steerQueuedPrompt 契约/runtime/UI，不先 cancelTurn",
+      "lastCommit": "27914874a|2026-12-17|[XG-CUSTOM 2026-12-17] P11 队列立即发送接 /steer：steerQueuedPrompt 契约/runtime/UI，不先 cancelTurn",
+      "note": "renderer/main 侧定制"
+    },
     "apps/emdash-desktop/src/renderer/tests/browser/modal-catalog.test.ts": {
       "markers": 3,
       "lines": [
@@ -11180,32 +11206,36 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/contract.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        64
+        67,
+        104
       ],
       "anchors": [
-        "fork: fallible({"
+        "fork: fallible({",
+        "steerQueuedPrompt: fallible({"
       ],
-      "hash": "d66bca72ea7e60ad893b55c45e3dcebf5f97916e",
+      "hash": "63dbca1ab67f165437c6cc6e2aa4fd95e6d05603",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/errors.ts": {
-      "markers": 3,
+      "markers": 4,
       "lines": [
         82,
-        131,
-        190
+        98,
+        136,
+        195
       ],
       "anchors": [
         "export type ForkUnsupportedError = BaseError<'fork_unsupported'>;",
+        "export type AcpSteerQueuedPromptError =",
         "forkUnsupported: (message = 'The provider does not support session/fork.') =>",
         "export const acpForkErrorSchema = z.discriminatedUnion('type', ["
       ],
-      "hash": "6b1e8d6c974f510807bab0182de257b9f32bb09b",
+      "hash": "4193524ee98f1c104ab9f8c043580ca6bdac52b1",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
@@ -11488,14 +11518,16 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/api/schemas.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        11
+        11,
+        53
       ],
       "anchors": [
-        "taskId: z.string().optional(),"
+        "taskId: z.string().optional(),",
+        "export const steerQueuedPromptCommandSchema = z.object({"
       ],
-      "hash": "00ae5c7897aaaa43b74107662601411f94aa1a4f",
+      "hash": "24ca4939031128ad173d0382ec1bd5d1f43819c3",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
@@ -11534,14 +11566,16 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/api/procedures.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        32
+        33,
+        81
       ],
       "anchors": [
-        "fork(input: { conversationId: string }): ReturnType<AcpRuntime['forkSession']> {"
+        "fork(input: { conversationId: string }): ReturnType<AcpRuntime['forkSession']> {",
+        "steerQueuedPrompt(input: {"
       ],
-      "hash": "cee03bc45ec7095888e103ba75c8f6cbb1eac221",
+      "hash": "3010dee9ab5c49ac8a58b9f3f9ee6c685c755ca7",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
@@ -11640,16 +11674,18 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/runtime.ts": {
-      "markers": 2,
+      "markers": 3,
       "lines": [
-        80,
-        147
+        81,
+        127,
+        156
       ],
       "anchors": [
         "forkSession(conversationId: string): ReturnType<SessionManager['fork']> {",
+        "steerQueuedPrompt(",
         "return ok(await this.manager.getHistoryPage(conversationId, before, limit));"
       ],
-      "hash": "e578ad33ec0539daa890719950c8ccb5469388cd",
+      "hash": "065607c028cca0596eb2049a9ddc1f328d80480c",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
@@ -11670,20 +11706,21 @@
       "note": "packages 定制"
     },
     "packages/core/src/runtimes/acp/node/runtime/session-manager.ts": {
-      "markers": 12,
+      "markers": 13,
       "lines": [
-        82,
-        142,
-        245,
-        254,
-        308,
-        364,
-        462,
-        748,
-        764,
-        767,
-        789,
-        836
+        83,
+        143,
+        246,
+        255,
+        309,
+        365,
+        463,
+        603,
+        763,
+        779,
+        782,
+        804,
+        851
       ],
       "anchors": [
         "const DEFAULT_EVICT_WAIT_MS = 3_000;",
@@ -11693,13 +11730,14 @@
         "private async awaitEvictionBounded(conversationId: string): Promise<void> {",
         "private disposeStaleHandle( ⏎ conversationId: string,",
         "if (record.resumeOutcome === 'loaded') {",
+        "async steerQueuedPrompt(",
         "async getHistoryPage(conversationId: string, before?: number, limit = 50): Promise<HistoryPage> {",
         "if (record?.replayedHistory) {",
         "const replaced = dedupeTurnIds(replaceTranscriptTurns(liveTurns, position.generation));",
         "// [XG-CUSTOM 2026-12-10] 再兜一层“同一份历史内部就撞 id”的旧库（12-09 只处理了旧 vs live）。 ⏎ const merged = dedupeTurnIds(",
         "// [XG-CUSTOM 2026-12-09] 回放过的会话：live 覆盖落盘，别把回放再追加成第二份。 ⏎ const merged = dedupeTurnIds("
       ],
-      "hash": "687b5114964e124933b13fde38623f68d20cbf26",
+      "hash": "dd5433a437f0b815b9466c267e6db592694990a2",
       "origin": "modified",
       "firstCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "lastCommit": "fd3437a01|2026-09-19|fix(acp): 恢复官方附件管理修复发图预览灰标（draftAttachments + downloadAttachment）",
@@ -11791,15 +11829,31 @@
       "lastCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
       "note": "packages 定制"
     },
-    "packages/core/src/runtimes/acp/node/session/cell.ts": {
+    "packages/core/src/runtimes/acp/node/session/cell.test.ts": {
       "markers": 1,
       "lines": [
-        114
+        606
       ],
       "anchors": [
-        "get agent(): SessionCellDeps['agent'] {"
+        "it('steers a queued prompt into the active PD turn without cancelling', async () => {"
       ],
-      "hash": "38afa66929d6559504495b1e2329bbe8a6c490ff",
+      "hash": "d2c984d25141c20234c92684c464c3e8397a93c2",
+      "origin": "modified",
+      "firstCommit": "27914874a|2026-12-17|[XG-CUSTOM 2026-12-17] P11 队列立即发送接 /steer：steerQueuedPrompt 契约/runtime/UI，不先 cancelTurn",
+      "lastCommit": "27914874a|2026-12-17|[XG-CUSTOM 2026-12-17] P11 队列立即发送接 /steer：steerQueuedPrompt 契约/runtime/UI，不先 cancelTurn",
+      "note": "packages 定制"
+    },
+    "packages/core/src/runtimes/acp/node/session/cell.ts": {
+      "markers": 2,
+      "lines": [
+        115,
+        329
+      ],
+      "anchors": [
+        "get agent(): SessionCellDeps['agent'] {",
+        "async steerQueuedPrompt("
+      ],
+      "hash": "095572f16337c5ca724376212b06861cefe14dc5",
       "origin": "modified",
       "firstCommit": "f4048d835|2026-11-27|[XG] ACP history: 修 DeepSeek 会话死循环（RangeError Maximum call stack）—— 50 轮上限 + 每轮让出微任务",
       "lastCommit": "200f9a694|2026-11-11|[XG-CUSTOM 2026-11-11] 自动化新增 PM 一件事模板 + 1.2.81（含交接台/ticket worker/聊天名 WIP）",
