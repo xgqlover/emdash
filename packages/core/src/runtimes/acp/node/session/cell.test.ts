@@ -603,6 +603,83 @@ describe('SessionCell idle turns and queue commands', () => {
       vi.useRealTimers();
     }
   });
+  // [XG-CUSTOM 2026-12-17] P11：队列「立即发送」走 /steer，不取消当前回合。
+  it('steers a queued prompt into the active PD turn without cancelling', async () => {
+    const { cell, agent } = makePendingCell(new FakeAcpAgent(), { providerId: 'pd-babado' });
+    let finish!: (result: { stopReason: 'end_turn' }) => void;
+    agent.prompt = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          })
+      )
+      .mockResolvedValueOnce({ stopReason: 'end_turn' });
+    try {
+      cell.applySessionReady();
+      const active = cell.prompt({ text: 'main turn' });
+      await vi.waitFor(() => expect(agent.prompt).toHaveBeenCalledTimes(1));
+      expect(isOk(cell.queuePrompt({ text: '补充要求' }))).toBe(true);
+      const queued = cell.sessionState.queuedPrompts[0];
+      const steered = await cell.steerQueuedPrompt(queued.id);
+      expect(steered).toEqual({ success: true, data: { steered: true } });
+      expect(agent.prompt).toHaveBeenCalledTimes(2);
+      expect(agent.prompt.mock.calls[1]?.[0]).toEqual({
+        sessionId: 'session-1',
+        prompt: [{ type: 'text', text: '/steer 补充要求' }],
+      });
+      expect(cell.sessionState.queuedPrompts).toEqual([]);
+      expect(cell.sessionState.isGenerating).toBe(true);
+      finish({ stopReason: 'end_turn' });
+      await active;
+    } finally {
+      cell.dispose();
+    }
+  });
+
+  it('returns steered:false for non-PD providers and restores the queue on steer failure', async () => {
+    const nonPd = makePendingCell(new FakeAcpAgent(), { providerId: 'claude' });
+    try {
+      nonPd.cell.applySessionReady();
+      expect(isOk(nonPd.cell.queuePrompt({ text: 'keep' }))).toBe(true);
+      const id = nonPd.cell.sessionState.queuedPrompts[0].id;
+      expect(await nonPd.cell.steerQueuedPrompt(id)).toEqual({
+        success: true,
+        data: { steered: false },
+      });
+      expect(nonPd.cell.sessionState.queuedPrompts.map((p) => p.id)).toEqual([id]);
+    } finally {
+      nonPd.cell.dispose();
+    }
+
+    const pd = makePendingCell(new FakeAcpAgent(), { providerId: 'pd-babado' });
+    let finish!: (result: { stopReason: 'end_turn' }) => void;
+    pd.agent.prompt = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          })
+      )
+      .mockRejectedValueOnce(new Error('gateway down'));
+    try {
+      pd.cell.applySessionReady();
+      const active = pd.cell.prompt({ text: 'main' });
+      await vi.waitFor(() => expect(pd.agent.prompt).toHaveBeenCalledTimes(1));
+      expect(isOk(pd.cell.queuePrompt({ text: 'retry me' }))).toBe(true);
+      const id = pd.cell.sessionState.queuedPrompts[0].id;
+      const failed = await pd.cell.steerQueuedPrompt(id);
+      expect(failed).toMatchObject({ success: false, error: { type: 'prompt_failed' } });
+      expect(pd.cell.sessionState.queuedPrompts.map((p) => p.id)).toEqual([id]);
+      finish({ stopReason: 'end_turn' });
+      await active;
+    } finally {
+      pd.cell.dispose();
+    }
+  });
+
   it('queues, edits, removes, and reorders queued prompts', () => {
     const { cell } = makeCell();
     // Keep the session busy so reordering an idle queue does not drain its head

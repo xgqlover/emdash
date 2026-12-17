@@ -11,6 +11,7 @@ import type {
   AcpSendPromptError,
   AcpSetOptionError,
   AcpSessionStartMode,
+  AcpSteerQueuedPromptError,
   AcpStartInputWire,
   AcpTerminateError,
   HistoryPage,
@@ -76,6 +77,13 @@ export function createAcpProcedures(runtime: AcpRuntime) {
     },
     cancelTurn(input: { conversationId: string }): Promise<Result<void, AcpCancelTurnError>> {
       return runtime.cancelTurn(input.conversationId);
+    },
+    // [XG-CUSTOM 2026-12-17] P11 steer queued prompt（不取消当前回合）
+    steerQueuedPrompt(input: {
+      conversationId: string;
+      id: string;
+    }): Promise<Result<{ steered: boolean }, AcpSteerQueuedPromptError>> {
+      return runtime.steerQueuedPrompt(input.conversationId, input.id);
     },
     async setOption(input: {
       conversationId: string;

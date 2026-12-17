@@ -389,7 +389,8 @@ const ComposerForStore = observer(function ComposerForStore({
 
   const handleSendQueuedPromptNow = useCallback(
     (id: string) => {
-      if (!store.affordances.isWorking) {
+      // [XG-CUSTOM 2026-12-17] P11：PD 走 /steer，不取消当前回合，无需 destructive 确认。
+      if (!store.affordances.isWorking || store.supportsQueuedSteer) {
         store.sendQueuedPromptNow(id);
         return;
       }

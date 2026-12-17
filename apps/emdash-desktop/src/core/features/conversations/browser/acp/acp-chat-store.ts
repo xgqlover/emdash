@@ -340,6 +340,13 @@ export class AcpChatStore {
     return this.hostAccess?.liveAction.kind !== 'disabled' && (this.session?.usable ?? false);
   }
 
+  // [XG-CUSTOM 2026-12-17] P11：PD 后端支持 `/steer`，队列「立即发送」不再先 cancelTurn。
+  get supportsQueuedSteer(): boolean {
+    const providerId = conversationRegistry.get(this.taskId)?.conversations.get(this.conversationId)
+      ?.data.providerId;
+    return typeof providerId === 'string' && providerId.startsWith('pd-');
+  }
+
   get isEmpty(): boolean {
     return this.historyKnown && this.messageCount === 0;
   }
@@ -873,6 +880,20 @@ export class AcpChatStore {
     if (!current.some((prompt) => prompt.id === id)) return;
 
     const shouldCancelActiveTurn = this.affordances.isWorking;
+    // [XG-CUSTOM 2026-12-17] P11：进行中优先把这条排队提示插进当前回合（PD `/steer`）；
+    //   成功则不取消、不重排；非 PD / 带附件 / 不支持时返回 steered:false，回退旧路径。
+    if (shouldCancelActiveTurn && typeof this.session?.steerQueuedPrompt === 'function') {
+      try {
+        const steered = await this.session.steerQueuedPrompt(id);
+        if (steered.success && steered.data.steered) {
+          toast('已插入当前回合');
+          return;
+        }
+      } catch {
+        // 失败回退旧路径（cell 已把提示放回队列）
+      }
+    }
+
     const ids = [id, ...current.map((prompt) => prompt.id).filter((promptId) => promptId !== id)];
     const reorderResult = await this.session?.changeQueuePromptOrder(ids);
     if (!reorderResult?.success) {

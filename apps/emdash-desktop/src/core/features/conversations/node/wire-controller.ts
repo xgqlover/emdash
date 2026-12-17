@@ -353,6 +353,11 @@ export function createConversationsWireController(
         ),
       cancelTurn: (input, meta) =>
         run(input.conversationId, (client) => client.acp.cancelTurn(input, callOptions(meta))),
+      // [XG-CUSTOM 2026-12-17] P11：队列立即发送接 steer（PD `/steer`）。
+      steerQueuedPrompt: (input, meta) =>
+        run(input.conversationId, (client) =>
+          client.acp.steerQueuedPrompt(input, callOptions(meta))
+        ),
       resolvePermission: (input, meta) =>
         run(input.conversationId, (client) =>
           client.acp.resolvePermission(input, callOptions(meta))

@@ -12,6 +12,7 @@ import type {
   AcpLoadHistoryError,
   AcpResolvePermissionError,
   AcpSendPromptError,
+  AcpSteerQueuedPromptError,
   AcpSessionStartMode,
   AcpTerminateError,
   HistoryPage,
@@ -121,6 +122,14 @@ export class AcpRuntime {
     ids: readonly string[]
   ): Result<void, AcpChangeQueuePromptOrderError> {
     return this.manager.reorderQueue(conversationId, ids);
+  }
+
+  // [XG-CUSTOM 2026-12-17] P11：队列立即发送 → manager steer（不取消当前回合）。
+  steerQueuedPrompt(
+    conversationId: string,
+    id: string
+  ): Promise<Result<{ steered: boolean }, AcpSteerQueuedPromptError>> {
+    return this.manager.steerQueuedPrompt(conversationId, id);
   }
 
   cancelTurn(conversationId: string): Promise<Result<void, AcpCancelTurnError>> {

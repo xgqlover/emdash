@@ -285,6 +285,11 @@ export class AcpLiveSession {
     return this.client.cancelTurn({ conversationId: this.conversationId });
   }
 
+  // [XG-CUSTOM 2026-12-17] P11：队列「立即发送」走 /steer（PD），不取消当前回合。
+  steerQueuedPrompt(id: string): Promise<Result<{ steered: boolean }, unknown>> {
+    return this.client.steerQueuedPrompt({ conversationId: this.conversationId, id });
+  }
+
   setOption(configId: string, value: string | boolean) {
     return this.client.setOption({ conversationId: this.conversationId, configId, value });
   }

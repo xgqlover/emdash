@@ -95,6 +95,11 @@ export type AcpDeleteQueuedPromptError = AcpQueueMutationError;
 export type AcpChangeQueuePromptOrderError = AcpQueueMutationError;
 export type AcpResolvePermissionError = AcpQueueMutationError;
 export type AcpCancelTurnError = InvalidStateError | CancelFailedError;
+// [XG-CUSTOM 2026-12-17] P11 steer queued prompt errors（不支持时由 store 回退旧 cancel 路径）
+export type AcpSteerQueuedPromptError =
+  | ConversationNotFoundError
+  | InvalidStateError
+  | PromptFailedError;
 export type AcpSetOptionError =
   | ConversationNotFoundError
   | InvalidStateError
@@ -217,6 +222,11 @@ export const acpResolvePermissionErrorSchema = acpQueueMutationErrorSchema;
 export const acpCancelTurnErrorSchema = z.discriminatedUnion('type', [
   invalidStateErrorSchema,
   cancelFailedErrorSchema,
+]);
+export const acpSteerQueuedPromptErrorSchema = z.discriminatedUnion('type', [
+  conversationNotFoundErrorSchema,
+  invalidStateErrorSchema,
+  promptFailedErrorSchema,
 ]);
 export const acpSetOptionErrorSchema = z.discriminatedUnion('type', [
   conversationNotFoundErrorSchema,

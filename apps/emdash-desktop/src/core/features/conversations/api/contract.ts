@@ -132,6 +132,11 @@ const conversationsAcpContract = defineContract({
     acpApiContract.cancelTurn.input,
     acpApiContract.cancelTurn.output
   ),
+  // [XG-CUSTOM 2026-12-17] P11：队列「立即发送」走 steer，不取消当前回合。
+  steerQueuedPrompt: runtimeFallibleProcedure(
+    acpApiContract.steerQueuedPrompt.input,
+    acpApiContract.steerQueuedPrompt.output
+  ),
   setOption: fallible({
     input: acpApiContract.setOption.input,
     data: setOptionResultSchema.extend({ preferenceSaveError: z.string().optional() }),

@@ -23,6 +23,7 @@ import {
   acpSendPromptErrorSchema,
   acpSetOptionErrorSchema,
   acpStartErrorSchema,
+  acpSteerQueuedPromptErrorSchema,
   acpTerminateErrorSchema,
 } from './errors';
 import {
@@ -41,6 +42,8 @@ import {
   sendPromptResponseSchema,
   setOptionCommandSchema,
   setOptionResultSchema,
+  steerQueuedPromptCommandSchema,
+  steerQueuedPromptResultSchema,
   terminateCommandSchema,
 } from './schemas';
 
@@ -97,6 +100,12 @@ export const acpApiContract = defineContract({
   cancelTurn: fallible({
     input: cancelTurnCommandSchema,
     error: acpCancelTurnErrorSchema,
+  }),
+  // [XG-CUSTOM 2026-12-17] P11：队列「立即发送」走 PD /steer（不取消当前回合）；非 PD 回 steered:false。
+  steerQueuedPrompt: fallible({
+    input: steerQueuedPromptCommandSchema,
+    data: steerQueuedPromptResultSchema,
+    error: acpSteerQueuedPromptErrorSchema,
   }),
   setOption: fallible({
     input: setOptionCommandSchema,

@@ -738,6 +738,51 @@ describe('AcpChatStore prompt submission', () => {
     expect(cancelTurn).not.toHaveBeenCalled();
   });
 
+  // [XG-CUSTOM 2026-12-17] P11：进行中队列「立即发送」优先 steer，不再先 cancelTurn。
+  it('steers a queued prompt while working and falls back to cancel when unsupported', async () => {
+    const working = idleState();
+    working.lifecycle = 'working';
+    working.activeTurnId = 'turn-1';
+    working.isGenerating = true;
+    working.canSubmit = false;
+    working.canCancel = true;
+    working.queuedPrompts.push({ id: 'queued-1', text: '补充', createdAt: 1, updatedAt: 1 });
+
+    const steerQueuedPrompt = vi.fn(async () => ({ success: true, data: { steered: true } }));
+    const cancelTurn = vi.fn(async () => ({ success: true, data: undefined }));
+    const changeQueuePromptOrder = vi.fn(async () => ({ success: true, data: undefined }));
+    const store = createStore(working, vi.fn(), {
+      steerQueuedPrompt,
+      cancelTurn,
+      changeQueuePromptOrder,
+    });
+    try {
+      store.sendQueuedPromptNow('queued-1');
+      await vi.waitFor(() => expect(steerQueuedPrompt).toHaveBeenCalledWith('queued-1'));
+      expect(cancelTurn).not.toHaveBeenCalled();
+      expect(changeQueuePromptOrder).not.toHaveBeenCalled();
+    } finally {
+      store.dispose();
+    }
+
+    const fallbackSteer = vi.fn(async () => ({ success: true, data: { steered: false } }));
+    const fallbackCancel = vi.fn(async () => ({ success: true, data: undefined }));
+    const fallbackReorder = vi.fn(async () => ({ success: true, data: undefined }));
+    const store2 = createStore(working, vi.fn(), {
+      steerQueuedPrompt: fallbackSteer,
+      cancelTurn: fallbackCancel,
+      changeQueuePromptOrder: fallbackReorder,
+    });
+    try {
+      store2.sendQueuedPromptNow('queued-1');
+      await vi.waitFor(() => expect(fallbackCancel).toHaveBeenCalledOnce());
+      expect(fallbackSteer).toHaveBeenCalledWith('queued-1');
+      expect(fallbackReorder).toHaveBeenCalledWith(['queued-1']);
+    } finally {
+      store2.dispose();
+    }
+  });
+
   it('clears draft text and attachments on submit', async () => {
     const sendPrompt = vi.fn(async () => ({ success: true, data: { queued: false } }));
     const store = createStore(idleState(), sendPrompt);

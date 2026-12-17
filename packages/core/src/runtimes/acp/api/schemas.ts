@@ -50,6 +50,12 @@ export const changeQueuePromptOrderCommandSchema = z.object({
   ids: z.array(z.string()),
 });
 export const cancelTurnCommandSchema = z.object({ conversationId: z.string() });
+// [XG-CUSTOM 2026-12-17] P11：队列「立即发送」走 ACP steer，不先取消当前回合。
+export const steerQueuedPromptCommandSchema = z.object({
+  conversationId: z.string(),
+  id: z.string(),
+});
+export const steerQueuedPromptResultSchema = z.object({ steered: z.boolean() });
 export const setOptionCommandSchema = z.object({
   conversationId: z.string(),
   configId: z.string(),

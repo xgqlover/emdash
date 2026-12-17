@@ -24,6 +24,7 @@ import type {
   AcpResolvePermissionError,
   AcpSendPromptError,
   AcpSetOptionError,
+  AcpSteerQueuedPromptError,
   AcpForkError,
   AcpStartError,
   AcpSessionStartMode,
@@ -597,6 +598,20 @@ export class SessionManager {
     }
     const record = this.readyRecord(conversationId);
     return record ? record.cell.reorderQueue(ids) : ok();
+  }
+
+  // [XG-CUSTOM 2026-12-17] P11：队列立即发送 → cell steer（不取消当前回合）。
+  async steerQueuedPrompt(
+    conversationId: string,
+    id: string
+  ): Promise<Result<{ steered: boolean }, AcpSteerQueuedPromptError>> {
+    const retained = this.retained.get(conversationId);
+    if (!retained && !this.suspendedIntents.has(conversationId)) {
+      return acpErr.conversationNotFound(conversationId);
+    }
+    const record = this.readyRecord(conversationId);
+    if (!record) return acpErr.invalidState('Session is not ready');
+    return record.cell.steerQueuedPrompt(id);
   }
 
   async cancel(conversationId: string): Promise<Result<void, AcpCancelTurnError>> {

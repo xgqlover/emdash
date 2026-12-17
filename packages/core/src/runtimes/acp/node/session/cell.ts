@@ -15,6 +15,7 @@ import type {
   AcpRuntimeError,
   AcpSendPromptError,
   AcpSetOptionError,
+  AcpSteerQueuedPromptError,
   InvalidStateError,
   NormalizedEvent,
   PromptInput,
@@ -323,6 +324,42 @@ export class SessionCell {
     ]);
     if (!result.success) return result;
     return ok();
+  }
+
+  // [XG-CUSTOM 2026-12-17] P11：队列「立即发送」= 从队列取出 → 直接给当前进行中的回合发 `/steer`，
+  //   不取消当前回合、不改 machine phase；非 PD / 带附件 / 非 working 回 { steered:false } 让它回退旧路径。
+  async steerQueuedPrompt(
+    id: string
+  ): Promise<Result<{ steered: boolean }, AcpSteerQueuedPromptError>> {
+    if (!this.deps.providerId.startsWith('pd-')) return ok({ steered: false });
+    const prompt = this.machine.queuedPrompts.find((item) => item.id === id);
+    if (!prompt) return acpErr.invalidState(`No queued prompt with id '${id}'`);
+    if (this.machine.phase.kind !== 'working') return ok({ steered: false });
+    if (prompt.attachments?.length || prompt.hiddenContext?.trim()) return ok({ steered: false });
+    const message = prompt.text.trim();
+    if (!message) return ok({ steered: false });
+
+    const removed = this.removeQueuedPrompt(id);
+    if (!removed.success) return acpErr.invalidState(removed.error.message);
+    const request = {
+      sessionId: this.acpSessionId,
+      prompt: [{ type: 'text' as const, text: `/steer ${message}` }],
+    };
+    this.rawLog.record({ kind: 'prompt', sessionId: this.acpSessionId, content: request.prompt });
+    try {
+      const response = await this.deps.agent.prompt(request);
+      this.rawLog.record({
+        kind: 'prompt_result',
+        sessionId: this.acpSessionId,
+        stopReason: response.stopReason,
+      });
+      return ok({ steered: true });
+    } catch (e) {
+      // 发送失败：把提示放回队列，让调用方走旧 cancel 路径/重试，不丢用户输入。
+      this.queuePrompt(prompt, prompt.id);
+      this.rawLog.record({ kind: 'prompt_result', sessionId: this.acpSessionId, stopReason: null });
+      return acpErr.promptFailed(toSerializedError(e));
+    }
   }
 
   async cancel(): Promise<Result<void, AcpCancelTurnError>> {
