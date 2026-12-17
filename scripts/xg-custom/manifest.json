@@ -7,10 +7,10 @@
     "base": "daff74fb0188e86d7f8a20185c6d8cba7b880ed5"
   },
   "stats": {
-    "files": 577,
-    "markers": 3389,
-    "newFiles": 190,
-    "modifiedFiles": 387
+    "files": 579,
+    "markers": 3401,
+    "newFiles": 191,
+    "modifiedFiles": 388
   },
   "files": {
     ".githooks/post-merge": {
@@ -988,7 +988,7 @@
       "anchors": [
         "2026-10-14] 版本 1.2.43-xiangwo：取图网格点击目标 page→orig 兜底（真机反馈「点了没图的框没反应」）；另 1.2.41 未设工作区回退、1.2.42 planOutbound(MCP Apps)。⚠️ J"
       ],
-      "hash": "f791339601146d23ef0bb4710789ea2a11e46406",
+      "hash": "24c3148438b3428bc90a7a3dd68aeac02296faa2",
       "origin": "modified",
       "firstCommit": "1dce8b4ad|2026-10-14|[XG-CUSTOM 2026-10-14] 取图网格：点击目标 page→orig 兜底 + 版本 1.2.43-xiangwo + 台账标记",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -2018,59 +2018,60 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/acp-chat-panel.tsx": {
-      "markers": 51,
+      "markers": 52,
       "lines": [
         18,
         20,
         39,
-        71,
-        75,
-        84,
-        88,
-        95,
-        99,
-        106,
-        207,
-        243,
-        247,
-        288,
-        342,
-        347,
-        395,
-        449,
-        488,
-        525,
-        535,
+        72,
+        76,
+        86,
+        90,
+        97,
+        101,
+        108,
+        209,
+        245,
+        249,
+        290,
+        344,
+        349,
+        397,
+        451,
+        490,
+        527,
         537,
-        544,
-        545,
-        549,
-        592,
-        626,
-        651,
-        731,
-        736,
-        743,
+        539,
+        546,
+        547,
+        551,
+        594,
+        628,
+        653,
+        733,
+        738,
         745,
-        748,
-        751,
-        752,
-        755,
-        776,
-        791,
-        873,
-        891,
-        895,
-        915,
-        936,
-        1061,
-        1128,
-        1135,
-        1161,
-        1218,
-        1248,
-        1256,
-        1329
+        747,
+        750,
+        753,
+        754,
+        757,
+        778,
+        793,
+        875,
+        893,
+        897,
+        918,
+        939,
+        1064,
+        1131,
+        1138,
+        1164,
+        1175,
+        1232,
+        1262,
+        1270,
+        1343
       ],
       "anchors": [
         "import { XIANGWO_BOTS, XIANGWO_EXPERTS, XIANGWO_ROLES, XIANGWO_SUBAGENTS } from './xiangwo-experts';",
@@ -2086,7 +2087,7 @@
         "const mimeType = toAttachmentMimeType(file);",
         "function resolveAttachmentDataUrl(store: AcpChatStore, id: string): Promise<string | null> {",
         "const promise = store",
-        "const { navigate } = useNavigate();",
+        "// [XG-CUSTOM] 方案 B：@bot/专家 后切左侧到对应 bot 大仓 ⏎ const { navigate } = useNavigate();",
         "const mentionMatch = value.match(/@([a-zA-Z0-9_-]+|[\\u4e00-\\u9fff]+)/);",
         "const isBigBot = XIANGWO_BOTS.some((b) => b.id === token || b.name === token);",
         "title: '进行中',",
@@ -2113,13 +2114,14 @@
         "const handoffHandledRef = useRef<string | null>(null);",
         "const fileCommands = store",
         "onForkMessage: () => {",
+        "onOpenMcpApp: (arg) => {",
         "classifyLink: fileCommands?.classifyLink,",
         "<ChatTranscript",
         "<span className=\"text-foreground\">聊天不可用</span>",
         "{agent?.name ?? '此 agent'} 需要你登录。 ⏎ </span>",
         "onClick={() => viewRef.current?.scrollToBottom({ behavior: 'smooth' })}"
       ],
-      "hash": "d31f8609a5a23fadeaa4888545fc6d8a8b098347",
+      "hash": "ec4018b78b71d6a45a1b1d8c94dacdb22ac951d4",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -2222,14 +2224,16 @@
       "note": "会话/ACP 定制（专家交接横条、专家表）"
     },
     "apps/emdash-desktop/src/core/features/conversations/browser/acp/resource-link-enrichment.ts": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        2
+        2,
+        61
       ],
       "anchors": [
-        "import type {"
+        "import type {",
+        "if (MCP_APP_URI.test(raw)) {"
       ],
-      "hash": "f36eae01bf9d075e4b1a5ad2d4ed234a32b684ea",
+      "hash": "6c39b2c0c6421f082b199d1e47c4551fbfb2b684",
       "origin": "new",
       "firstCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
       "lastCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
@@ -2580,6 +2584,20 @@
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "note": "core feature 定制"
     },
+    "apps/emdash-desktop/src/core/features/editor/api/browser/open-file-in-file-editor.ts": {
+      "markers": 1,
+      "lines": [
+        49
+      ],
+      "anchors": [
+        "export async function downloadFileInTask("
+      ],
+      "hash": "5f463e2c318cf1b9b44192251d7ebdfedba20cb3",
+      "origin": "modified",
+      "firstCommit": "191ad5380|2026-12-16|[XG-CUSTOM 2026-12-20] bot 文件行加下载到本机(ResourceLink→files.readBytes→Blob 保存 Downloads) 1.2.208-xiangwo",
+      "lastCommit": "191ad5380|2026-12-16|[XG-CUSTOM 2026-12-20] bot 文件行加下载到本机(ResourceLink→files.readBytes→Blob 保存 Downloads) 1.2.208-xiangwo",
+      "note": "core feature 定制"
+    },
     "apps/emdash-desktop/src/core/features/editor/browser/lsp/language-status.tsx": {
       "markers": 1,
       "lines": [
@@ -2679,14 +2697,16 @@
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/editor/contributions/browser/editor-file-tree.tsx": {
-      "markers": 1,
+      "markers": 2,
       "lines": [
-        81
+        83,
+        708
       ],
       "anchors": [
-        "import { t } from '@renderer/lib/i18n';"
+        "import { t } from '@renderer/lib/i18n';",
+        "if (!isExpandableFileTreeNode(node)) {"
       ],
-      "hash": "940c143464ca96c3d65945e28f1cff45d04d3ff0",
+      "hash": "6addcf6f70fb04a1c4e8b37fe8c51c389a3ed695",
       "origin": "modified",
       "firstCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
       "lastCommit": "926ce0c65|2026-11-01|feat(i18n): 全量中文化（渲染层可见文案全部走 t()）→ 1.2.59",
@@ -3272,18 +3292,20 @@
       "note": "core feature 定制"
     },
     "apps/emdash-desktop/src/core/features/mcp-app/browser/mcp-app-view.tsx": {
-      "markers": 3,
+      "markers": 4,
       "lines": [
         1,
-        119,
-        294
+        69,
+        131,
+        306
       ],
       "anchors": [
         "import { PageLayout } from \"@emdash/ui/react/patterns\";",
+        "const appUrl = (path: string): string => {",
         "// [XG-CUSTOM 2026-12-04] 官方通知是 JSON-RPC：App 侧先判 message.jsonrpc === \"2.0\"。 ⏎ jsonrpc: \"2.0\",",
         "// open-design 的 brief-resource 会静默丢弃。 ⏎ jsonrpc: \"2.0\","
       ],
-      "hash": "d84e546c6dc9f079ee568cb91121bcf4e917750a",
+      "hash": "069beff5de09bfdd47c94a2bb7645c3a29cbef0e",
       "origin": "new",
       "firstCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
       "lastCommit": "0f7800369|2026-11-26|feat(mcp-app): 侧边栏「MCP App」预览（sandbox iframe 加载 ui:// 资源）",
@@ -5684,21 +5706,35 @@
       "lastCommit": "b98369df6|2026-11-26|feat(conversations): task 身份进 host 索引（1.2.152）",
       "note": "中文化（任务界面）"
     },
+    "apps/emdash-desktop/src/core/features/tasks/node/task-cabin-bridge.test.ts": {
+      "markers": 1,
+      "lines": [
+        31
+      ],
+      "anchors": [
+        "it('"
+      ],
+      "hash": "c2df87d68cc4df08d8aeec5cd14146edf542908e",
+      "origin": "new",
+      "firstCommit": "d8504ff30|2026-12-09|[XG-CUSTOM 2026-12-09] T5 task 业务隔离：每条会话带 _xg 作用域、cabin 桥取真 bot（台账 573/3346）",
+      "lastCommit": "d8504ff30|2026-12-09|[XG-CUSTOM 2026-12-09] T5 task 业务隔离：每条会话带 _xg 作用域、cabin 桥取真 bot（台账 573/3346）",
+      "note": "中文化（任务界面）"
+    },
     "apps/emdash-desktop/src/core/features/tasks/node/task-cabin-bridge.ts": {
       "markers": 4,
       "lines": [
         1,
-        7,
-        41,
-        86
+        8,
+        25,
+        49
       ],
       "anchors": [
         "import type { Task } from '@core/primitives/tasks/api';",
-        "import { resolveDotBaseNode } from '@core/services/xg-dot-base/node/dot-base';",
-        "bot: task.bot || task.projectId,",
+        "delegated?: boolean;",
+        "return {",
         "export function taskBotFromParams(params: CreateTaskParams | undefined): string {"
       ],
-      "hash": "844b62c5093c77cf496a767ead8de9f09770b96e",
+      "hash": "f5e911dd5cb6e0f2b0dc9115bdc751cdd136040c",
       "origin": "new",
       "firstCommit": "b0af459bd|2026-11-27|fix(client): 统一 8900 基址解析（去掉写死旧 WiFi IP）+ 子代理残影 15min（1.2.175）",
       "lastCommit": "c384bf43c|2026-11-25|feat(t5): task 创建即调用 Linux cabins/bind（1.2.143）",
@@ -6287,14 +6323,14 @@
         2,
         17,
         26,
-        46,
-        158,
-        250,
-        465,
-        1052,
-        1175,
-        2188,
-        2577
+        47,
+        159,
+        251,
+        466,
+        1074,
+        1197,
+        2214,
+        2603
       ],
       "anchors": [
         "// 顺序：显式覆盖 → 解析器缓存（services/xg-dot-base 探到后写）→ ZeroTier 地址。 ⏎ try {",
@@ -6309,7 +6345,7 @@
         "function WorkspaceCard() {",
         "function CardsPanel() {"
       ],
-      "hash": "e49b59967d77b3a5aa906bb5804062eb94686ec1",
+      "hash": "cf3bca8b3e2770a54bd23c55cef8e90937b1de84",
       "origin": "new",
       "firstCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
       "lastCommit": "ad4ce43c4|2026-11-15|[XG-CUSTOM] 新增中控台视图（交接台下面）+ 派工卡从专家总览移入",
@@ -7014,7 +7050,7 @@
       "note": "renderer/main 侧定制"
     },
     "apps/emdash-desktop/src/entry/preload.ts": {
-      "markers": 10,
+      "markers": 11,
       "lines": [
         35,
         37,
@@ -7025,7 +7061,8 @@
         60,
         83,
         105,
-        110
+        110,
+        114
       ],
       "anchors": [
         "captureCurrentTab: () => ipcRenderer.invoke('xiangwo:capture-current-tab'),",
@@ -7037,9 +7074,10 @@
         "callback: (",
         "onXiangwoOrbMsg: (",
         "taskSpaceList: () => ipcRenderer.invoke('xiangwo:task-space-list'),",
-        "resolveXiangwoChatUrl: () => ipcRenderer.invoke('xiangwo:resolve-chat-url'),"
+        "resolveXiangwoChatUrl: () => ipcRenderer.invoke('xiangwo:resolve-chat-url'),",
+        "herdrState: () => ipcRenderer.invoke('xiangwo:herdr-state'),"
       ],
-      "hash": "f83fb555cbb8c569580a4bcfaa3edced23076a6c",
+      "hash": "b0ab62415b575462c816bd34389cc14e3e1e45e6",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -8068,43 +8106,45 @@
       "note": "禁用自动更新（fork 不许被上游覆盖）"
     },
     "apps/emdash-desktop/src/main/host/window.ts": {
-      "markers": 30,
+      "markers": 31,
       "lines": [
         2,
         17,
         19,
-        169,
-        173,
-        224,
-        294,
-        326,
-        328,
-        334,
-        366,
-        372,
-        387,
-        458,
-        480,
-        501,
-        526,
-        530,
-        538,
-        544,
-        581,
-        588,
-        598,
-        636,
-        675,
-        716,
-        754,
-        794,
-        833,
-        889
+        44,
+        214,
+        218,
+        269,
+        339,
+        371,
+        373,
+        379,
+        411,
+        417,
+        432,
+        503,
+        525,
+        546,
+        571,
+        575,
+        583,
+        589,
+        626,
+        633,
+        643,
+        681,
+        720,
+        761,
+        799,
+        839,
+        878,
+        934
       ],
       "anchors": [
         "import { spawn } from 'node:child_process';",
         "import { createXiangwoOrbWindow } from './xiangwo-orb';",
         "// [XG-CUSTOM] 项我球/浮窗的聊天地址解析（渲染进程不猜主机；规则见该文件头） ⏎ import {",
+        "const HERDR_PY =",
         "let xiangwoFloatingWindow: BrowserWindow | null = null;",
         "const CDP_BASE = 'http://127.0.0.1:9222';",
         "type XiangwoPageInfo = { id: string; title: string; url: string };",
@@ -8132,7 +8172,7 @@
         "let t8Window: BrowserWindow | null = null;",
         "2026-10-12] 把主窗**只在用户看不见它时**提上来，且**绝不抢焦点**。"
       ],
-      "hash": "e925ec78c12bec341084b984b1e1f452c9c64d7c",
+      "hash": "57ae377510ec50be29e86a0f2d4e8d912e4bcea5",
       "origin": "modified",
       "firstCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
       "lastCommit": "7fbf04b50|2026-09-16|定制：中文化 + 项我集成（R0/R1/R2 模式、专家体系、子代理）+ 浮窗 + WeKnora 入口",
@@ -10697,14 +10737,17 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/commands.ts": {
-      "markers": 1,
+      "markers": 3,
       "lines": [
-        50
+        50,
+        55,
+        66
       ],
       "anchors": [
-        "onForkMessage?: (arg: { itemId: string; role: string }) => void;"
+        "onDownloadFile?: (arg: {",
+        "onOpenMcpApp?: (arg: { appId: string; itemId: string }) => void;"
       ],
-      "hash": "d213a7286805937d4ac83965f9e160d4f237af18",
+      "hash": "89fc1b86bd5047503113aae28d0a41938fc4cbb8",
       "origin": "modified",
       "firstCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
       "lastCommit": "4db1dcc2f|2026-12-04|[XG-CUSTOM 2026-12-04] 修复 fork 并加聊天窗消息尾分叉按钮",
@@ -10907,18 +10950,20 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/components/rows/resource-link/ResourceLink.tsx": {
-      "markers": 3,
+      "markers": 4,
       "lines": [
-        67,
-        78,
-        83
+        70,
+        81,
+        86,
+        101
       ],
       "anchors": [
         "const resolvedTarget = () => props.item.target ?? ({ kind: 'opaque' } as const);",
         "const secondary = () => secondaryLabel(props.item.uri, resolvedTarget());",
-        "const target = resolvedTarget();"
+        "// [XG-CUSTOM 2026-10-16] fork 定制（中文化/界面适配）；台账见 scripts/xg-custom/manifest.json ⏎ const target = resolvedTarget();",
+        "const canDownload = () =>"
       ],
-      "hash": "698cb99509280b5200227b8b83eed45212eda733",
+      "hash": "4cfa4eb3a925d22b4d2d3939ffb9dbba00e8f37b",
       "origin": "modified",
       "firstCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
       "lastCommit": "8014b746d|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-10] 接通 ACP 原生 resource_link（emdash 自己的「子产物」行）",
@@ -10939,22 +10984,24 @@
       "note": "packages 定制"
     },
     "packages/chat-ui/src/model.ts": {
-      "markers": 5,
+      "markers": 6,
       "lines": [
         48,
         63,
         70,
         85,
-        94
+        94,
+        292
       ],
       "anchors": [
         "export type ChatMessageImage = {",
         "url?: string;",
         "uri?: string;",
         "at?: number;",
-        "images?: ChatMessageImage[];"
+        "images?: ChatMessageImage[];",
+        "| { kind: 'opaque' };"
       ],
-      "hash": "16f32cb10653478833239bbed8d3f090a534fd06",
+      "hash": "a6488ded2513d1972e69028886ba4327c60378ca",
       "origin": "modified",
       "firstCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
       "lastCommit": "b99fef3ce|2026-10-10|feat(chat): [XG-CUSTOM 2026-10-09] 主聊天窗渲染 agent 发的图 + 每张图的源链接",
